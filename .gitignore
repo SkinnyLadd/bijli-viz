@@ -1,0 +1,20 @@
+# Credentials and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Keep local dataset files out of ordinary commits
+/data/*
+!/data/DATA_ACCESS.md
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
