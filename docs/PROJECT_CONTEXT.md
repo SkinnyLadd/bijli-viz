@@ -28,6 +28,18 @@ The [project statement](../references/Project_Statement.pdf) is authoritative. T
 
 These are assessment requirements, not claims of implemented functionality. The selected collection combines electricity, metadata, and weather; an individual two-column meter file is not the whole dataset. Aggregation is allowed, and every reduced chart table need not contain 10,000 rows.
 
+## Team responsibilities
+
+| Owner | Assigned deliverables |
+|---|---|
+| Ahsan Adil — Data preparation | Acquire and profile REWD-P, build the reproducible cleaning workflow, and provide cleaned household-minute and household-hour tables with units and coverage. Produce the coverage visualization and document the before-and-after cleaning counts in the report. |
+| Jawad Alam — Data reduction and peak analysis | Compare minute peaks and hourly means over the same eligible household-hours. Measure the row-count reduction and quantify how much hourly averaging lowers visible peaks. Deliver a runnable analysis, one comparison visualization, and the report’s reduction section. |
+| Maryam Riaz — Visualization and presentation | Integrate the six-view portfolio and own the interactive daily load profile and peak drill-down, a household comparison, and a weather association view. Use a weekday versus weekend comparison if weather units or clock alignment remain unresolved. Lead visual design, accessibility, and the presentation walkthrough. |
+
+Start with one household. Ahsan provides the cleaned minute and hourly tables directly to Jawad and Maryam so the reduction comparison and first interactive view can proceed in parallel. Before expanding to the full dataset, reconcile the row counts, verify that the minute and hourly comparison uses the same observation window and eligible hours, and check that the interactive controls update the displayed data.
+
+All three members select two or three verified findings, write the narrative together, and present their own contributions. Deliver six distinct views, at least two meaningfully interactive, and document the cleaning changes and the trade-off introduced by aggregation in the report.
+
 ## Repository contents
 
 The repository contains documentation, recorded dataset findings, original-source links, and the official course references. Raw data, profiling code, processed datasets, and runnable analysis are not included. There is no established analysis command or chosen visualization framework. [Data access](../data/DATA_ACCESS.md) describes the source components and their availability.
