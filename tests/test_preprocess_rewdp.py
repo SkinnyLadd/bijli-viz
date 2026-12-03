@@ -13,6 +13,7 @@ from scripts.preprocess_rewdp import (
     preprocess,
     recorded_timestamps,
     summarize_hours,
+    zero_run_lengths,
 )
 
 
@@ -77,6 +78,26 @@ class PreprocessingTests(unittest.TestCase):
         self.assertAlmostEqual(hours.loc[1, "mean_load_kw"], 122 / 60)
         self.assertEqual(hours.loc[1, "peak_load_kw"], 4)
         self.assertTrue(hours.loc[~hours["eligible"], ["mean_load_kw", "peak_load_kw"]].isna().all().all())
+
+    def test_zero_runs_span_hours_and_break_at_gaps_or_missing_readings(self):
+        # 01:00-02:29 is one 90-minute zero run that continues across the hour boundary.
+        # At 02:30 a missing reading ends it; 02:31-02:32 forms a new run that a gap
+        # at 02:33 ends; 02:34 is a separate one-minute run.
+        starts = pd.date_range("2024-07-01 01:00", periods=93, freq="min").append(
+            pd.DatetimeIndex(["2024-07-01 02:34"])
+        )
+        frame = pd.DataFrame({
+            "datetime": starts.strftime("%Y-%m-%d %H:%M:%S"),
+            "load_kw": ["0"] * 90 + ["", "0", "0", "0"],
+        }, dtype="string")
+        minutes, _ = clean_minutes(frame, "H001")
+        hours = summarize_hours(minutes)
+
+        self.assertEqual(zero_run_lengths(minutes).iloc[-4:].tolist(), [0, 2, 2, 1])
+        self.assertEqual(hours["zero_minutes"].tolist(), [60, 33])
+        self.assertEqual(hours["zero_run_minutes"].tolist(), [90, 90])
+        self.assertTrue(hours.loc[0, "eligible"])
+        self.assertEqual(hours.loc[0, "peak_load_kw"], 0)
 
     def test_household_lookup_requires_matching_city_and_number(self):
         metadata = pd.DataFrame({"House": ["House#2", "House#1"], "City": ["Multan", " Lahore "]})

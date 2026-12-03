@@ -49,6 +49,8 @@ HOUR_SCHEMA = pa.schema([
     ("eligible", pa.bool_()),
     ("mean_load_kw", pa.float64()),
     ("peak_load_kw", pa.float64()),
+    ("zero_minutes", pa.int64()),
+    ("zero_run_minutes", pa.int64()),
 ])
 
 
@@ -166,15 +168,33 @@ def clean_minutes(frame, household_id):
     return minutes[MINUTE_SCHEMA.names], audit
 
 
+def zero_run_lengths(minutes):
+    """Length of the run of consecutive zero-load minutes containing each minute, else 0.
+
+    A non-zero, missing, or conflicting reading or an absent minute key ends a run.
+    """
+    zero = minutes["load_kw"].eq(0)
+    new_run = zero.ne(zero.shift()) | minutes["timestamp"].diff().ne(pd.Timedelta(minutes=1))
+    return zero.groupby(new_run.cumsum()).transform("size").where(zero, 0)
+
+
 def summarize_hours(minutes):
-    readings = minutes.assign(conflict=minutes["quality"].eq("conflict"))
+    readings = minutes.assign(
+        conflict=minutes["quality"].eq("conflict"),
+        zero=minutes["load_kw"].eq(0),
+        zero_run=zero_run_lengths(minutes),
+    )
     hours = readings.resample("h", on="timestamp").agg(
         observed_minutes=("load_kw", "size"),
         valid_minutes=("load_kw", "count"),
         conflicting_minutes=("conflict", "sum"),
         mean_load_kw=("load_kw", "mean"),
         peak_load_kw=("load_kw", "max"),
+        zero_minutes=("zero", "sum"),
+        zero_run_minutes=("zero_run", "max"),
     )
+    # Bins without any minute keys have no zero run.
+    hours["zero_run_minutes"] = hours["zero_run_minutes"].fillna(0)
     hours["expected_minutes"] = 60
     # The first and last bins may only partly overlap the observed span.
     hours.loc[hours.index[0], "expected_minutes"] -= minutes["timestamp"].iloc[0].minute
@@ -212,6 +232,7 @@ def write_electricity(source, metadata_path, stage, pilot_id):
                     "absent_minutes": int((hours["expected_minutes"] - hours["observed_minutes"]).sum()),
                     "household_hours": len(hours),
                     "eligible_household_hours": int(hours["eligible"].sum()),
+                    "eligible_all_zero_hours": int((hours["eligible"] & hours["zero_minutes"].eq(60)).sum()),
                 })
                 totals.update(counts)
                 records.append({"household_id": household_id, "source_member": member.filename, **counts})
