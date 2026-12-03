@@ -16,7 +16,7 @@ The intended audience includes students, household-energy researchers, and peopl
 
 ## 2. Evidence basis
 
-The tables and numerical examples summarize the reviewed release's recorded inventory and exploratory measurements. **The raw inputs and profiling code are not included in this repository**, so these figures are documented evidence rather than results that can currently be reproduced from the repository alone. Source routes and data availability are described in [Data access](../data/DATA_ACCESS.md).
+The tables and numerical examples summarize the reviewed release's recorded inventory and exploratory measurements. The [data setup](../data/DATA_ACCESS.md) verifies the pinned downloads and inventories archive members and workbook sheets. The row-level findings come from the earlier profile, whose code is not included in the repository.
 
 Publisher descriptions and recorded inventory are distinguished where they differ. Questions and interpretation limits are stated separately from measured results. This report describes the dataset and the selection rationale; it is not a preprocessing specification or a completed analytical application.
 
