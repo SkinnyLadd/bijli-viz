@@ -1,0 +1,2 @@
+# Check out text with LF on every platform so file checksums in release manifests match.
+* text=auto eol=lf
