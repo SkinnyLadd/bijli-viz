@@ -4,7 +4,7 @@ A three-person DS-366 Data Visualization project at NUST SEECS, studying electri
 
 The repository contains dataset documentation, selection rationale, project requirements, and commands to acquire and preprocess the pinned REWD-P release. The setup command downloads the original files locally, and preprocessing produces the cleaned tables.
 
-Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inventory the data. [Data access](data/DATA_ACCESS.md) covers the source files and manual verification.
+Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inventory the data. [Data access](data/DATA_ACCESS.md) covers the source files and manual verification. To build the cleaned tables, follow the [preprocessing guide](docs/REWD_P_Preprocessing.md#build-a-local-release).
 
 ## Documentation
 

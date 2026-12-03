@@ -45,7 +45,7 @@ The preprocessing command checks the original files against the [source lock](..
 | Published household-hour bins | 515,786 |
 | Household-hour bins eligible for peak comparison | 482,525 |
 
-The nine excluded rows were recorded 41 seconds into consecutive minutes. Their intended minute keys are unverified. The canonical minute table also contains 678,775 rows without a usable load and 7,771 rows with conflicting loads. The weather table contains 74,736 city-hour rows. The local audit gives the corresponding breakdown by household and city.
+The nine excluded rows were recorded 41 seconds into consecutive minutes. Their intended minute keys are unverified. Of the published minute rows, 678,775 had no usable source reading and 7,771 had disagreeing finite readings for the same household and minute. The weather table contains 74,736 city-hour rows. The local audit gives the corresponding breakdown by household and city.
 
 ## Team handoff
 
