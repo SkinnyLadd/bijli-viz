@@ -1,0 +1,20 @@
+{
+  "electricity": {
+    "url": "https://web.lums.edu.pk/~eig/gallery/datasets/rewdp/rewdp_dataset.zip",
+    "filename": "rewdp_dataset.zip",
+    "bytes": 530191972,
+    "sha256": "05ccf742ad1903658a0708bdd9022e74556a317bf33d92a20ecbadcd5637c04a"
+  },
+  "weather": {
+    "url": "https://web.lums.edu.pk/~eig/gallery/datasets/rewdp/weather_dataset.zip",
+    "filename": "weather_dataset.zip",
+    "bytes": 1092562,
+    "sha256": "cfb84af93c0e91ff3c14e6752a8f947078f3625591dc74f3ed9b9785de154bd2"
+  },
+  "metadata": {
+    "url": "https://web.lums.edu.pk/~eig/gallery/datasets/rewdp/metadata_ultimate.xlsx",
+    "filename": "metadata_ultimate.xlsx",
+    "bytes": 30058,
+    "sha256": "4714b7424d0d70d70e87a937730d26aa8df8a155dc0b5df53fdeaad3192b9c0e"
+  }
+}

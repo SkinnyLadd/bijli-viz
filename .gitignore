@@ -14,6 +14,7 @@ __pycache__/
 # Keep local dataset files out of ordinary commits
 /data/*
 !/data/DATA_ACCESS.md
+!/data/rewdp_sources.json
 
 # Operating-system metadata
 .DS_Store

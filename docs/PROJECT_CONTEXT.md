@@ -42,7 +42,7 @@ All three members select two or three verified findings, write the narrative tog
 
 ## Repository contents
 
-The repository contains documentation, recorded dataset findings, original-source links, and the official course references. Raw data, profiling code, processed datasets, and runnable analysis are not included. There is no established analysis command or chosen visualization framework. [Data access](../data/DATA_ACCESS.md) describes the source components and their availability.
+The repository contains documentation, recorded dataset findings, official course references, and a command to acquire, verify, and inventory the pinned REWD-P release. A clone does not include the raw data. Row-level profiling, preprocessing, and visualization are separate project work. [Data access](../data/DATA_ACCESS.md) documents local setup and the generated inventory.
 
 ## Unresolved measurement definitions
 

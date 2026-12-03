@@ -2,7 +2,9 @@
 
 A three-person DS-366 Data Visualization project at NUST SEECS, studying electricity demand in monitored Pakistani homes using LUMS Energy Institute's REWD-P collection.
 
-The repository contains dataset documentation, selection rationale, project requirements, and working conventions. Dataset files and executable analysis code are not included.
+The repository contains dataset documentation, selection rationale, project requirements, and a setup command for the pinned REWD-P release. Dataset files are downloaded and verified locally.
+
+Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inventory the data. [Data access](data/DATA_ACCESS.md) covers the source files and manual verification.
 
 ## Documentation
 

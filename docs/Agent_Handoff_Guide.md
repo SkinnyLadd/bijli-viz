@@ -12,7 +12,7 @@ Start with [README.md](../README.md), [CONVENTIONS.md](../CONVENTIONS.md), and [
 
 Open the repository root in your editor. For an installed and authenticated terminal client, run either `codex` or `claude` from that directory. Keep the root instruction files alongside README.md.
 
-Inspect local files before a data-dependent task. The [data access document](../data/DATA_ACCESS.md) identifies the original sources and explains what is absent. Local ignored data do not travel with a Git clone or automatically appear in another execution environment.
+Inspect local files before a data-dependent task. Use the [data access instructions](../data/DATA_ACCESS.md) to acquire and verify the pinned inputs. Local ignored data do not travel with a Git clone or automatically appear in another execution environment.
 
 ## Perform a scoped change
 
