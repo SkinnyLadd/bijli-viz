@@ -16,7 +16,7 @@ The intended audience includes students, household-energy researchers, and peopl
 
 ## 2. Evidence basis
 
-The tables and numerical examples summarize the reviewed release's recorded inventory and exploratory measurements. The [data setup](../data/DATA_ACCESS.md) verifies the pinned downloads and inventories archive members and workbook sheets. The row-level findings come from the earlier profile, whose code is not included in the repository.
+The tables and numerical examples summarize the reviewed release's recorded inventory and exploratory measurements. The [data setup](../data/DATA_ACCESS.md) verifies the pinned downloads and inventories archive members and workbook sheets. The [preprocessing release](REWD_P_Preprocessing.md) produces a separate row-level audit under its documented cleaning rules. The exploratory findings in this report come from the earlier profile.
 
 Publisher descriptions and recorded inventory are distinguished where they differ. Questions and interpretation limits are stated separately from measured results. This report describes the dataset and the selection rationale; it is not a preprocessing specification or a completed analytical application.
 

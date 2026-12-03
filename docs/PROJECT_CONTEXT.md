@@ -36,13 +36,13 @@ These are assessment requirements, not claims of implemented functionality. The 
 | Jawad Alam — Data reduction and peak analysis | Compare minute peaks and hourly means over the same eligible household-hours. Measure the row-count reduction and quantify how much hourly averaging lowers visible peaks. Deliver a runnable analysis, one comparison visualization, and the report’s reduction section. |
 | Maryam Riaz — Visualization and presentation | Integrate the six-view portfolio and own the interactive daily load profile and peak drill-down, a household comparison, and a weather association view. Use a weekday versus weekend comparison if weather units or clock alignment remain unresolved. Lead visual design, accessibility, and the presentation walkthrough. |
 
-Start with one household. Ahsan provides the cleaned minute and hourly tables directly to Jawad and Maryam so the reduction comparison and first interactive view can proceed in parallel. Before expanding to the full dataset, reconcile the row counts, verify that the minute and hourly comparison uses the same observation window and eligible hours, and check that the interactive controls update the displayed data.
+Ahsan validates the preprocessing on one household before building the full release. Jawad and Maryam use the same verified release to work in parallel. Jawad compares minutes and hourly summaries over the same eligible hours. Maryam uses the hourly profile and matching minute detail for the local demo. The [preprocessing guide](REWD_P_Preprocessing.md) defines the handoff tables and their coverage rules.
 
 All three members select two or three verified findings, write the narrative together, and present their own contributions. Deliver six distinct views, at least two meaningfully interactive, and document the cleaning changes and the trade-off introduced by aggregation in the report.
 
 ## Repository contents
 
-The repository contains documentation, recorded dataset findings, official course references, and a command to acquire, verify, and inventory the pinned REWD-P release. A clone does not include the raw data. Row-level profiling, preprocessing, and visualization are separate project work. [Data access](../data/DATA_ACCESS.md) documents local setup and the generated inventory.
+The repository contains documentation, recorded dataset findings, official course references, and commands to acquire and preprocess the pinned REWD-P release. The raw files, inventory, and cleaned Parquet tables live in the local data directory. [Data access](../data/DATA_ACCESS.md) documents acquisition and verification.
 
 ## Unresolved measurement definitions
 

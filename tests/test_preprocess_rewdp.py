@@ -1,0 +1,112 @@
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+import pandas as pd
+
+from scripts.preprocess_rewdp import (
+    clean_minutes,
+    electricity_members,
+    household_lookup,
+    preprocess,
+    recorded_timestamps,
+    summarize_hours,
+)
+
+
+class PreprocessingTests(unittest.TestCase):
+    def test_timestamps_keep_the_recorded_clock(self):
+        values = pd.Series([
+            "2024-01-02", "2024-01-02 17:10:00", "2024-01-02T17:10:00",
+            "2024-01-02 17:10:15", "2024-01-02T17:10:00+05:00", "2024-02-30",
+        ], dtype="string")
+        timestamps = recorded_timestamps(values)
+        self.assertIsNone(timestamps.dt.tz)
+        self.assertEqual(timestamps.iloc[0], pd.Timestamp("2024-01-02 00:00:00"))
+        self.assertEqual(timestamps.iloc[1], pd.Timestamp("2024-01-02 17:10:00"))
+        self.assertEqual(timestamps.iloc[1], timestamps.iloc[2])
+        self.assertTrue(timestamps.iloc[3:].isna().all())
+
+    def test_missing_zeros_and_conflicts_keep_distinct_meanings(self):
+        frame = pd.DataFrame({
+            "datetime": [
+                "2024-01-02", "2024-01-02 00:00:00", "2024-01-02 00:00:00",
+                "2024-01-02 00:01:00", "2024-01-02 00:01:00",
+                "2024-01-02 00:03:00", "2024-01-02 00:04:00", "invalid",
+            ],
+            "load_kw": ["0", "0.0", "", "1", "2", "bad", "-0.25", "4"],
+        }, dtype="string")
+        minutes, audit = clean_minutes(frame, "H001")
+
+        self.assertEqual(minutes["quality"].tolist(), ["valid", "conflict", "missing", "valid"])
+        self.assertEqual(minutes["source_rows"].tolist(), [3, 2, 1, 1])
+        self.assertEqual(minutes.iloc[0]["load_kw"], 0)
+        self.assertEqual(minutes.iloc[-1]["load_kw"], -0.25)
+        self.assertTrue(minutes["load_kw"].iloc[1:3].isna().all())
+        self.assertEqual(audit["source_rows"], 8)
+        self.assertEqual(audit["invalid_timestamp_rows"], 1)
+        self.assertEqual(audit["repeated_key_excess_rows"], 3)
+        self.assertEqual(audit["missing_source_load_rows"], 1)
+        self.assertEqual(audit["invalid_source_load_rows"], 1)
+        self.assertEqual(audit["zero_load_minutes"], 1)
+        self.assertEqual(audit["negative_load_minutes"], 1)
+        hour = summarize_hours(minutes).iloc[0]
+        self.assertEqual(hour["expected_minutes"], 5)
+        self.assertEqual(hour["observed_minutes"], 4)
+        self.assertEqual(hour["valid_minutes"], 2)
+        self.assertEqual(hour["conflicting_minutes"], 1)
+        self.assertFalse(hour["eligible"])
+
+    def test_only_complete_hours_have_load_statistics(self):
+        starts = pd.date_range("2024-07-01 00:58", periods=62, freq="min").append(
+            pd.date_range("2024-07-01 03:00", periods=2, freq="min")
+        )
+        frame = pd.DataFrame({
+            "datetime": starts.strftime("%Y-%m-%d %H:%M:%S"),
+            "load_kw": ["2"] * 61 + ["4", "2", ""],
+        }, dtype="string")
+        minutes, _ = clean_minutes(frame, "H001")
+        hours = summarize_hours(minutes)
+
+        self.assertEqual(hours["expected_minutes"].tolist(), [2, 60, 60, 2])
+        self.assertEqual(hours["observed_minutes"].tolist(), [2, 60, 0, 2])
+        self.assertEqual(hours["valid_minutes"].tolist(), [2, 60, 0, 1])
+        self.assertEqual(hours["eligible"].tolist(), [False, True, False, False])
+        self.assertAlmostEqual(hours.loc[1, "mean_load_kw"], 122 / 60)
+        self.assertEqual(hours.loc[1, "peak_load_kw"], 4)
+        self.assertTrue(hours.loc[~hours["eligible"], ["mean_load_kw", "peak_load_kw"]].isna().all().all())
+
+    def test_household_lookup_requires_matching_city_and_number(self):
+        metadata = pd.DataFrame({"House": ["House#2", "House#1"], "City": ["Multan", " Lahore "]})
+        self.assertEqual(
+            household_lookup(metadata, [("Multan", 2), ("Lahore", 1)]),
+            {("Lahore", 1): "H001", ("Multan", 2): "H002"},
+        )
+        with self.assertRaisesRegex(ValueError, "Household keys do not match"):
+            household_lookup(metadata, [("Lahore", 2), ("Multan", 1)])
+
+    def test_file_identity_requires_equal_bytes_and_household_key(self):
+        original = "datetime,Usage (kW)\n2024-01-02,1\n"
+        buffer = io.BytesIO()
+        with ZipFile(buffer, "w") as archive:
+            archive.writestr("source/Lahore/lahore_House1.csv", original)
+            archive.writestr("source/Lahore/lahore_House1_copy.csv", original)
+        with ZipFile(buffer) as archive:
+            self.assertEqual(len(electricity_members(archive)[("Lahore", 1)]), 2)
+        with ZipFile(buffer, "a") as archive:
+            archive.writestr("source/Lahore/lahore_House1_other.csv", original.replace(",1\n", ",2\n"))
+        with ZipFile(buffer) as archive, self.assertRaisesRegex(ValueError, "CSVs differ"):
+            electricity_members(archive)
+
+    def test_existing_release_is_preserved(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            release = folder / "v1"
+            release.mkdir()
+            manifest = release / "manifest.json"
+            manifest.write_text("original", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                preprocess(folder, release, None)
+            self.assertEqual(manifest.read_text(encoding="utf-8"), "original")
