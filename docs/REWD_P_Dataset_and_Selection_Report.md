@@ -78,7 +78,7 @@ Recorded whole-house load is expressed in kW. Power is a rate, whereas energy is
 
 The metadata inventory confirms city and housing categories. The producer describes building and demographic information, but the complete definitions of the 46 fields are not established in this report. No specific income, occupancy, or building attribute should be assumed from that broad description. [S1]
 
-The project catalogue describes temperature, pressure, humidity, dew, precipitation, wind direction, wind speed, solar radiation, solar energy, and UV index. These are documented concepts, not an exact released-column dictionary. Weather units and clock conventions remain unresolved. [S2]
+The project catalogue describes temperature, pressure, humidity, dew, precipitation, wind direction, wind speed, solar radiation, solar energy, and UV index. These are documented concepts, not an exact released-column dictionary. The publisher does not state weather units or clock conventions; the project's [analysis decisions](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) infer them from the released values. [S2]
 
 ## 4. Why REWD-P was selected
 
