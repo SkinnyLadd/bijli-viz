@@ -1,0 +1,81 @@
+# Decision log
+
+Every methodological choice in the project, with the alternative not taken and the reason. Use it to prepare the presentation and the report: each row should be explainable by any team member. The linked document holds the full rule and its evidence; this log only indexes it.
+
+## Dataset and scope
+
+| Decision | Instead of | Reason | Details |
+|---|---|---|---|
+| Use REWD-P | Five other candidate datasets | Local relevance, minute-level depth, real preparation problems, and a natural reduction question. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#4-why-rewd-p-was-selected), [alternatives](Unselected_Datasets_Legacy.md) |
+| Analyse 59 households | The 60 the publisher advertises | Only 59 distinct households exist in both the electricity files and the metadata. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#32-geographic-coverage) |
+| Describe associations, not causes | Causal claims about weather or outages | 59 monitored homes and observational data cannot separate weather from season, household, and schedule. | [Project context](PROJECT_CONTEXT.md#scope) |
+
+## Reproducibility
+
+| Decision | Instead of | Reason | Details |
+|---|---|---|---|
+| Pin source files by size and SHA-256 | Downloading whatever the publisher serves | Every build uses the same bytes; a changed release is detected, not silently absorbed. | [Data access](../data/DATA_ACCESS.md) |
+| Locked Python 3.14 environment with uv | Unpinned installs | Identical library versions on every machine. | [Preprocessing](REWD_P_Preprocessing.md#build-a-local-release) |
+| Check out text files with LF line endings | Platform-dependent line endings | Windows checkouts otherwise change the script checksums recorded in each release manifest. | [.gitattributes](../.gitattributes) |
+| Build each release into a new directory | Overwriting the previous release | A failed or repeated build cannot damage a verified release. | [Preprocessing](REWD_P_Preprocessing.md#build-a-local-release) |
+| Scripts print every figure the documents quote | Numbers computed once and copied | Any figure can be re-derived from the local release. | [Analysis decisions](PROJECT_CONTEXT.md#analysis-decisions), [reduction](REWD_P_Reduction_Analysis.md#run-it) |
+
+## Cleaning
+
+| Decision | Instead of | Reason | Details |
+|---|---|---|---|
+| Keep one copy of byte-identical electricity files; stop if two different files claim the same house | Merging all files | Ten exact copies (5,027,469 rows) are removed without guessing; differing copies would need a judgement the data cannot support. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Standardize three whole-house column names to `load_kw`, title-case city names, and parse house numbers from metadata | Per-file handling downstream | One consistent schema and household key across all files. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Keep the recorded clock with no timezone conversion | Converting to UTC or another zone | No source states a timezone; conversion would invent one. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Reject the 9 rows recorded 41 seconds past the minute | Rounding them to a minute | Their intended minute cannot be verified. | [Full v1 audit](REWD_P_Preprocessing.md#full-v1-audit) |
+| Merge repeated readings for a minute when they agree; set disagreeing ones (7,771 minutes) to null with a `conflict` flag | Averaging or keeping the first value | There is no basis for choosing between disagreeing readings. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Keep missing readings missing, and keep zero and negative readings as values | Filling missing readings with zero | Missing is not "no demand"; filling would bias averages down. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| An hour is eligible only when all 60 minutes are valid | Accepting partial hours | Minute and hourly values then describe exactly the same minutes. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Publish every hour bin in each household's span, including gaps | Dropping empty hours | Coverage and gaps stay visible to every analysis. | [Table definitions](REWD_P_Preprocessing.md#table-definitions) |
+| Release whole-house load and city only | Keeping all appliance channels and metadata | The planned views use whole-house load; channels differ across homes (96 labels). Whether to add fields is still open. | [Open decisions](#open-decisions) |
+| Flag zero-load runs (`zero_minutes`, `zero_run_minutes`) without removing them | Deleting or nulling zero runs | The release records the data; each analysis decides and states its own cutoff. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+
+## Analysis conventions
+
+| Decision | Instead of | Reason | Details |
+|---|---|---|---|
+| Exclude hours touching a zero run of 24 hours or more from comparisons | A 1-, 6-, or 12-hour cutoff, or no cutoff | Removes multi-day runs (vacancy or meter faults) and only 1.98% of eligible hours, while keeping shorter runs that may be real supply interruptions. | [Long zero-load runs](PROJECT_CONTEXT.md#long-zero-load-runs) |
+| Treat weather as outdoor, city-level observations | Indoor readings | Wind, precipitation, solar radiation, and UV cannot be indoor measurements. | [Weather source](PROJECT_CONTEXT.md#weather-source) |
+| Use °C and Pakistan Standard Time | Leaving units and clock unresolved | Temperature ranges, dew point, solar peaks, and evening load rises all fit °C and local time; UTC is ruled out. | [Units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) |
+| Compare weather and electricity by day | Joining hour by hour | Weather hour labels most likely mark interval ends; daily values absorb an hour's offset. | [Units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) |
+| A household-day counts with at least 20 of 24 usable hours | Requiring all 24 hours | All 24 would drop two households entirely; 20 keeps 90.7% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
+| Exclude Skardu from the weather view only | Keeping it, or blaming altitude | Its file is far warmer and wetter than PMD records for Skardu; the data cannot show where the values come from, so no cause is claimed. | [Skardu weather](PROJECT_CONTEXT.md#skardu-weather) |
+| Drop the weekday-versus-weekend fallback view | Keeping it as a substitute | It was only needed if weather units and clock stayed unresolved. | [Team responsibilities](PROJECT_CONTEXT.md#team-responsibilities) |
+
+## Data reduction
+
+| Decision | Instead of | Reason | Details |
+|---|---|---|---|
+| Aggregate minutes to hours as the main reduction technique | Sampling or PCA alone | It matches how the views summarize the data, and its cost (hidden peaks) can be measured exactly. | [Method](REWD_P_Reduction_Analysis.md#method) |
+| Compare 1-, 5-, 15-, 30-, and 60-minute windows | Only minute versus hour | Shows how quickly peaks fade, and that 15 minutes is a usable middle option. | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Clock-aligned blocks | Sliding windows | A block peak is exactly what the hour would show if stored at that resolution. | [Method](REWD_P_Reduction_Analysis.md#method) |
+| Compute peak-loss ratios only for hours with a positive peak | Including all-zero hours | An all-zero hour has no peak to lose; 4,578 such hours are counted separately. | [Method](REWD_P_Reduction_Analysis.md#method) |
+| Report results with and without the zero-run exclusion | Reporting one version | Shows the exclusion does not drive the result (difference ≤ 0.01 percentage points). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Stratified sample of 300 days per city (seed 366) for the household-day scatterplot matrix | Plotting all 19,508 days, or a simple random sample | Prevents overplotting and gives each city equal weight; it is also the second reduction technique. | [Method](REWD_P_Reduction_Analysis.md#method) |
+| Skip PCA for now | PCA on 24-hour profiles | Aggregation and sampling meet the reduction requirement; PCA remains an option for more depth. | — |
+| Pick the example day by rule (closest to the median loss) | Choosing a striking day by eye | Avoids cherry-picking; the example is typical by construction. | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Report timings as machine-specific and rely on row and memory ratios | Quoting timings as fixed facts | Timings vary between runs; row and memory counts do not. | [Size and speed](REWD_P_Reduction_Analysis.md#size-and-speed) |
+
+## Visualization design
+
+| Decision | Instead of | Reason | Details |
+|---|---|---|---|
+| matplotlib and seaborn for static figures, Plotly for interactive ones | One library for everything | These are the course lab libraries; Plotly's static export would need a Chrome install. | [Run it](REWD_P_Reduction_Analysis.md#run-it) |
+| Colourblind-validated colours; scatterplot matrices in one hue | Colouring scatter points by six cities | Six city colours cannot be told apart in a scatter plot by readers with colour-vision deficiency; cities are compared by position in the boxplot instead. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
+| Logarithmic load axes in the household-day matrix, with 5 near-zero days omitted and counted on the figure | Linear axes | A few near-zero days otherwise flatten the main cloud; the omission is stated, not hidden. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
+| Every figure footnotes its sample, exclusions, and source | Unlabelled filtering | Readers can see what each figure covers. | [Figures](../figures/reduction/) |
+| Interactive chart: legend toggles cities, hover shows the value and number of hours | Decorative interactivity | Each control answers a question (how does a city compare, how much data is behind it). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+
+## Open decisions
+
+| Question | Options | Where raised |
+|---|---|---|
+| How household and city comparisons handle uneven coverage (three homes below 45% eligible hours) | Show coverage alongside; exclude below a cutoff; compare over a common period | [Issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 3 |
+| Whether any view needs appliance channels or more metadata | Whole-house only; add named metadata fields; add channels for named homes | [Issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 4 |
+| Whether minute readings are instantaneous samples or one-minute averages | Unknown; results are stated relative to the recorded minute values | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
+| Outlier treatment for the report | Document the check behind keeping all finite readings in a script before quoting it | Rubric item for data preparation |
