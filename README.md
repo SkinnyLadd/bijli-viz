@@ -2,9 +2,9 @@
 
 A three-person DS-366 Data Visualization project at NUST SEECS, studying electricity demand in monitored Pakistani homes using LUMS Energy Institute's REWD-P collection.
 
-The repository contains dataset documentation, selection rationale, project requirements, and a setup command for the pinned REWD-P release. Dataset files are downloaded and verified locally.
+The repository contains dataset documentation, selection rationale, project requirements, and commands to acquire and preprocess the pinned REWD-P release. The setup command downloads the original files locally, and preprocessing produces the cleaned tables.
 
-Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inventory the data. [Data access](data/DATA_ACCESS.md) covers the source files and manual verification.
+Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inventory the data. [Data access](data/DATA_ACCESS.md) covers the source files and manual verification. To build the cleaned tables, follow the [preprocessing guide](docs/REWD_P_Preprocessing.md#build-a-local-release).
 
 ## Documentation
 
@@ -16,6 +16,7 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Conventions](CONVENTIONS.md) | Shared documentation, implementation, evidence, and design rules. |
 | [Repository workflow](docs/Agent_Handoff_Guide.md) | How contributors and coding agents work with this repository. |
 | [Data access](data/DATA_ACCESS.md) | Original source routes and local data availability. |
+| [Preprocessing](docs/REWD_P_Preprocessing.md) | Locked environment, cleaning rules, and cleaned Parquet release. |
 | [Project statement](references/Project_Statement.pdf) | Official assessment requirements and rubric. |
 | [Course outline](references/Course_Outline_DS366.docx) | Course scope and learning context. |
 

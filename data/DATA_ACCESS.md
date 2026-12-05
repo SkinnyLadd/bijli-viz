@@ -38,4 +38,6 @@ On success, the command writes `data/rewdp_inventory.json` with source provenanc
 
 Preserve the original files and keep derived results separate. Public download access does not establish redistribution rights.
 
+Use the [preprocessing guide](../docs/REWD_P_Preprocessing.md) to generate and verify the cleaned Parquet release from these inputs.
+
 Confirm units, clock conventions, and channel meanings before interpreting weather-linked measurements or calculating energy totals. Follow [CONVENTIONS.md](../CONVENTIONS.md) for evidence, privacy, and reproducibility rules.
