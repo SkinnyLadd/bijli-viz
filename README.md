@@ -10,7 +10,7 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 
 | Document | Purpose |
 |---|---|
-| [Project context](docs/PROJECT_CONTEXT.md) | Scope, requirements, current contents, and unresolved measurement definitions. |
+| [Project context](docs/PROJECT_CONTEXT.md) | Scope, requirements, analysis decisions, and unresolved measurement definitions. |
 | [Dataset and selection report](docs/REWD_P_Dataset_and_Selection_Report.md) | Dataset background, contents, recorded findings, and reasons for choosing REWD-P. |
 | [Unselected datasets](docs/Unselected_Datasets_Legacy.md) | Five alternatives and the trade-offs behind the selection. |
 | [Conventions](CONVENTIONS.md) | Shared documentation, implementation, evidence, and design rules. |
