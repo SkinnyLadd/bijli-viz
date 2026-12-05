@@ -78,7 +78,7 @@ Median loss runs from 15% to 54% (14:00 in December) across hour-of-day and mont
 
 ![Scatterplot matrix of household-days: daily mean, daily minute peak, peak-to-mean ratio, temperature, humidity](../figures/reduction/splom_household_days.png)
 
-Across the 1,498 plotted household-days, daily minute peak rises with daily mean load (Spearman ρ = 0.81), while the peak-to-mean ratio falls (ρ = −0.70): low-use days are the spikiest relative to their average. Warmer days tend to have higher mean load (ρ = 0.50) and a lower peak-to-mean ratio (ρ = −0.58). These are associations within the sample, confounded by season, household, and city. Five near-zero days (daily mean below 0.01 kW) are omitted from this figure so the logarithmic axes stay readable.
+Across the 1,498 plotted household-days, daily minute peak rises with daily mean load (Spearman ρ = 0.81), while the peak-to-mean ratio falls (ρ = −0.70): low-use days are the spikiest relative to their average. Warmer days tend to have higher mean load (ρ = 0.50) and a lower peak-to-mean ratio (ρ = −0.58). These are associations within the sample, confounded by season, household, and city. Two near-zero days (daily mean below 0.01 kW) are omitted from this figure so the logarithmic axes stay readable.
 
 ![Scatterplot matrix of the 59 households](../figures/reduction/splom_households.png)
 

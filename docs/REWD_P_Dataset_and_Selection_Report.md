@@ -74,7 +74,7 @@ This period supports daily schedules and comparisons across observed seasons. It
 
 There are 96 distinct raw non-time column labels across the electricity files. Some homes record only time and whole-house load; others include selected appliances or combined circuits. An unmonitored appliance is unknown, not zero consumption. A combined circuit cannot automatically be interpreted as a separately measured appliance.
 
-Recorded whole-house load is expressed in kW. Power is a rate, whereas energy is an amount used over an interval; a mean kW value and a kWh total are different quantities. Exact measurement semantics are necessary before integration or summation. Some generation channels contain negative readings whose sign conventions require interpretation.
+Recorded whole-house load is expressed in kW. Power is a rate, whereas energy is an amount used over an interval; a mean kW value and a kWh total are different quantities. Exact measurement semantics are necessary before integration or summation. Some generation channels contain negative readings; the [analysis decisions](PROJECT_CONTEXT.md#what-a-minute-reading-measures) resolve their sign convention.
 
 The metadata inventory confirms city and housing categories. The producer describes building and demographic information, but the complete definitions of the 46 fields are not established in this report. No specific income, occupancy, or building attribute should be assumed from that broad description. [S1]
 

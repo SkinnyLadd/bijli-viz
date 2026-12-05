@@ -42,7 +42,7 @@ All three members select two or three verified findings, write the narrative tog
 
 ## Repository contents
 
-The repository contains documentation, recorded dataset findings, official course references, and commands to acquire and preprocess the pinned REWD-P release, the [data reduction analysis](REWD_P_Reduction_Analysis.md) and [coverage view](REWD_P_Preprocessing.md#coverage) with their figures, shared analysis rules in `scripts/analysis_common.py`, and a [visualization handoff](Visualization_Handoff.md). The raw files, inventory, and cleaned Parquet tables live in the local data directory. [Data access](../data/DATA_ACCESS.md) documents acquisition and verification.
+The repository contains documentation, recorded dataset findings, official course references, and commands to acquire and preprocess the pinned REWD-P release, the [data reduction analysis](REWD_P_Reduction_Analysis.md) and [coverage view](REWD_P_Preprocessing.md#coverage) with their figures, zero-run tags from `scripts/classify_zero_runs.py`, shared analysis rules in `scripts/analysis_common.py`, and a [visualization handoff](Visualization_Handoff.md). The raw files, inventory, and cleaned Parquet tables live in the local data directory. [Data access](../data/DATA_ACCESS.md) documents acquisition and verification.
 
 ## Analysis decisions
 

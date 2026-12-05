@@ -56,7 +56,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | A household-day counts with at least 20 of 24 usable hours | Requiring all 24 hours | All 24 would drop two households entirely; 20 keeps 90.2% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | Exclude Skardu from the weather view only | Keeping it, or blaming altitude | Its file is far warmer and wetter than PMD records for Skardu; the data cannot show where the values come from, so no cause is claimed. | [Skardu weather](PROJECT_CONTEXT.md#skardu-weather) |
 | Keep every rule in one shared module (`scripts/analysis_common.py`) | Each script re-coding the cutoffs and colours | All views apply identical rules; a change is made once. | [Visualization handoff](Visualization_Handoff.md#shared-code) |
-| Keep all households in comparisons, show coverage beside them, match calendar months, and mark H005, H025, H027 as low-coverage | Dropping homes below 50% coverage, or a common Nov 2023–Jun 2024 window | Differing monitoring periods shift city means more (8–21%) than the three low-coverage homes (up to 6%); a common window would drop a third of the days and most of summer. Decided in issue #4, question 3. | [Uneven coverage](PROJECT_CONTEXT.md#uneven-coverage) |
+| Keep all households in comparisons, show coverage beside them, match calendar months, and mark H005, H025, H027 as low-coverage | Dropping homes below 50% coverage, or a common Nov 2023–Jun 2024 window | Differing monitoring periods shift city means more (8–22%) than the three low-coverage homes (up to 7%); a common window would drop a third of the days and most of summer. Decided in issue #4, question 3. | [Uneven coverage](PROJECT_CONTEXT.md#uneven-coverage) |
 | Drop the weekday-versus-weekend fallback view | Keeping it as a substitute | It was only needed if weather units and clock stayed unresolved. | [Team responsibilities](PROJECT_CONTEXT.md#team-responsibilities) |
 
 ## Data reduction
@@ -66,7 +66,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | Aggregate minutes to hours as the main reduction technique | Sampling or PCA alone | It matches how the views summarize the data, and its cost (hidden peaks) can be measured exactly. | [Method](REWD_P_Reduction_Analysis.md#method) |
 | Compare 1-, 5-, 15-, 30-, and 60-minute windows | Only minute versus hour | Shows how quickly peaks fade, and that 15 minutes is a usable middle option. | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | Clock-aligned blocks | Sliding windows | A block peak is exactly what the hour would show if stored at that resolution. | [Method](REWD_P_Reduction_Analysis.md#method) |
-| Compute peak-loss ratios only for hours with a positive peak | Including all-zero hours | An all-zero hour has no peak to lose; 4,578 such hours are counted separately. | [Method](REWD_P_Reduction_Analysis.md#method) |
+| Compute peak-loss ratios only for hours with a positive peak | Including all-zero hours | An all-zero hour has no peak to lose; 4,165 such hours are counted separately. | [Method](REWD_P_Reduction_Analysis.md#method) |
 | Report results with and without the zero-run exclusion | Reporting one version | Shows the exclusion does not drive the result (difference ≤ 0.01 percentage points). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | Stratified sample of 300 days per city (seed 366) for the household-day scatterplot matrix | Plotting all 19,397 days, or a simple random sample | Prevents overplotting and gives each city equal weight; it is also the second reduction technique. | [Method](REWD_P_Reduction_Analysis.md#method) |
 | Skip PCA for now | PCA on 24-hour profiles | Aggregation and sampling meet the reduction requirement; PCA remains an option for more depth. | — |
@@ -90,4 +90,4 @@ Every methodological choice in the project, with the alternative not taken and t
 
 | Question | Options | Where raised |
 |---|---|---|
-| The meter model, the timestamp convention, and whether outages appear as missing or zero | Not stated by the publisher; the earlier PRECON dataset used eGauge meters | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
+| The meter model and the timestamp convention; which zeros are confirmed outages | Not stated by the publisher; the earlier PRECON dataset used eGauge meters. Outages appear as both no-reads and flat zeros, and the zero-run tags give likely causes only | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |

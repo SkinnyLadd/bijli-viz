@@ -14,7 +14,7 @@ uv run --locked python -m scripts.check_measurement_definitions
 uv run --locked python -m scripts.classify_zero_runs
 ```
 
-The preprocessing command checks the original files against the [source lock](../data/rewdp_sources.json) and publishes the complete output to `data/processed/v2/`. Release v2 replaced v1 by storing blank-circuit zeros as missing; delete a local v1 once v2 is built. The output is local and Git-ignored. To reproduce the release alongside an existing copy, use `--output-dir data/processed/verification`. To exercise one household, use `--household H001`, which writes `data/processed/pilot-H001/`. Each build uses a new directory so a failed or repeated run preserves a verified release.
+The preprocessing command checks the original files against the [source lock](../data/rewdp_sources.json) and publishes the complete output to `data/processed/v2/`. Release v2 replaced v1 by storing blank-circuit zeros as missing; delete a local v1 once v2 is built. The output is local and Git-ignored. To reproduce the release alongside an existing copy, use `--output-dir data/processed/verification`. To exercise one household, use `--household H001`, which writes `data/processed/pilot-H001/`. Each build uses a new directory so a failed or repeated run preserves a verified release. The module docstring of `scripts/preprocess_rewdp.py` still names v1: changing it would change the script checksum recorded in the v2 manifest, so it is corrected with the next substantive change to that script.
 
 ## Table definitions
 
