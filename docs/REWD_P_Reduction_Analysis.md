@@ -92,7 +92,7 @@ Hourly aggregation cuts the data about 60-fold and suits the questions about dai
 
 ## Limitations
 
-- The publisher does not state whether a minute reading is an instantaneous sample or a one-minute average (see [unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions)). All results are relative to the recorded minute values; true instantaneous peaks could be higher still.
+- Each minute reading is the average power over that minute (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)). The minute peak is therefore the highest one-minute average; instantaneous peaks are higher still, so the loss reported here is a lower bound on what averaging hides.
 - Only complete hours enter the comparison, so hours with gaps, missing readings, or conflicts are not represented.
 - The 59 homes are a monitored sample, not a representative one. City results rest on 9–10 homes.
 - Load and draw times describe one machine and vary between runs.

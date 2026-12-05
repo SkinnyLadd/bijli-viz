@@ -52,7 +52,23 @@ These decisions apply to the v1 release. Run `uv run --locked python -m scripts.
 
 Household comparisons, city comparisons, daily load profiles, and the weather association view exclude eligible household-hours whose `zero_run_minutes` is at least 1,440 (24 hours). Zero runs shorter than 24 hours remain, because they may record supply interruptions within ordinary occupancy. Excluded hours stay in the cleaned tables and in the coverage view. The data cannot distinguish vacancy, meter faults, and long supply interruptions, so the report calls these periods extended zero-load periods and does not attribute a cause.
 
+Zero-load hours rarely coincide across homes in the same city. Complete all-zero hours shared by at least two homes occur less often than independent homes would produce in Islamabad (155 against 307 expected), at most 1.5 times as often in Peshawar and Skardu, and never in Karachi, Lahore, or Multan. No three homes outside Skardu are all-zero in the same hour. City-wide power cuts would make zeros coincide, so most zeros are household-specific; outages on individual feeders remain possible. The one long gap shared across cities, 6 to 9 November 2023, removed readings from six homes in Islamabad, Lahore, and Peshawar at once, which points to data collection rather than supply. `scripts/check_minute_readings.py` prints these figures.
+
 The cutoff excludes 9,546 of 482,525 eligible hours (1.98%) across 16 households. The largest shares are H050 (25.7%) and H001 (16.7%). Among city means of household mean load, Peshawar changes most, from 0.641 to 0.702 kW. Skardu changes from 0.361 to 0.365 kW, so the low Skardu demand is not explained by long zero runs.
+
+### What a minute reading measures
+
+Each whole-house `load_kw` value is the average power over its minute, not an instantaneous sample. Three checks in `scripts/check_minute_readings.py` support this:
+
+- **Whole joules:** in 53 of 59 source files, over 95% of sampled readings multiplied by 60,000 lie within 0.02 of a whole number, so each reading is a whole number of joules used in the minute divided by 60 seconds (0.596266667 kW is 35,776 J ÷ 60 s). Values chosen at random would pass about 4% of the time; the other six files pass 18–95% of the time.
+- **Switch-offs:** when an air-conditioner circuit stops, a median 83% of switch-offs across 26 circuits pass through one minute at a partial value. An instantaneous sample would drop straight to zero.
+- **Partial values are evenly spread:** those partial values are spread evenly between zero and running power (quartiles 0.23, 0.45, and 0.67 of running power, against 0.23, 0.45, and 0.68 for an even spread), as expected when a switch falls at a random second of the minute.
+
+The publisher does not name the meters. The same LUMS group's earlier PRECON dataset used eGauge meters with current clamps on the main breaker and selected sub-circuits, and named its whole-house column `Usage_kW`, one of the three names in REWD-P ([PRECON paper](https://web.lums.edu.pk/~eig/pdf/PRECON.pdf), sections 3 and 4). eGauge exports report average power over each interval ([eGauge export guide](https://kb.egauge.net/books/eguard-portfolio-manager/page/mass-csv-export)). REWD-P's equipment is therefore consistent with eGauge but not confirmed. The PRECON paper also notes that its meters lose power during outages and do not record appliances running on a UPS, but do record UPS batteries recharging afterwards; if REWD-P works the same way, loads during outages are missing from the data.
+
+`Usage` is total consumption, not grid import. H028 and H029 have a solar generation channel, recorded as negative power up to 7.0 and 8.7 kW and not included in the release. In H028, `Usage` equals the sum of its circuits whether or not the panels are generating; in H029 the median difference stays within 0.05 kW. Neither reads zero while generating. No reading in any home is negative.
+
+Consequences for the analysis: a "minute peak" is the highest one-minute average, so instantaneous peaks, such as a compressor starting, are higher still and the [reduction analysis](REWD_P_Reduction_Analysis.md) understates what averaging hides. Minute timestamps are taken to mark the start of each minute; the export convention is not documented.
 
 ### Weather source
 
@@ -84,7 +100,8 @@ The evidence for this choice compares city means of daily load under three optio
 
 ## Unresolved measurement definitions
 
-- Whether whole-house `load_kw` values are instantaneous samples or interval averages.
+- The REWD-P meter model and setup, and whether a minute's timestamp marks its start or end.
+- Whether supply outages appear as missing minutes or as zero readings.
 - The weather provider and station selection, which the publisher does not state.
 - Units and measurement semantics for weather fields other than temperature and dew point.
 - Comparable appliance channels, combined circuits, and household metadata definitions.
