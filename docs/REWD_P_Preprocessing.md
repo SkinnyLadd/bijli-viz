@@ -63,6 +63,8 @@ No reading is removed as an outlier. Every valid reading is a physically plausib
 
 The workbook's free text uses several spellings for one meaning. Each value maps to one label, for example `Cemeted` to `cemented`; `Fall Ceiling`, `Fall Celling`, and `Fal Ceiling` to `false_ceiling`; `3 phase` and `3 Phase` to `three_phase`; and `Residing as tenant` to `rented`. Labels that combine materials keep the main finish: two "cemented" exterior walls with paint become `painted`, and `White Cement` and `Plaster` become `cement_plaster`. `Other Electronic Devices` becomes a count (`other_devices`), so H008's two massage chairs and H027's one keep their number but not their type. `Room Dimensions` is not released: it lists one or two rooms in mixed formats. The mapping table in `scripts/preprocess_rewdp.py` is the full record.
 
+REWD-P publishes no field definitions. The same group's PRECON survey ([Nadeem and Arshad, 2019](https://doi.org/10.1145/3307772.3328317), section 4; [S3](REWD_P_Dataset_and_Selection_Report.md#sources)) records the same fields and defines them: children are under 14, adults 14 to 59, and seniors over 60, close to the REWD-P column labels (0–13, 14–60, above 60); temporary residents are occupants who are away for several days at a time for jobs or studies. The project reads the REWD-P fields with these definitions, which the publisher has not confirmed.
+
 Values are released as published, including these inconsistencies, which `scripts/check_measurement_definitions.py` prints:
 
 - H012 is missing 30 of the 44 fields; 34 values are missing in total.
