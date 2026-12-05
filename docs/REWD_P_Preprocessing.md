@@ -65,7 +65,7 @@ Values are released as published, including these inconsistencies, which `script
 - H012 is missing 30 of the 44 fields; 34 values are missing in total.
 - The three age groups add up to permanent residents in 52 of 58 households and to all residents in 37, so they most likely count permanent residents. H033 records 0 total residents but a non-zero number of permanent residents.
 - `covered_area` has no stated unit. It equals the plot area in marla for 29 households and is smaller for 28; for H022 it is 120 against a 65-marla plot.
-- Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). No reading in the release is negative, so their `load_kw` may be grid import rather than total consumption. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them.
+- Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). Their `load_kw` is total consumption, not grid import (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)), but their grid bills and demand differ from other homes. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them. The release does not include the generation channel recorded for H028 and H029.
 - H037's roof was concrete with reflective paint applied "in July"; the year is not stated.
 
 ## Coverage

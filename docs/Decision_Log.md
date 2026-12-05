@@ -37,7 +37,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | Map each free-text metadata value to a standard label through an explicit table, and stop the build on any unmapped value or changed column | Lower-casing only, or fuzzy matching | Spelling variants (`Cemeted`, `Fall Celling`, `3 Phase`) become one category, and a new value is never silently guessed. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
 | Keep inconsistent metadata values as published and document them | Correcting household sizes or areas | The workbook gives no basis for choosing the correct value. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
 | Drop `Room Dimensions` | Parsing it | It lists one or two rooms in mixed formats, with no consistent meaning per household. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
-| Flag homes with solar panels or a net meter | Treating all `load_kw` alike | Their readings may be grid import rather than total consumption, since no reading is negative. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
+| Flag homes with solar panels or a net meter, and treat their `load_kw` as consumption | Treating their load as grid import | Where generation is recorded (H028, H029), `Usage` equals the sum of the circuits even while the panels generate. The flag lets views show these homes separately. | [What a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures) |
 | Flag zero-load runs (`zero_minutes`, `zero_run_minutes`) without removing them | Deleting or nulling zero runs | The release records the data; each analysis decides and states its own cutoff. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
 | Remove no readings as outliers | Trimming by a percentile or z-score | All readings are plausible whole-house loads (maximum 18.90 kW, none negative, no home above 6.37× its own 99.9th percentile); short spikes are the subject of the reduction analysis. | [Outliers](REWD_P_Preprocessing.md#outliers) |
 
@@ -46,6 +46,8 @@ Every methodological choice in the project, with the alternative not taken and t
 | Decision | Instead of | Reason | Details |
 |---|---|---|---|
 | Exclude hours touching a zero run of 24 hours or more from comparisons | A 1-, 6-, or 12-hour cutoff, or no cutoff | Removes multi-day runs (vacancy or meter faults) and only 1.98% of eligible hours, while keeping shorter runs that may be real supply interruptions. | [Long zero-load runs](PROJECT_CONTEXT.md#long-zero-load-runs) |
+| Treat each minute reading as average power over the minute | Treating it as an instantaneous sample | Readings are whole joules per 60 seconds, and AC switch-offs pass through evenly spread partial minutes. Minute peaks are therefore lower bounds on instantaneous peaks. | [What a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures) |
+| Attribute no cause to zero-load periods | Calling them power cuts | Zeros rarely coincide across homes in a city, so most are household-specific; the one shared gap spans three cities and points to data collection. | [Long zero-load runs](PROJECT_CONTEXT.md#long-zero-load-runs) |
 | Treat weather as outdoor, city-level observations | Indoor readings | Wind, precipitation, solar radiation, and UV cannot be indoor measurements. | [Weather source](PROJECT_CONTEXT.md#weather-source) |
 | Use °C and Pakistan Standard Time | Leaving units and clock unresolved | Temperature ranges, dew point, solar peaks, and evening load rises all fit °C and local time; UTC is ruled out. | [Units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) |
 | Compare weather and electricity by day | Joining hour by hour | Weather hour labels most likely mark interval ends; daily values absorb an hour's offset. | [Units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) |
@@ -86,4 +88,4 @@ Every methodological choice in the project, with the alternative not taken and t
 
 | Question | Options | Where raised |
 |---|---|---|
-| Whether minute readings are instantaneous samples or one-minute averages | Unknown; results are stated relative to the recorded minute values | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
+| The meter model, the timestamp convention, and whether outages appear as missing or zero | Not stated by the publisher; the earlier PRECON dataset used eGauge meters | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |

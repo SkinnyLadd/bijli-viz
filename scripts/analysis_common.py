@@ -39,8 +39,8 @@ def load_hours(release=RELEASE_DIR, columns=None):
 def load_metadata(release=RELEASE_DIR):
     """Household attributes with each household's city and a `solar` flag.
 
-    `solar` marks homes with rooftop solar panels or a net meter. Their `load_kw` may be
-    grid import rather than total consumption, so compare them with care.
+    `solar` marks homes with rooftop solar panels or a net meter. Their `load_kw` is total
+    consumption, but their grid demand differs, so views can show them separately.
     """
     metadata = pd.read_parquet(release / "household_metadata.parquet")
     metadata = metadata.merge(pd.read_parquet(release / "households.parquet"), on="household_id")
