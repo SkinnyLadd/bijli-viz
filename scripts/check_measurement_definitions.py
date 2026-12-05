@@ -1,4 +1,4 @@
-"""Print the evidence behind the zero-run cutoff and the weather unit and clock decisions.
+"""Print the evidence behind the zero-run cutoff, weather, and daily comparison decisions.
 
 Run after preprocessing: uv run --locked python -m scripts.check_measurement_definitions
 """
@@ -11,6 +11,7 @@ import pandas as pd
 from scripts.setup_rewdp import DATA_DIR
 
 ZERO_RUN_CUTOFF_MINUTES = 24 * 60
+MIN_DAY_HOURS = 20
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 10)
 
@@ -53,15 +54,46 @@ def weather_evidence(weather):
     print("\nRecorded hour of peak mean solar radiation by city:")
     print(radiation.idxmax().to_string())
 
+    # An hourly energy total in MJ/m2 equals the mean power in W/m2 x 3600 s / 1e6.
+    sunny = weather["solar_radiation"].gt(100)
+    ratio = weather.loc[sunny, "solar_energy"] / (weather.loc[sunny, "solar_radiation"] * 3600 / 1e6)
+    print(f"\nsolar_energy / (solar_radiation x 3600 / 1e6): median {ratio.median():.3f}, "
+          f"IQR {ratio.quantile(0.25):.3f}-{ratio.quantile(0.75):.3f}")
+    print("\nMedian pressure and maximum wind speed by city:")
+    print(weather.groupby("city").agg(pressure=("pressure", "median"), wind_speed=("wind_speed", "max")))
+
+    # PMD reported a January 2024 mean monthly minimum of -7.8 C for Skardu:
+    # https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf
+    january = weather[weather["hour_start"].dt.to_period("M") == "2024-01"]
+    daily = january.groupby(["city", january["hour_start"].dt.date])["temperature"].agg(["min", "max"])
+    print("\nJanuary 2024 mean daily minimum and maximum temperature by city:")
+    print(daily.groupby("city").mean().round(1))
+    year = weather[weather["hour_start"].between("2023-12-01", "2024-11-30 23:00")]
+    print("\nPrecipitation from December 2023 to November 2024 by city (mm):")
+    print(year.groupby("city")["precipitation"].sum().round(0).to_string())
+
 
 def electricity_clock_evidence(kept_hours):
     profile = kept_hours.pivot_table(index=kept_hours["hour_start"].dt.hour,
                                      columns=kept_hours["hour_start"].dt.month,
                                      values="mean_load_kw", aggfunc="mean")
-    # Lighting demand should start near sunset, which moves from about 17:00 PKT in
-    # December to about 19:00 PKT in June; a UTC clock would place it near 12:00-14:00.
+    # In winter the evening rise should follow sunset (about 17:00-18:00 PKT); in summer
+    # night-time cooling moves it later. A UTC clock would place the winter rise near midday.
     print("\nRecorded hour with the steepest load increase between 15:00 and 22:00, by month:")
     print(profile.loc[15:22].diff().idxmax().to_string())
+
+
+def daily_coverage_evidence(kept_hours, hours):
+    usable = kept_hours.groupby(["household_id", "city", kept_hours["hour_start"].dt.date]).size()
+    usable = usable[usable.ge(MIN_DAY_HOURS)]
+    all_days = hours.groupby(["household_id", hours["hour_start"].dt.date]).ngroups
+    print(f"\nHousehold-days with at least {MIN_DAY_HOURS} eligible, kept hours: "
+          f"{len(usable):,} of {all_days:,} ({len(usable) / all_days:.1%}), "
+          f"{usable.index.get_level_values('household_id').nunique()} households")
+    print(usable.groupby("city").size().to_string())
+    without_skardu = usable.drop("Skardu", level="city")
+    print(f"Without Skardu: {len(without_skardu):,} household-days, "
+          f"{without_skardu.index.get_level_values('household_id').nunique()} households")
 
 
 def main():
@@ -76,6 +108,7 @@ def main():
     kept_hours = zero_run_evidence(hours)
     weather_evidence(weather)
     electricity_clock_evidence(kept_hours)
+    daily_coverage_evidence(kept_hours, hours)
 
 
 if __name__ == "__main__":

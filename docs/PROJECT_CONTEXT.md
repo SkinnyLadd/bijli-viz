@@ -54,16 +54,32 @@ Household comparisons, city comparisons, daily load profiles, and the weather as
 
 The cutoff excludes 9,546 of 482,525 eligible hours (1.98%) across 16 households. The largest shares are H050 (25.7%) and H001 (16.7%). Among city means of household mean load, Peshawar changes most, from 0.641 to 0.702 kW. Skardu changes from 0.361 to 0.365 kW, so the low Skardu demand is not explained by long zero runs.
 
+### Weather source
+
+The weather files are outdoor, city-level observations: one file per city, with wind speed (up to 111 km/h), wind direction, precipitation, solar radiation, and UV index, which indoor sensors do not record. Pressure is reduced to sea level (city medians 1,006–1,012 hPa), so it carries no altitude information. The [LUMS dataset page](https://lei.lums.edu.pk/datasets/residential-energy-and-weather-data-pakistan.html) does not name the provider or collection method. The ten released fields match the hourly elements of [Visual Crossing's weather data](https://www.visualcrossing.com/resources/documentation/weather-data/weather-data-documentation/), and `solar_energy` equals `solar_radiation` × 3,600 / 10⁶ (W/m² over one hour expressed in MJ/m²), as its [unit definitions](https://www.visualcrossing.com/resources/documentation/weather-api/unit-groups-and-measurement-units/) describe. The data are consistent with that provider, but the publisher has not confirmed it.
+
 ### Weather units and clock alignment
 
-Treat `temperature` and `dew` as degrees Celsius. City ranges run from −11.0 (Skardu) to 48.0 (Multan), monthly means follow each city's seasonal cycle, and dew point exceeds temperature in under 0.01% of rows. The publisher does not state the units; the report presents them as inferred from these values.
+The project uses degrees Celsius for `temperature` and `dew`, and Pakistan Standard Time (UTC+5, no daylight saving) for both weather and electricity timestamps. The publisher states neither; both are inferred from the released values.
 
-Treat weather and electricity timestamps as Pakistan Standard Time (UTC+5, no daylight saving) on the same recorded clock, and join them on `city` and `hour_start`. Mean solar radiation peaks at recorded hours 12 to 13 in every city, which matches local solar noon rather than UTC. The steepest evening rise in household load moves from 17:00 in November and December to 19:00 in April, following sunset.
+- **Units:** city ranges run from −11.0 (Skardu) to 48.0 (Multan), monthly means follow each city's seasonal cycle, and dew point exceeds temperature in under 0.01% of rows.
+- **Weather clock:** mean solar radiation peaks at recorded hour 13 in Islamabad, Karachi, Multan, and Peshawar and at hour 12 in Lahore and Skardu. Local solar noon falls near 12:00–12:30 PKT, whereas a UTC clock would place the peak near 07:00.
+- **Electricity clock:** the steepest evening rise in household load comes at 17:00 in November and December, 18:00 from January to March, and 19:00 in April, tracking sunset. From May to October it comes at 20:00–22:00, consistent with night-time cooling rather than sunset. A UTC clock would place the winter rise near midday.
 
-Compare weather and electricity with daily aggregates. Daily values summarize each household-day and tolerate a residual clock offset of an hour or two.
+Weather hour labels most likely mark the end of each interval. Visual Crossing defines hourly solar radiation as the average over the preceding hour, so the hour labelled 13 covers 12:00–13:00, which contains solar noon in four of the six cities. The release column `hour_start` keeps the recorded label. Do not rely on hour-level alignment between weather and electricity.
+
+### Daily weather comparison
+
+The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 19,508 of 21,500 household-days (90.7%) and all 59 households.
+
+### Skardu weather
+
+The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,542 household-days across 50 households.
 
 ## Unresolved measurement definitions
 
+- Whether whole-house `load_kw` values are instantaneous samples or interval averages.
+- The weather provider and station selection, which the publisher does not state.
 - Units and measurement semantics for weather fields other than temperature and dew point.
 - Comparable appliance channels, combined circuits, and household metadata definitions.
 - The effect of conflicting timestamps and unequal coverage on particular comparisons.
