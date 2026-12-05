@@ -42,7 +42,7 @@ All three members select two or three verified findings, write the narrative tog
 
 ## Repository contents
 
-The repository contains documentation, recorded dataset findings, official course references, and commands to acquire and preprocess the pinned REWD-P release. The raw files, inventory, and cleaned Parquet tables live in the local data directory. [Data access](../data/DATA_ACCESS.md) documents acquisition and verification.
+The repository contains documentation, recorded dataset findings, official course references, and commands to acquire and preprocess the pinned REWD-P release, and the [data reduction analysis](REWD_P_Reduction_Analysis.md) with its figures. The raw files, inventory, and cleaned Parquet tables live in the local data directory. [Data access](../data/DATA_ACCESS.md) documents acquisition and verification.
 
 ## Analysis decisions
 
@@ -83,7 +83,6 @@ The weather association view excludes Skardu. Its weather file does not match ob
 - Units and measurement semantics for weather fields other than temperature and dew point.
 - Comparable appliance channels, combined circuits, and household metadata definitions.
 - The effect of conflicting timestamps and unequal coverage on particular comparisons.
-- Whether the reduction comparison applies the 24-hour zero-run exclusion.
 
 These are limits on interpreting the data. Record a resolution only when supporting evidence exists. Maintain the distinction between power and energy, missing and zero values, and monitored and unmonitored appliances.
 
