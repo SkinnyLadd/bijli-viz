@@ -19,6 +19,7 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Preprocessing](docs/REWD_P_Preprocessing.md) | Locked environment, cleaning rules, and cleaned Parquet release. |
 | [Data reduction analysis](docs/REWD_P_Reduction_Analysis.md) | What hourly aggregation saves and hides relative to minute data, with figures. |
 | [Decision log](docs/Decision_Log.md) | Every methodological choice, the alternative not taken, and the reason. |
+| [Visualization handoff](docs/Visualization_Handoff.md) | Tables, shared rules, and findings for each planned view. |
 | [Project statement](references/Project_Statement.pdf) | Official assessment requirements and rubric. |
 | [Course outline](references/Course_Outline_DS366.docx) | Course scope and learning context. |
 

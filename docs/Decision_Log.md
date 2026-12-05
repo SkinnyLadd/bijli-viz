@@ -34,6 +34,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | Publish every hour bin in each household's span, including gaps | Dropping empty hours | Coverage and gaps stay visible to every analysis. | [Table definitions](REWD_P_Preprocessing.md#table-definitions) |
 | Release whole-house load and city only | Keeping all appliance channels and metadata | The planned views use whole-house load; channels differ across homes (96 labels). Whether to add fields is still open. | [Open decisions](#open-decisions) |
 | Flag zero-load runs (`zero_minutes`, `zero_run_minutes`) without removing them | Deleting or nulling zero runs | The release records the data; each analysis decides and states its own cutoff. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Remove no readings as outliers | Trimming by a percentile or z-score | All readings are plausible whole-house loads (maximum 18.90 kW, none negative, no home above 6.37× its own 99.9th percentile); short spikes are the subject of the reduction analysis. | [Outliers](REWD_P_Preprocessing.md#outliers) |
 
 ## Analysis conventions
 
@@ -45,6 +46,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | Compare weather and electricity by day | Joining hour by hour | Weather hour labels most likely mark interval ends; daily values absorb an hour's offset. | [Units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) |
 | A household-day counts with at least 20 of 24 usable hours | Requiring all 24 hours | All 24 would drop two households entirely; 20 keeps 90.7% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | Exclude Skardu from the weather view only | Keeping it, or blaming altitude | Its file is far warmer and wetter than PMD records for Skardu; the data cannot show where the values come from, so no cause is claimed. | [Skardu weather](PROJECT_CONTEXT.md#skardu-weather) |
+| Keep every rule in one shared module (`scripts/analysis_common.py`) | Each script re-coding the cutoffs and colours | All views apply identical rules; a change is made once. | [Visualization handoff](Visualization_Handoff.md#shared-code) |
 | Drop the weekday-versus-weekend fallback view | Keeping it as a substitute | It was only needed if weather units and clock stayed unresolved. | [Team responsibilities](PROJECT_CONTEXT.md#team-responsibilities) |
 
 ## Data reduction
@@ -68,7 +70,10 @@ Every methodological choice in the project, with the alternative not taken and t
 | matplotlib and seaborn for static figures, Plotly for interactive ones | One library for everything | These are the course lab libraries; Plotly's static export would need a Chrome install. | [Run it](REWD_P_Reduction_Analysis.md#run-it) |
 | Colourblind-validated colours; scatterplot matrices in one hue | Colouring scatter points by six cities | Six city colours cannot be told apart in a scatter plot by readers with colour-vision deficiency; cities are compared by position in the boxplot instead. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
 | Logarithmic load axes in the household-day matrix, with 5 near-zero days omitted and counted on the figure | Linear axes | A few near-zero days otherwise flatten the main cloud; the omission is stated, not hidden. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
-| Every figure footnotes its sample, exclusions, and source | Unlabelled filtering | Readers can see what each figure covers. | [Figures](../figures/reduction/) |
+| Coverage as a household-by-day state grid | A bar of coverage percentages per household | Shows when data is missing, not only how much, so differing monitoring periods and long outages are visible. | [Coverage](REWD_P_Preprocessing.md#coverage) |
+| Coverage day states ranked usable, long zero-load run, partial, gap | Showing raw eligible-hour counts | Each state maps to a rule the analyses apply, so the chart shows exactly which days enter comparisons. | [Coverage](REWD_P_Preprocessing.md#coverage) |
+| Fix random seeds for sampling and plot jitter | Unseeded randomness | Re-running a script reproduces the same figure file. | [Reduction method](REWD_P_Reduction_Analysis.md#method) |
+| Every figure footnotes its sample, exclusions, and source | Unlabelled filtering | Readers can see what each figure covers. | [Figures](../figures/) |
 | Interactive chart: legend toggles cities, hover shows the value and number of hours | Decorative interactivity | Each control answers a question (how does a city compare, how much data is behind it). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 
 ## Open decisions
@@ -78,4 +83,3 @@ Every methodological choice in the project, with the alternative not taken and t
 | How household and city comparisons handle uneven coverage (three homes below 45% eligible hours) | Show coverage alongside; exclude below a cutoff; compare over a common period | [Issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 3 |
 | Whether any view needs appliance channels or more metadata | Whole-house only; add named metadata fields; add channels for named homes | [Issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 4 |
 | Whether minute readings are instantaneous samples or one-minute averages | Unknown; results are stated relative to the recorded minute values | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
-| Outlier treatment for the report | Document the check behind keeping all finite readings in a script before quoting it | Rubric item for data preparation |

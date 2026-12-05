@@ -50,6 +50,28 @@ The preprocessing command checks the original files against the [source lock](..
 
 The nine excluded rows were recorded 41 seconds into consecutive minutes. Their intended minute keys are unverified. Of the published minute rows, 678,775 had no usable source reading and 7,771 had disagreeing finite readings for the same household and minute. Of the 1,210,106 valid zero-load minutes, 908,538 lie in zero runs of at least 60 minutes. The longest run lasts 102,176 minutes (about 71 days, H050). Among eligible bins, 15,889 overlap a zero run of at least 60 minutes and 9,546 overlap one of at least 24 hours. The weather table contains 74,736 city-hour rows. The local audit gives the corresponding breakdown by household and city.
 
+## Outliers
+
+No reading is removed as an outlier. Every valid reading is a physically plausible whole-house load: the highest is 18.90 kW (H026), 53 minutes exceed 15 kW, and no reading is negative. No household's maximum is more than 6.37 times its own 99.9th percentile (H059: 3.71 kW against 0.58 kW), which is the kind of short spike the reduction analysis measures rather than noise to discard. Long zero-load runs, the one pattern that does look like a fault, are flagged rather than removed; see the zero-run rule above. `scripts/check_measurement_definitions.py` prints these figures.
+
+## Coverage
+
+`uv run --locked python -m scripts.plot_coverage` draws one row per household and one column per day from 16 July 2023 to 28 November 2024, and prints the counts below. A day is usable with at least 20 usable hours (eligible and outside a zero run of 24 hours or more); otherwise it is a long zero-load day if any hour overlaps such a run, partial if any minute was recorded, and a gap if none was.
+
+| Day state | Household-days |
+|---|---:|
+| Usable | 19,508 |
+| Partial | 1,328 |
+| Long zero-load run | 429 |
+| No readings (gap) | 235 |
+| Outside the household's monitoring period | 8,118 |
+
+Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. Three households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), and H027 (11.2%). How comparisons treat them is open in [issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4).
+
+![Household-day coverage](../figures/coverage/coverage.png)
+
+The interactive version, `figures/coverage/coverage_interactive.html`, shows each day's state and usable hours on hover.
+
 ## Team handoff
 
-Use the full `v1` build for both analysis and the local demo. Jawad can join minutes to eligible hours by household and the timestamp floored to an hour, then compare minute maxima and hourly means within that support. Maryam can filter by `household_id` and a time window to read an hourly profile and the matching minute detail. Both can read the Parquet files with pandas in the locked environment. The minute table has 30 million rows; read one household at a time with `pd.read_parquet(path, filters=[("household_id", "==", "H001")])` rather than loading it whole. Apply the zero-run cutoff and weather conventions in the project's [analysis decisions](PROJECT_CONTEXT.md#analysis-decisions) when comparing households, cities, or weather; six of the nine Skardu homes have a median minute load below 0.005 kW.
+Views read the release through the shared rules in `scripts/analysis_common.py`. The [visualization handoff](Visualization_Handoff.md) gives the tables, rules, and findings for each planned view. The minute table has 30 million rows; read one household at a time with `pd.read_parquet(path, filters=[("household_id", "==", "H001")])` rather than loading it whole.
