@@ -115,6 +115,35 @@ def outlier_evidence(release, household_ids):
     print(table.sort_values("max_over_p99_9", ascending=False).head(5).round(2).to_string())
 
 
+def metadata_evidence(release, kept_hours):
+    """Consistency of the household metadata as published."""
+    metadata = pd.read_parquet(release / "household_metadata.parquet")
+    print("\nHousehold metadata:")
+    print(f"  Households: {len(metadata)}; missing values: {int(metadata.isna().sum().sum())}")
+    print(f"  Missing values by household (over 2): "
+          f"{metadata.set_index('household_id').isna().sum(axis=1).loc[lambda s: s.gt(2)].to_dict()}")
+    known = metadata.dropna(subset=["residents_total", "children"])
+    ages = known["children"] + known["adults"] + known["seniors"]
+    print(f"  Age groups sum to permanent residents: {int(ages.eq(known['residents_permanent']).sum())} "
+          f"of {len(known)}; to all residents: {int(ages.eq(known['residents_total']).sum())}")
+    print(f"  Total residents 0 while permanent residents > 0: "
+          f"{known.loc[known['residents_total'].eq(0) & known['residents_permanent'].gt(0), 'household_id'].tolist()}")
+    area = metadata.dropna(subset=["covered_area", "plot_area_marla"])
+    print(f"  Covered area equal to / below / above plot area: {int(area['covered_area'].eq(area['plot_area_marla']).sum())}"
+          f" / {int(area['covered_area'].lt(area['plot_area_marla']).sum())} / "
+          f"{area.loc[area['covered_area'].gt(area['plot_area_marla']), 'household_id'].tolist()}")
+    solar = metadata["roof"].eq("solar_panels").fillna(False) | metadata["grid_connection"].eq("net_metered").fillna(False)
+    print(f"  Solar panels or net meter: {metadata.loc[solar, 'household_id'].tolist()}")
+    print(f"  Reflective roof paint: {metadata.loc[metadata['roof'].eq('concrete_reflective_paint').fillna(False), 'household_id'].tolist()}")
+    mean_load = kept_hours.groupby("household_id")["mean_load_kw"].mean()
+    numeric = metadata.set_index("household_id").select_dtypes("number")
+    ranks = numeric.rank().corrwith(mean_load.reindex(numeric.index).rank()).dropna()
+    print("  Rank correlation with household mean load over kept hours (strongest five):")
+    print(ranks.reindex(ranks.abs().sort_values(ascending=False).index).head(5).round(2).to_string())
+    for column in ["tenure", "grid_connection", "roof", "exterior_wall", "residence_floor"]:
+        print(f"  {column}: {metadata[column].value_counts(dropna=False).to_dict()}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--release", type=Path, default=DATA_DIR / "processed" / "v1")
@@ -129,6 +158,7 @@ def main():
     electricity_clock_evidence(kept_hours)
     daily_coverage_evidence(kept_hours, hours)
     outlier_evidence(release, sorted(hours["household_id"].unique()))
+    metadata_evidence(release, kept_hours)
 
 
 if __name__ == "__main__":

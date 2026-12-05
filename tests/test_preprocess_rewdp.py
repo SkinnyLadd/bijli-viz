@@ -9,7 +9,10 @@ import pandas as pd
 from scripts.preprocess_rewdp import (
     clean_minutes,
     electricity_members,
+    METADATA_NUMERIC_FIELDS,
+    METADATA_TEXT_FIELDS,
     household_lookup,
+    household_metadata,
     preprocess,
     recorded_timestamps,
     summarize_hours,
@@ -98,6 +101,29 @@ class PreprocessingTests(unittest.TestCase):
         self.assertEqual(hours["zero_run_minutes"].tolist(), [90, 90])
         self.assertTrue(hours.loc[0, "eligible"])
         self.assertEqual(hours.loc[0, "peak_load_kw"], 0)
+
+    def test_metadata_text_is_standardized_and_unknown_values_stop_the_build(self):
+        columns = {column: ["0", "0"] for column in METADATA_NUMERIC_FIELDS}
+        columns.update({column: [next(iter(mapping)), None] for column, (_, mapping) in METADATA_TEXT_FIELDS.items()})
+        columns.update({"House": ["House#1", "House#2"], "City": ["Lahore", "Lahore"], "Room Dimensions": ["", ""]})
+        metadata = pd.DataFrame(columns, dtype="string")
+        metadata["Roof Type"] = [" Cemeted ", "solar Panel"]
+        metadata["Covered Area"] = ["17.5", None]
+        lookup = {("Lahore", 1): "H001", ("Lahore", 2): "H002"}
+
+        attributes = household_metadata(metadata, lookup)
+        self.assertEqual(attributes["roof"].tolist(), ["cemented", "solar_panels"])
+        self.assertTrue(pd.isna(attributes.loc[1, "tenure"]))
+        self.assertTrue(pd.isna(attributes.loc[1, "covered_area"]))
+        self.assertEqual(attributes.loc[0, "covered_area"], 17.5)
+
+        metadata["Doors Type"] = ["Wooden", "Steel"]
+        with self.assertRaisesRegex(ValueError, r"unmapped values: \['steel'\]"):
+            household_metadata(metadata, lookup)
+        metadata["Doors Type"] = ["Wooden", None]
+        metadata["Kitchen"] = ["1.5", "1"]
+        with self.assertRaisesRegex(ValueError, "fractional counts"):
+            household_metadata(metadata, lookup)
 
     def test_household_lookup_requires_matching_city_and_number(self):
         metadata = pd.DataFrame({"House": ["House#2", "House#1"], "City": ["Multan", " Lahore "]})

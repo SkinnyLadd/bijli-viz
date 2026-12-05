@@ -76,6 +76,12 @@ The weather association view compares household-days with city-days. A household
 
 The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,542 household-days across 50 households.
 
+### Uneven coverage
+
+Household and city comparisons keep every household and show each one's coverage beside the comparison. Households were monitored over different periods: most from 1 November 2023 to 30 October 2024, most Skardu homes from July 2023 to July 2024. Comparing whole periods would mix seasons into city differences, so comparisons across cities or households match calendar months. Households with under half their monitored days usable (H005, H025, H027) are marked as low-coverage rather than dropped. The [coverage view](REWD_P_Preprocessing.md#coverage) gives the counts.
+
+The evidence for this choice compares city means of daily load under three options. Dropping the three low-coverage homes moves only Islamabad (0.613 to 0.630 kW) and Lahore (1.005 to 1.067 kW). Restricting every home to November 2023 to June 2024 lowers every city by 8–21% and keeps 12,768 of 19,508 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the three homes.
+
 ## Unresolved measurement definitions
 
 - Whether whole-house `load_kw` values are instantaneous samples or interval averages.

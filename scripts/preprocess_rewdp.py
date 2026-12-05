@@ -32,6 +32,54 @@ WEATHER_COLUMNS = {
     "Solar Energy": "solar_energy",
     "UV Index": "uv_index",
 }
+# Metadata free text, mapped to one label per meaning. Keys are trimmed, lower-cased
+# source values; an unmapped value stops the build so no category is guessed.
+METADATA_TEXT_FIELDS = {
+    "Owner/Rented": ("tenure", {"owner": "owner", "rented": "rented", "residing as tenant": "rented"}),
+    "Wapda Connection type": ("grid_connection", {
+        "1 phase": "single_phase", "3 phase": "three_phase", "net meter": "net_metered"}),
+    "Roof Type": ("roof", {
+        "cemented": "cemented", "cemeted": "cemented", "mud plaster": "mud_plaster",
+        "solar covered": "solar_panels", "solar panel": "solar_panels",
+        "concrete + reflected paint in july": "concrete_reflective_paint"}),
+    "Ceiling Type": ("ceiling", {
+        "cemented": "cemented", "concrete": "concrete", "fall ceiling": "false_ceiling",
+        "fall celling": "false_ceiling", "fal ceiling": "false_ceiling", "painted": "painted", "wooden": "wooden"}),
+    "Flooring Type": ("flooring", {
+        "marble": "marble", "tiles": "tiles", "cemented": "cemented", "concrete": "concrete",
+        "chips": "stone_chips", "painted": "painted"}),
+    "Interior Wall": ("interior_wall", {"painted": "painted", "cemented": "cemented"}),
+    "Exterior Wall": ("exterior_wall", {
+        "painted": "painted", "cemented, light blue paint": "painted", "cemented, grey paint": "painted",
+        "cement": "cement_plaster", "cemented": "cement_plaster", "white cement": "cement_plaster",
+        "plaster": "cement_plaster", "karachi sand": "sand_finish", "red bricks": "exposed_brick",
+        "marble": "marble", "matble+painted": "marble_and_painted", "tiled": "tiles"}),
+    "Doors Type": ("doors", {"wooden": "wooden", "iron": "iron"}),
+    "Floor of Residency": ("residence_floor", {
+        "whole": "whole_house", "gf": "ground", "1f": "1", "2f": "2", "4f": "4", "13f": "13"}),
+    "Other Electronic Devices": ("other_devices", {
+        "0": "0", "massage chair": "1", "2 massage chairs": "2", "3": "3"}),
+}
+# Metadata counts and measurements; the number after each name says whether decimals are allowed.
+METADATA_NUMERIC_FIELDS = {
+    "No. of people (Temp+Perm)": ("residents_total", 0), "No. of Permanent residents": ("residents_permanent", 0),
+    "No. of temporary residents": ("residents_temporary", 0), "No. of Children (0-13)": ("children", 0),
+    "No. of Adults (14-60)": ("adults", 0), "No. of Seniors\n(above 60)": ("seniors", 0),
+    "Property Area (Marla)": ("plot_area_marla", 1), "Covered Area": ("covered_area", 1),
+    "No of Floors": ("floors", 0), "Build year of house": ("build_year", 0),
+    "Average Ceiling Height ft": ("ceiling_height_ft", 1), "No. of rooms": ("rooms", 0),
+    "Kitchen": ("kitchens", 0), "Number of Washrooms": ("washrooms", 0), "Number of Stores": ("stores", 0),
+    "Air Conditioners": ("air_conditioners", 0), "Air Coolers": ("air_coolers", 0),
+    "Refrigerators": ("refrigerators", 0), "Washing Machines": ("washing_machines", 0),
+    "LED Bulbs": ("led_bulbs", 0), "Tube Lights": ("tube_lights", 0), "Celling Fans": ("ceiling_fans", 0),
+    "Wall Fans": ("wall_fans", 0), "Stand Fans": ("stand_fans", 0), "Water Dispensers": ("water_dispensers", 0),
+    "Water Pumps": ("water_pumps", 0), "Electric Cooker": ("electric_cookers", 0),
+    "Electric heaters": ("electric_heaters", 0), "Electric Irons": ("electric_irons", 0),
+    "Sewing Machine": ("sewing_machines", 0), "Microwave Ovens": ("microwave_ovens", 0),
+    "Geysers": ("geysers", 0), "UPS": ("ups_units", 0),
+}
+# Keys used elsewhere, and free text with no consistent meaning (one or two rooms, mixed separators).
+METADATA_OTHER_FIELDS = {"House", "City", "Room Dimensions"}
 MINUTE_SCHEMA = pa.schema([
     ("household_id", pa.string()),
     ("timestamp", pa.timestamp("us")),
@@ -92,9 +140,52 @@ def electricity_members(archive):
     return members
 
 
-def household_lookup(metadata, electricity_keys):
+def metadata_key(metadata):
     cities = metadata["City"].str.strip().str.title()
     numbers = metadata["House"].str.strip().str.extract(r"#\s*(\d+)$", expand=False)
+    return cities, numbers
+
+
+def standard_text(values, mapping, source):
+    text = values.str.strip().str.lower()
+    unmapped = sorted(set(text.dropna()) - set(mapping))
+    if unmapped:
+        raise ValueError(f"Metadata column {source!r} has unmapped values: {unmapped}")
+    return text.map(mapping).astype("string")
+
+
+def strict_numbers(values, source, decimals):
+    text = values.str.strip()
+    numbers = pd.to_numeric(text, errors="coerce")
+    if (numbers.isna() & text.notna()).any():
+        raise ValueError(f"Metadata column {source!r} has non-numeric values: {sorted(set(text[numbers.isna() & text.notna()]))}")
+    if not decimals:
+        if (numbers.dropna() % 1).ne(0).any():
+            raise ValueError(f"Metadata column {source!r} has fractional counts")
+        return numbers.astype("Int64")
+    return numbers.astype("float64")
+
+
+def household_metadata(metadata, lookup):
+    """Household attributes with standardized names, labels, and numeric types; missing stays null."""
+    metadata = metadata.rename(columns=str.strip)
+    expected = set(METADATA_TEXT_FIELDS) | set(METADATA_NUMERIC_FIELDS) | METADATA_OTHER_FIELDS
+    if set(metadata.columns) != expected:
+        raise ValueError(f"Metadata columns changed: added {sorted(set(metadata.columns) - expected)}, "
+                         f"missing {sorted(expected - set(metadata.columns))}")
+    cities, numbers = metadata_key(metadata)
+    frame = pd.DataFrame({"household_id": [lookup.get((city, int(number))) for city, number in zip(cities, numbers)]})
+    for source, (name, mapping) in METADATA_TEXT_FIELDS.items():
+        frame[name] = standard_text(metadata[source], mapping, source)
+    frame["other_devices"] = frame["other_devices"].astype("Int64")
+    for source, (name, decimals) in METADATA_NUMERIC_FIELDS.items():
+        frame[name] = strict_numbers(metadata[source], source, decimals)
+    frame = frame.dropna(subset=["household_id"]).sort_values("household_id").reset_index(drop=True)
+    return frame.astype({"household_id": "string"})
+
+
+def household_lookup(metadata, electricity_keys):
+    cities, numbers = metadata_key(metadata)
     if numbers.isna().any() or cities.isna().any() or cities.eq("").any():
         raise ValueError("Metadata contains a missing or invalid household key")
     keys = list(zip(cities, numbers.astype(int), strict=True))
@@ -206,7 +297,7 @@ def summarize_hours(minutes):
 
 
 def write_electricity(source, metadata_path, stage, pilot_id):
-    metadata = pd.read_excel(metadata_path, usecols=["House", "City"], dtype="string")
+    metadata = pd.read_excel(metadata_path, dtype="string")
     totals = Counter()
     records = []
     lookup_rows = []
@@ -242,6 +333,9 @@ def write_electricity(source, metadata_path, stage, pilot_id):
                 if index % 10 == 0 or index == len(selected):
                     print(f"Prepared {index}/{len(selected)} households.", flush=True)
     pd.DataFrame(lookup_rows).to_parquet(stage / "households.parquet", index=False, compression="zstd")
+    attributes = household_metadata(metadata, {key: name for key, name in selected.items()})
+    attributes.to_parquet(stage / "household_metadata.parquet", index=False, compression="zstd")
+    totals["metadata_missing_values"] = int(attributes.drop(columns="household_id").isna().sum().sum())
     return {"totals": dict(totals), "households": records}, {key[0] for key in lookup}
 
 

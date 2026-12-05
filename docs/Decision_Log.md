@@ -32,7 +32,12 @@ Every methodological choice in the project, with the alternative not taken and t
 | Keep missing readings missing, and keep zero and negative readings as values | Filling missing readings with zero | Missing is not "no demand"; filling would bias averages down. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
 | An hour is eligible only when all 60 minutes are valid | Accepting partial hours | Minute and hourly values then describe exactly the same minutes. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
 | Publish every hour bin in each household's span, including gaps | Dropping empty hours | Coverage and gaps stay visible to every analysis. | [Table definitions](REWD_P_Preprocessing.md#table-definitions) |
-| Release whole-house load and city only | Keeping all appliance channels and metadata | The planned views use whole-house load; channels differ across homes (96 labels). Whether to add fields is still open. | [Open decisions](#open-decisions) |
+| Release whole-house load, not appliance channels | Adding channels for selected homes | Channels differ across homes (96 labels) and no planned view needs them. Decided in issue #4, question 4. | [Table definitions](REWD_P_Preprocessing.md#table-definitions) |
+| Release the household metadata as a separate table (`household_metadata.parquet`) | Adding columns to `households.parquet`, or releasing only a few fields | The household comparison can explain differences (air conditioners relate most strongly to mean load); a separate table keeps hourly joins small; releasing all fields avoids a rebuild if a view later needs one. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
+| Map each free-text metadata value to a standard label through an explicit table, and stop the build on any unmapped value or changed column | Lower-casing only, or fuzzy matching | Spelling variants (`Cemeted`, `Fall Celling`, `3 Phase`) become one category, and a new value is never silently guessed. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
+| Keep inconsistent metadata values as published and document them | Correcting household sizes or areas | The workbook gives no basis for choosing the correct value. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
+| Drop `Room Dimensions` | Parsing it | It lists one or two rooms in mixed formats, with no consistent meaning per household. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
+| Flag homes with solar panels or a net meter | Treating all `load_kw` alike | Their readings may be grid import rather than total consumption, since no reading is negative. | [Household metadata](REWD_P_Preprocessing.md#household-metadata) |
 | Flag zero-load runs (`zero_minutes`, `zero_run_minutes`) without removing them | Deleting or nulling zero runs | The release records the data; each analysis decides and states its own cutoff. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
 | Remove no readings as outliers | Trimming by a percentile or z-score | All readings are plausible whole-house loads (maximum 18.90 kW, none negative, no home above 6.37× its own 99.9th percentile); short spikes are the subject of the reduction analysis. | [Outliers](REWD_P_Preprocessing.md#outliers) |
 
@@ -47,6 +52,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | A household-day counts with at least 20 of 24 usable hours | Requiring all 24 hours | All 24 would drop two households entirely; 20 keeps 90.7% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | Exclude Skardu from the weather view only | Keeping it, or blaming altitude | Its file is far warmer and wetter than PMD records for Skardu; the data cannot show where the values come from, so no cause is claimed. | [Skardu weather](PROJECT_CONTEXT.md#skardu-weather) |
 | Keep every rule in one shared module (`scripts/analysis_common.py`) | Each script re-coding the cutoffs and colours | All views apply identical rules; a change is made once. | [Visualization handoff](Visualization_Handoff.md#shared-code) |
+| Keep all households in comparisons, show coverage beside them, match calendar months, and mark H005, H025, H027 as low-coverage | Dropping homes below 50% coverage, or a common Nov 2023–Jun 2024 window | Differing monitoring periods shift city means more (8–21%) than the three low-coverage homes (up to 6%); a common window would drop a third of the days and most of summer. Decided in issue #4, question 3. | [Uneven coverage](PROJECT_CONTEXT.md#uneven-coverage) |
 | Drop the weekday-versus-weekend fallback view | Keeping it as a substitute | It was only needed if weather units and clock stayed unresolved. | [Team responsibilities](PROJECT_CONTEXT.md#team-responsibilities) |
 
 ## Data reduction
@@ -80,6 +86,4 @@ Every methodological choice in the project, with the alternative not taken and t
 
 | Question | Options | Where raised |
 |---|---|---|
-| How household and city comparisons handle uneven coverage (three homes below 45% eligible hours) | Show coverage alongside; exclude below a cutoff; compare over a common period | [Issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 3 |
-| Whether any view needs appliance channels or more metadata | Whole-house only; add named metadata fields; add channels for named homes | [Issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 4 |
 | Whether minute readings are instantaneous samples or one-minute averages | Unknown; results are stated relative to the recorded minute values | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |

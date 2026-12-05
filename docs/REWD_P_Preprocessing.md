@@ -20,6 +20,7 @@ The preprocessing command checks the original files against the [source lock](..
 | File | Key | Columns and interpretation |
 |---|---|---|
 | `households.parquet` | `household_id` | Project ID assigned by sorting normalized city and source house number, and `city`. The lookup uses only the metadata needed to link households and cities. |
+| `household_metadata.parquet` | `household_id` | 44 household attributes from the metadata workbook with standardized names and types: 10 categorical fields (for example `tenure`, `grid_connection`, `roof`), resident counts, plot and covered area, building details, and appliance counts. Missing values stay null. See [Household metadata](#household-metadata). |
 | `household_minute.parquet` | `household_id`, `timestamp` | Whole-house `load_kw`, `quality` (`valid`, `missing`, or `conflict`), and `source_rows` contributing to the minute. Absent minute keys remain gaps. |
 | `household_hour.parquet` | `household_id`, `hour_start` | `expected_minutes`, `observed_minutes`, `valid_minutes`, `conflicting_minutes`, and `eligible`. `mean_load_kw` and `peak_load_kw` are populated for eligible hours. `zero_minutes` counts valid readings of exactly 0 kW, and `zero_run_minutes` gives the length of the longest zero run that overlaps the hour, measured across hour boundaries. All bins within the household's observed span appear, including gaps. |
 | `weather_hour.parquet` | `city`, `hour_start` | `temperature`, `humidity`, `dew`, `precipitation`, `wind_speed`, `wind_direction`, `pressure`, `solar_radiation`, `solar_energy`, and `uv_index`. Values retain their source units. The hour keys use the recorded clock; the [analysis decisions](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) treat it as the electricity clock and note that the labels most likely mark interval ends. |
@@ -32,6 +33,7 @@ The preprocessing command checks the original files against the [source lock](..
 - Read household timestamps on the recorded clock with no timezone conversion. Date-only values represent midnight. Accept timestamps at exact minute boundaries. The minute table combines rows with the same household and minute. Agreeing finite readings yield one value. Conflicting readings or groups without a usable reading yield a null load with a quality flag. Preserve finite values, including zero and negative values. The audit distinguishes missing load values from invalid ones and counts rejected timestamp rows.
 - Expected coverage spans a household's first through last parseable minute. Clip the expected minute counts for the first and last hourly bins to that span. A bin qualifies for comparison when all 60 minutes have valid readings. Compute mean and peak power in kW from those same minutes. Missing readings and gaps remain visible in coverage counts.
 - Zero readings remain valid values. A zero run is a sequence of consecutive minute keys that all have a valid load of 0 kW; a non-zero, missing, or conflicting reading or an absent minute ends it. Long runs may reflect supply interruptions, vacancy, or meter faults, and the release does not decide which. Analyses that exclude or separate them should state the `zero_run_minutes` threshold they apply.
+- Metadata column names are trimmed and renamed to snake_case. Free-text values are trimmed, lower-cased, and mapped to standard labels through an explicit table in the script; numeric fields must parse as numbers, and counts must be whole. An unmapped value or a changed set of columns stops the build.
 - Weather is keyed separately by city and recorded hour. Require unique hourly keys and matching city names. The release preserves weather units as published. Weather-linked comparisons follow the units and clock convention in the [analysis decisions](PROJECT_CONTEXT.md#weather-units-and-clock-alignment).
 
 ## Full v1 audit
@@ -54,6 +56,18 @@ The nine excluded rows were recorded 41 seconds into consecutive minutes. Their 
 
 No reading is removed as an outlier. Every valid reading is a physically plausible whole-house load: the highest is 18.90 kW (H026), 53 minutes exceed 15 kW, and no reading is negative. No household's maximum is more than 6.37 times its own 99.9th percentile (H059: 3.71 kW against 0.58 kW), which is the kind of short spike the reduction analysis measures rather than noise to discard. Long zero-load runs, the one pattern that does look like a fault, are flagged rather than removed; see the zero-run rule above. `scripts/check_measurement_definitions.py` prints these figures.
 
+## Household metadata
+
+The workbook's free text uses several spellings for one meaning. Each value maps to one label, for example `Cemeted` to `cemented`; `Fall Ceiling`, `Fall Celling`, and `Fal Ceiling` to `false_ceiling`; `3 phase` and `3 Phase` to `three_phase`; and `Residing as tenant` to `rented`. Labels that combine materials keep the main finish: two "cemented" exterior walls with paint become `painted`, and `White Cement` and `Plaster` become `cement_plaster`. `Other Electronic Devices` becomes a count (`other_devices`), so H008's two massage chairs and H027's one keep their number but not their type. `Room Dimensions` is not released: it lists one or two rooms in mixed formats. The mapping table in `scripts/preprocess_rewdp.py` is the full record.
+
+Values are released as published, including these inconsistencies, which `scripts/check_measurement_definitions.py` prints:
+
+- H012 is missing 30 of the 44 fields; 34 values are missing in total.
+- The three age groups add up to permanent residents in 52 of 58 households and to all residents in 37, so they most likely count permanent residents. H033 records 0 total residents but a non-zero number of permanent residents.
+- `covered_area` has no stated unit. It equals the plot area in marla for 29 households and is smaller for 28; for H022 it is 120 against a 65-marla plot.
+- Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). No reading in the release is negative, so their `load_kw` may be grid import rather than total consumption. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them.
+- H037's roof was concrete with reflective paint applied "in July"; the year is not stated.
+
 ## Coverage
 
 `uv run --locked python -m scripts.plot_coverage` draws one row per household and one column per day from 16 July 2023 to 28 November 2024, and prints the counts below. A day is usable with at least 20 usable hours (eligible and outside a zero run of 24 hours or more); otherwise it is a long zero-load day if any hour overlaps such a run, partial if any minute was recorded, and a gap if none was.
@@ -66,7 +80,7 @@ No reading is removed as an outlier. Every valid reading is a physically plausib
 | No readings (gap) | 235 |
 | Outside the household's monitoring period | 8,118 |
 
-Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. Three households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), and H027 (11.2%). How comparisons treat them is open in [issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4).
+Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. Three households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), and H027 (11.2%). Comparisons keep them and mark them as low-coverage; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
 
 ![Household-day coverage](../figures/coverage/coverage.png)
 

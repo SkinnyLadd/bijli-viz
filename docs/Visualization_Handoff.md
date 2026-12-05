@@ -16,6 +16,8 @@ Import from `scripts/analysis_common.py` instead of re-coding a rule:
 |---|---|
 | `load_hours(release, columns)` | The household-hour table joined to each household's city. |
 | `usable_hour_mask(hours)` | Eligible hours outside a zero-load run of 24 hours or more. Use it for every comparison. |
+| `load_metadata(release)` | Household attributes (`household_metadata.parquet`) with city and a `solar` flag. |
+| `low_coverage_households(hours)` | Households with under half their monitored days usable; mark them, do not drop them. |
 | `usable_day_hours(hours)` | Usable hours per household-day; keep days with at least `MIN_DAY_HOURS` (20). |
 | `WEATHER_EXCLUDED_CITIES` | Cities left out of weather views (Skardu). |
 | `CITY_ORDER`, `CITY_COLORS` | Fixed city order and colours, checked for colour-vision deficiency. Use the colours for lines and adjacent bars; in scatter plots, separate cities by position or small multiples, not colour. |
@@ -36,7 +38,8 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 ### Household comparison
 
 - **Unit:** household-days with at least 20 usable hours (19,508 days, all 59 households).
-- **Coverage:** households were monitored over different periods, and H005, H025, and H027 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). The treatment is open in [issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 3.
+- **Coverage:** households were monitored over different periods, and H005, H025, and H027 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). Keep every household, show its coverage beside the comparison, compare matching calendar months, and mark `low_coverage_households(hours)` (H005, H025, H027) rather than dropping them; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
+- **Explaining differences:** `load_metadata()` gives each home's attributes. Among the released fields, air conditioners have the strongest rank correlation with a home's mean load (0.64), followed by covered area, ceiling fans, LED bulbs, and rooms (0.46–0.54); `scripts/check_measurement_definitions.py` prints these. Mark or separate the eight `solar` homes, whose readings may be grid import only.
 - **Skardu:** six of the nine Skardu homes have a median minute load below 0.005 kW. Their low values are real readings, not missing data.
 
 ### Weather association view
