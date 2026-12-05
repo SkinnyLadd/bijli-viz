@@ -7,6 +7,7 @@ from zipfile import ZipFile
 import pandas as pd
 
 from scripts.preprocess_rewdp import (
+    circuit_states,
     clean_minutes,
     electricity_members,
     METADATA_NUMERIC_FIELDS,
@@ -32,6 +33,29 @@ class PreprocessingTests(unittest.TestCase):
         self.assertEqual(timestamps.iloc[1], pd.Timestamp("2024-01-02 17:10:00"))
         self.assertEqual(timestamps.iloc[1], timestamps.iloc[2])
         self.assertTrue(timestamps.iloc[3:].isna().all())
+
+    def test_blank_circuit_zeros_are_no_reads_and_flat_zeros_stay_valid(self):
+        circuits = pd.DataFrame({
+            "AC (kW)": ["NA", "0", "", "0.5", "NA", "NA"],
+            "Kitchen (kW)": ["NA", "0", "NA", "0", "NA", "0"],
+        }, dtype="string")
+        states = circuit_states(circuits)
+        self.assertEqual(states.tolist(), ["blank", "all_zero", "blank", "some_load", "blank", "all_zero"])
+        self.assertEqual(circuit_states(circuits.iloc[:, :0]).tolist(), ["none"] * 6)
+
+        frame = pd.DataFrame({
+            "datetime": ["2024-01-02 00:00:00", "2024-01-02 00:01:00", "2024-01-02 00:02:00",
+                         "2024-01-02 00:03:00", "2024-01-02 00:04:00", "2024-01-02 00:04:00"],
+            "load_kw": ["0", "0", "0.3", "0", "0", "0.2"],
+            "circuit_state": states,
+        })
+        minutes, audit = clean_minutes(frame, "H001")
+        self.assertEqual(minutes["quality"].tolist(), ["no_read", "valid", "valid", "valid", "valid"])
+        self.assertTrue(pd.isna(minutes.loc[0, "load_kw"]))
+        self.assertEqual(minutes["load_kw"].iloc[1:].tolist(), [0, 0.3, 0, 0.2])
+        self.assertEqual(audit["no_read_minutes"], 1)
+        self.assertEqual(audit["zero_minutes_all_circuits_zero"], 1)
+        self.assertEqual(audit["zero_minutes_with_circuit_load"], 1)
 
     def test_missing_zeros_and_conflicts_keep_distinct_meanings(self):
         frame = pd.DataFrame({

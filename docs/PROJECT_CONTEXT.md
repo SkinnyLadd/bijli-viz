@@ -46,15 +46,62 @@ The repository contains documentation, recorded dataset findings, official cours
 
 ## Analysis decisions
 
-These decisions apply to the v1 release. Run `uv run --locked python -m scripts.check_measurement_definitions` after preprocessing to reproduce the evidence.
+These decisions apply to the v2 release. Run `uv run --locked python -m scripts.check_measurement_definitions` after preprocessing to reproduce the evidence.
+
+### Zero readings and outages
+
+A whole-house reading of 0 can mean several different things. The sub-circuit channels in the raw files (dropped from the release) tell most of them apart, and preprocessing records the state of each minute's sub-circuits in `circuit_state`:
+
+| Kind | Sub-circuits | Minutes | Treated as |
+|---|---|---:|---|
+| Blank | every one empty | 427,291 | missing: quality `no_read`, load null |
+| Flat | every one exactly 0 | 525,247 | a valid 0: the meter ran and no current flowed |
+| Unverifiable | none recorded (H001, H030) | 250,656 | a valid 0, cause unknown |
+| Mixed | some show load | 6,912 | a valid 0, cause unknown |
+
+A blank zero is a reading that was never taken but was written as 0. Whatever caused it, the household's consumption in that minute is unknown, so v2 stores it as missing. The rule removed the 71-day run in H050 that v1 treated as zero load.
+
+**Outages in the study period.** Supply interruptions were frequent. NEPRA's [distribution performance report for FY2024-25](https://nepra.org.pk/M&E/PER/Distribution/2026/PER%202024-25%20Distribution%20Companies.pdf) gives these figures for FY2023-24 (July 2023 to June 2024), against targets of 13 interruptions and 14 minutes per consumer per year:
+
+| City (utility) | Interruptions per consumer per year (SAIFI) | Outage minutes per consumer per year (SAIDI) | Reported load shedding, hours per day |
+|---|---:|---:|---:|
+| Islamabad (IESCO) | 16.33 | 915 | 2.5 |
+| Lahore (LESCO) | 28.19 | 3,179 | 0.5 |
+| Multan (MEPCO) | 31.57 | 3,727 | 0.7 |
+| Peshawar (PESCO) | 180.59 | 13,744 | 11 |
+| Karachi (K-Electric) | 71.31 | 4,169 | 8.52 |
+
+Load shedding follows feeder losses, and low-loss feeders are exempt, so a household's experience depends on its feeder. Skardu is supplied by Gilgit-Baltistan's own utility, which NEPRA does not cover; residents reported up to 22 hours of load shedding a day in winter, when the hydropower plants freeze, and 18–20 hours in summer ([Dawn](https://www.dawn.com/news/1838539)). The same LUMS group's [PRECON paper](https://web.lums.edu.pk/~eig/pdf/PRECON.pdf) notes that its meters lose power during an outage. A meter that switches off produces no reading, so an outage can appear as either a blank or a flat zero.
+
+**Tags.** `scripts/classify_zero_runs.py` groups consecutive minutes of the same kind into runs and tags each run where the data support a cause:
+
+- **Likely supply cut:** a flat run of at least 15 minutes that starts within 2 minutes of another home's such run in the same city. Homes on one supply line lose power together.
+- **Likely outage:** a blank run of at least 15 minutes that starts with another home's in the same city, or that starts in a rainy hour in a city whose blank runs are linked to rain.
+- **Likely collection gap:** a blank run that starts with a home's in another city, which a local power cut cannot explain.
+- **No-read** (other blanks) and **zero, cause unknown** (the rest) carry no cause.
+
+Each rule is checked against chance by moving the other homes' runs 3 and 6 hours either way. For flat runs of 15 minutes or more, 7.1% start with a same-city neighbour against 1.4% by chance, and the share beyond chance rises with run length (80% at 15 minutes, 87% at 30, 100% at 60). Flat runs do not coincide across cities beyond chance. Blank runs coincide within a city rarely (0.6% of runs) but almost never by chance, and across cities at 15.2% against 5.8%. Karachi is the only rain-linked city: 33.2% of its blank runs of 15 minutes to a day start in a rainy hour, 4.9 times its share of rainy hours. Lahore's ratio is 1.3. No other city has enough runs to judge.
+
+| Kind | Tag | Runs | Minutes |
+|---|---|---:|---:|
+| Blank | likely outage | 127 | 77,972 |
+| Blank | likely collection gap | 126 | 27,220 |
+| Blank | no-read | 1,995 | 322,099 |
+| Flat | likely supply cut | 174 | 121,997 |
+| Flat | zero, cause unknown | 74,296 | 403,250 |
+| Mixed and unverifiable | zero, cause unknown | 13,570 | 257,568 |
+
+Skardu holds 482,321 of the 525,247 flat minutes. They follow the documented winter crisis, peaking in February 2024 (89,450 minutes) and falling below 3,000 a month from August 2024. They are not linked to rain (7.3% of runs start in a rainy hour against 7.6% of hours). Three Skardu homes appear to share a supply line: 88% of H053's flat runs of 15 minutes or more start within 2 minutes of one of H055's, and 33% of H057's do, against 0% when shifted by 3 hours. Outside Skardu, flat zeros are rare, so most outages there most likely appear as blanks (meter off) rather than as zero load.
+
+Hours with no minute rows at all are a separate case. The one long gap shared across cities, 6 to 9 November 2023, removed readings from six homes in Islamabad, Lahore, and Peshawar at once (64 Islamabad hours shared by two or more homes against 1.3 expected by chance), which points to data collection rather than supply. `scripts/check_minute_readings.py` prints these figures.
+
+**Decision.** Likely supply-cut zeros stay as zero in comparisons, because they record electricity the home actually used. Comparisons state each home's share of recorded minutes inside likely supply cuts, which `supply_cut_share` in `scripts/analysis_common.py` returns. The share is under 1% in every home except H055 (13.8%), H053 (12.8%), and H043 (2.2%). If a view needs demand while power was available, `data/processed/zero_runs/supply_cut_hours.parquet` lists the tagged minutes in each household-hour, and dropping hours with any likely supply-cut minutes gives that table without further inference. Tags are evidence-based labels, not confirmed causes, and the report calls them "likely".
 
 ### Long zero-load runs
 
-Household comparisons, city comparisons, daily load profiles, and the weather association view exclude eligible household-hours whose `zero_run_minutes` is at least 1,440 (24 hours). Zero runs shorter than 24 hours remain, because they may record supply interruptions within ordinary occupancy. Excluded hours stay in the cleaned tables and in the coverage view. The data cannot distinguish vacancy, meter faults, and long supply interruptions, so the report calls these periods extended zero-load periods and does not attribute a cause.
+Household comparisons, city comparisons, daily load profiles, and the weather association view exclude eligible household-hours whose `zero_run_minutes` is at least 1,440 (24 hours). Zero runs shorter than 24 hours remain, because they may record supply interruptions within ordinary occupancy. Excluded hours stay in the cleaned tables and in the coverage view. No-reads end a zero run, so the remaining long runs are flat or unverifiable zeros; the data cannot distinguish vacancy, meter faults, and long supply interruptions among them, so the report calls these periods extended zero-load periods and does not attribute a cause.
 
-Zero-load hours rarely coincide across homes in the same city. Complete all-zero hours shared by at least two homes occur less often than independent homes would produce in Islamabad (155 against 307 expected), at most 1.5 times as often in Peshawar and Skardu, and never in Karachi, Lahore, or Multan. No three homes outside Skardu are all-zero in the same hour. City-wide power cuts would make zeros coincide, so most zeros are household-specific; outages on individual feeders remain possible. The one long gap shared across cities, 6 to 9 November 2023, removed readings from six homes in Islamabad, Lahore, and Peshawar at once, which points to data collection rather than supply. `scripts/check_minute_readings.py` prints these figures.
-
-The cutoff excludes 9,546 of 482,525 eligible hours (1.98%) across 16 households. The largest shares are H050 (25.7%) and H001 (16.7%). Among city means of household mean load, Peshawar changes most, from 0.641 to 0.702 kW. Skardu changes from 0.361 to 0.365 kW, so the low Skardu demand is not explained by long zero runs.
+The cutoff excludes 3,512 of 474,964 eligible hours (0.74%) across 7 households. The largest shares are H001 (16.7%), H055 (14.4%), and H053 (10.8%). Among city means of household mean load, Islamabad changes most, from 0.598 to 0.610 kW. Skardu changes from 0.362 to 0.365 kW, so the low Skardu demand is not explained by long zero runs.
 
 ### What a minute reading measures
 
@@ -64,7 +111,7 @@ Each whole-house `load_kw` value is the average power over its minute, not an in
 - **Switch-offs:** when an air-conditioner circuit stops, a median 83% of switch-offs across 26 circuits pass through one minute at a partial value. An instantaneous sample would drop straight to zero.
 - **Partial values are evenly spread:** those partial values are spread evenly between zero and running power (quartiles 0.23, 0.45, and 0.67 of running power, against 0.23, 0.45, and 0.68 for an even spread), as expected when a switch falls at a random second of the minute.
 
-The publisher does not name the meters. The same LUMS group's earlier PRECON dataset used eGauge meters with current clamps on the main breaker and selected sub-circuits, and named its whole-house column `Usage_kW`, one of the three names in REWD-P ([PRECON paper](https://web.lums.edu.pk/~eig/pdf/PRECON.pdf), sections 3 and 4). eGauge exports report average power over each interval ([eGauge export guide](https://kb.egauge.net/books/eguard-portfolio-manager/page/mass-csv-export)). REWD-P's equipment is therefore consistent with eGauge but not confirmed. The PRECON paper also notes that its meters lose power during outages and do not record appliances running on a UPS, but do record UPS batteries recharging afterwards; if REWD-P works the same way, loads during outages are missing from the data.
+The publisher does not name the meters. The same LUMS group's earlier PRECON dataset used eGauge meters with current clamps on the main breaker and selected sub-circuits, and named its whole-house column `Usage_kW`, one of the three names in REWD-P ([PRECON paper](https://web.lums.edu.pk/~eig/pdf/PRECON.pdf), sections 3 and 4). eGauge exports report average power over each interval ([eGauge export guide](https://kb.egauge.net/books/eguard-portfolio-manager/page/mass-csv-export)). REWD-P's equipment is therefore consistent with eGauge but not confirmed. The PRECON paper also notes that its meters lose power during outages and do not record appliances running on a UPS, but do record UPS batteries recharging afterwards; if REWD-P works the same way, loads during outages are missing from the data. See [zero readings and outages](#zero-readings-and-outages).
 
 `Usage` is total consumption, not grid import. H028 and H029 have a solar generation channel, recorded as negative power up to 7.0 and 8.7 kW and not included in the release. In H028, `Usage` equals the sum of its circuits whether or not the panels are generating; in H029 the median difference stays within 0.05 kW. Neither reads zero while generating. No reading in any home is negative.
 
@@ -86,22 +133,22 @@ Weather hour labels most likely mark the end of each interval. Visual Crossing d
 
 ### Daily weather comparison
 
-The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 19,508 of 21,500 household-days (90.7%) and all 59 households.
+The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 19,397 of 21,500 household-days (90.2%) and all 59 households.
 
 ### Skardu weather
 
-The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,542 household-days across 50 households.
+The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,432 household-days across 50 households.
 
 ### Uneven coverage
 
 Household and city comparisons keep every household and show each one's coverage beside the comparison. Households were monitored over different periods: most from 1 November 2023 to 30 October 2024, most Skardu homes from July 2023 to July 2024. Comparing whole periods would mix seasons into city differences, so comparisons across cities or households match calendar months. Households with under half their monitored days usable (H005, H025, H027) are marked as low-coverage rather than dropped. The [coverage view](REWD_P_Preprocessing.md#coverage) gives the counts.
 
-The evidence for this choice compares city means of daily load under three options. Dropping the three low-coverage homes moves only Islamabad (0.613 to 0.630 kW) and Lahore (1.005 to 1.067 kW). Restricting every home to November 2023 to June 2024 lowers every city by 8–21% and keeps 12,768 of 19,508 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the three homes.
+The evidence for this choice compares city means of daily load under three options. Dropping the three low-coverage homes moves only Islamabad (0.613 to 0.630 kW) and Lahore (1.025 to 1.093 kW). Restricting every home to November 2023 to June 2024 lowers every city by 8–22% and keeps 12,673 of 19,397 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the three homes.
 
 ## Unresolved measurement definitions
 
 - The REWD-P meter model and setup, and whether a minute's timestamp marks its start or end.
-- Whether supply outages appear as missing minutes or as zero readings.
+- Which blank and flat zeros are outages: the [zero-run tags](#zero-readings-and-outages) are likely causes, not confirmed ones.
 - The weather provider and station selection, which the publisher does not state.
 - Units and measurement semantics for weather fields other than temperature and dew point.
 - Comparable appliance channels, combined circuits, and household metadata definitions.

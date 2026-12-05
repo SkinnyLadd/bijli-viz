@@ -18,6 +18,7 @@ import pyarrow.parquet as pq
 from scripts.setup_rewdp import DATA_DIR, sha256
 
 
+RELEASE = "v2"
 LOAD_COLUMNS = {"Usage (kW)", "Usage..kW.", "Usage_kW"}
 MISSING_VALUES = {"", "na", "n/a", "nan", "null"}
 WEATHER_COLUMNS = {
@@ -86,6 +87,7 @@ MINUTE_SCHEMA = pa.schema([
     ("load_kw", pa.float64()),
     ("quality", pa.string()),
     ("source_rows", pa.int64()),
+    ("circuit_state", pa.string()),
 ])
 HOUR_SCHEMA = pa.schema([
     ("household_id", pa.string()),
@@ -214,31 +216,63 @@ def numeric_values(values):
     return numeric, missing, numeric.isna() & ~missing
 
 
-def read_electricity(archive, member):
+def circuit_states(circuits):
+    """What the sub-circuit channels show in each row: none, blank, all_zero, or some_load."""
+    if circuits.shape[1] == 0:
+        return pd.Series("none", index=circuits.index, dtype="string")
+    values = pd.DataFrame({name: numeric_values(column)[0] for name, column in circuits.items()})
+    states = pd.Series("all_zero", index=circuits.index, dtype="string")
+    states[values.isna().all(axis=1)] = "blank"
+    states[values.abs().gt(0).any(axis=1)] = "some_load"
+    return states
+
+
+def read_electricity(archive, member, chunk_rows=250_000):
+    """Timestamp, whole-house load, and the state of the sub-circuit channels in each row.
+
+    Sub-circuits are every column other than the timestamp, the whole-house load, and solar
+    generation. Only their state is kept, so a whole-house zero can be told apart from a no-read.
+    """
     with archive.open(member) as stream:
-        frame = pd.read_csv(
-            stream, usecols=lambda name: name == "datetime" or name in LOAD_COLUMNS,
-            dtype="string", keep_default_na=False,
-        )
-    load = LOAD_COLUMNS.intersection(frame.columns)
-    if "datetime" not in frame or len(load) != 1:
+        header = [name.strip() for name in pd.read_csv(stream, nrows=0).columns]
+    load = LOAD_COLUMNS.intersection(header)
+    if "datetime" not in header or len(load) != 1:
         raise ValueError(f"Expected a timestamp and one whole-house kW column in {member.filename}")
-    return frame.rename(columns={next(iter(load)): "load_kw"})
+    load_column = next(iter(load))
+    circuit_columns = [name for name in header
+                       if name not in ("datetime", load_column) and not name.lower().startswith("generation")]
+    chunks = []
+    with archive.open(member) as stream:
+        for chunk in pd.read_csv(stream, dtype="string", keep_default_na=False, chunksize=chunk_rows):
+            chunk.columns = [name.strip() for name in chunk.columns]
+            chunks.append(pd.DataFrame({
+                "datetime": chunk["datetime"],
+                "load_kw": chunk[load_column],
+                "circuit_state": circuit_states(chunk[circuit_columns]),
+            }))
+    return pd.concat(chunks, ignore_index=True)
 
 
 def clean_minutes(frame, household_id):
     timestamps = recorded_timestamps(frame["datetime"])
     load, missing, invalid = numeric_values(frame["load_kw"])
-    readings = pd.DataFrame({"timestamp": timestamps, "load_kw": load}).dropna(subset=["timestamp"])
+    states = frame["circuit_state"] if "circuit_state" in frame else pd.Series("none", index=frame.index)
+    # A whole-house zero while every sub-circuit is blank is a no-read written as 0, not zero load.
+    no_read = load.eq(0) & states.eq("blank")
+    readings = pd.DataFrame({
+        "timestamp": timestamps, "load_kw": load.mask(no_read), "no_read": no_read, "circuit_state": states,
+    }).dropna(subset=["timestamp"])
     if readings.empty:
         raise ValueError(f"{household_id} has no usable minute keys")
 
-    minutes = readings.groupby("timestamp")["load_kw"].agg(
-        load_kw="min", maximum="max", source_rows="size",
+    minutes = readings.groupby("timestamp").agg(
+        load_kw=("load_kw", "min"), maximum=("load_kw", "max"), source_rows=("load_kw", "size"),
+        no_read=("no_read", "all"), circuit_state=("circuit_state", "first"),
     ).reset_index()
     conflict = minutes["load_kw"].notna() & minutes["load_kw"].ne(minutes["maximum"])
     minutes["quality"] = "valid"
     minutes.loc[minutes["load_kw"].isna(), "quality"] = "missing"
+    minutes.loc[minutes["load_kw"].isna() & minutes["no_read"], "quality"] = "no_read"
     minutes.loc[conflict, "quality"] = "conflict"
     minutes.loc[conflict, "load_kw"] = float("nan")
     minutes["household_id"] = household_id
@@ -252,6 +286,10 @@ def clean_minutes(frame, household_id):
         "observed_minutes": len(minutes),
         "valid_minutes": int(minutes["load_kw"].notna().sum()),
         "missing_load_minutes": int(minutes["quality"].eq("missing").sum()),
+        "no_read_minutes": int(minutes["quality"].eq("no_read").sum()),
+        "zero_minutes_all_circuits_zero": int((minutes["load_kw"].eq(0) & minutes["circuit_state"].eq("all_zero")).sum()),
+        "zero_minutes_without_circuits": int((minutes["load_kw"].eq(0) & minutes["circuit_state"].eq("none")).sum()),
+        "zero_minutes_with_circuit_load": int((minutes["load_kw"].eq(0) & minutes["circuit_state"].eq("some_load")).sum()),
         "conflicting_minutes": int(conflict.sum()),
         "zero_load_minutes": int(minutes["load_kw"].eq(0).sum()),
         "negative_load_minutes": int(minutes["load_kw"].lt(0).sum()),
@@ -394,13 +432,14 @@ def preprocess(data_dir, output, pilot_id):
             path.name: pq.ParquetFile(path).metadata.num_rows for path in sorted(stage.glob("*.parquet"))
         }
         manifest = {
-            "release": "v1",
+            "release": RELEASE,
             "scope": "full" if pilot_id is None else "pilot",
             "pilot_household": pilot_id,
             "sources": sources,
             "preprocessing_sha256": sha256(Path(__file__)),
             "dependency_lock_sha256": sha256(data_dir.parent / "uv.lock"),
             "timestamp_convention": "Recorded clock, date-only values at midnight, timezone unspecified",
+            "zero_convention": "A whole-house 0 while every sub-circuit is blank is a no-read (quality no_read, load null)",
             "row_counts": row_counts,
         }
         audit = {"electricity": electricity, "weather": weather}
@@ -420,7 +459,7 @@ def main():
     parser.add_argument("--household", help="build a one-household pilot, for example H001")
     parser.add_argument("--output-dir", type=Path, help="write to a new directory")
     args = parser.parse_args()
-    release = "v1" if args.household is None else f"pilot-{args.household}"
+    release = RELEASE if args.household is None else f"pilot-{args.household}"
     output = args.output_dir or DATA_DIR / "processed" / release
     lock_path = DATA_DIR.parent / "uv.lock"
     try:
