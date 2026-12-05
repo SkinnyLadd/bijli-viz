@@ -9,10 +9,13 @@ import textwrap
 from pathlib import Path
 
 import matplotlib
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import seaborn as sns
 
+from scripts.analysis_common import (CITY_COLORS, FIGURE_ROOT, INK, PRIMARY, SECONDARY, SECONDARY_INK,
+                                     SEQUENTIAL_BLUES, chart_style)
 from scripts.analyze_reduction import WINDOWS
 from scripts.setup_rewdp import DATA_DIR
 
@@ -20,21 +23,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
-FIGURE_DIR = Path(__file__).resolve().parents[1] / "figures" / "reduction"
-# Validated categorical slots and the blue sequential ramp (colourblind-checked).
-MINUTE_COLOR, HOURLY_COLOR = "#257de0", "#f47230"
-CITY_COLORS = dict(zip(["Islamabad", "Karachi", "Lahore", "Multan", "Peshawar", "Skardu"],
-                       ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]))
-BLUES = LinearSegmentedColormap.from_list("blues", ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
-INK, SECONDARY_INK, GRID = "#191919", "#666666", "#e6e6e6"
-
-
-def style():
-    sns.set_theme(style="whitegrid", rc={
-        "axes.edgecolor": GRID, "grid.color": GRID, "axes.labelcolor": SECONDARY_INK,
-        "xtick.color": SECONDARY_INK, "ytick.color": SECONDARY_INK, "text.color": INK,
-        "axes.titlesize": 12, "axes.titleweight": "bold", "font.size": 10,
-    })
+FIGURE_DIR = FIGURE_ROOT / "reduction"
+MINUTE_COLOR, HOURLY_COLOR = PRIMARY, SECONDARY
+BLUES = LinearSegmentedColormap.from_list("blues", SEQUENTIAL_BLUES)
 
 
 def retained_shares(peaks):
@@ -121,7 +112,7 @@ def interactive_retention(peaks, path):
                       "showarrow": False, "xref": "paper", "yref": "paper", "x": 0, "y": -0.18,
                       "font": {"size": 11, "color": SECONDARY_INK}}],
     )
-    figure.write_html(path, include_plotlyjs="cdn")
+    figure.write_html(path, include_plotlyjs="cdn", div_id="peak-retention")
 
 
 def city_boxplot(peaks, path):
@@ -132,6 +123,7 @@ def city_boxplot(peaks, path):
     figure, axis = plt.subplots(figsize=(8, 4.5))
     sns.boxplot(data=households, x="city", y="loss", order=order, color="#cce3fd", linecolor=SECONDARY_INK,
                 showfliers=False, width=0.5, ax=axis)
+    np.random.seed(366)  # seaborn jitters with numpy's global generator; fix it so reruns match
     sns.stripplot(data=households, x="city", y="loss", order=order, color=MINUTE_COLOR, size=6, jitter=0.12, ax=axis)
     counts = households.groupby("city").size()
     axis.set_xticks(range(len(order)), [f"{city}\n(n = {counts[city]})" for city in order])
@@ -198,7 +190,7 @@ def main():
     summary = json.loads((args.analysis_dir / "summary.json").read_text(encoding="utf-8"))
 
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
-    style()
+    chart_style()
     chosen = comparison_figure(peaks, days, args.release, FIGURE_DIR / "reduction_comparison.png")
     interactive_retention(peaks, FIGURE_DIR / "peak_retention_interactive.html")
     city_boxplot(peaks, FIGURE_DIR / "peak_loss_by_city.png")
