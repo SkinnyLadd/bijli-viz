@@ -10,7 +10,7 @@ def hours_frame(day, eligible, zero_run, observed):
     return pd.DataFrame({
         "household_id": "H001", "city": "Lahore",
         "hour_start": pd.date_range(day, periods=len(eligible), freq="h"),
-        "eligible": eligible, "zero_run_minutes": zero_run, "observed_minutes": observed,
+        "eligible": eligible, "zero_run_minutes": zero_run, "valid_minutes": observed,
     })
 
 

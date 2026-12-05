@@ -1,4 +1,4 @@
-"""Print the evidence for what a REWD-P minute reading measures and what its zeros and gaps look like.
+"""Print the evidence for what a REWD-P minute reading measures and where whole hours of data are absent.
 
 Reads the raw electricity archive (for sub-circuit channels the release drops) and the
 household-hour table. Run after setup and preprocessing:
@@ -139,19 +139,11 @@ def coincidence(hours, state):
 
 
 def outage_evidence(release):
-    hours = load_hours(release, columns=["household_id", "hour_start", "eligible", "expected_minutes",
-                                         "observed_minutes", "valid_minutes", "zero_minutes", "zero_run_minutes"])
-    hours = hours[hours["expected_minutes"].eq(60)].assign(
-        all_zero=lambda frame: frame["eligible"] & frame["zero_minutes"].eq(60),
-        absent=lambda frame: frame["observed_minutes"].eq(0),
-        short_zero=lambda frame: frame["valid_minutes"].eq(60) & frame["zero_minutes"].between(5, 59)
-        & frame["zero_run_minutes"].lt(60),
-    )
-    for state, label in (("all_zero", "Complete hours with every reading 0 kW"),
-                         ("short_zero", "Complete hours with 5-59 zero minutes in runs under an hour"),
-                         ("absent", "Hours with no readings")):
-        print(f"\n{label}, coinciding across homes in a city:")
-        print(coincidence(hours, state))
+    hours = load_hours(release, columns=["household_id", "hour_start", "expected_minutes", "observed_minutes"])
+    hours = hours[hours["expected_minutes"].eq(60)].assign(absent=lambda frame: frame["observed_minutes"].eq(0))
+    print("\nHours with no minute rows at all, coinciding across homes in a city "
+          "(zero readings are analysed by scripts.classify_zero_runs):")
+    print(coincidence(hours, "absent"))
     absent = hours[hours["absent"]]
     shared = absent.groupby("hour_start")["household_id"].nunique().loc[lambda counts: counts.ge(3)]
     print("\nSpells of at least 6 consecutive hours with no readings from at least 3 homes at once:")

@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import seaborn as sns
 
 from scripts.analysis_common import (CITY_COLORS, FIGURE_ROOT, INK, PRIMARY, SECONDARY, SECONDARY_INK,
-                                     SEQUENTIAL_BLUES, chart_style)
+                                     RELEASE_DIR, SEQUENTIAL_BLUES, chart_style)
 from scripts.analyze_reduction import WINDOWS
 from scripts.setup_rewdp import DATA_DIR
 
@@ -179,7 +179,7 @@ def splom(frame, columns, title, note, path, log_columns=()):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--release", type=Path, default=DATA_DIR / "processed" / "v1")
+    parser.add_argument("--release", type=Path, default=RELEASE_DIR)
     parser.add_argument("--analysis-dir", type=Path, default=DATA_DIR / "processed" / "reduction")
     args = parser.parse_args()
 

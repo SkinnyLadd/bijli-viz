@@ -13,7 +13,7 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from scripts.analysis_common import MIN_DAY_HOURS, ZERO_RUN_CUTOFF_MINUTES
+from scripts.analysis_common import MIN_DAY_HOURS, RELEASE_DIR, ZERO_RUN_CUTOFF_MINUTES
 from scripts.setup_rewdp import DATA_DIR
 
 matplotlib.use("Agg")
@@ -166,7 +166,7 @@ def summarize(peaks, days, households, release):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--release", type=Path, default=DATA_DIR / "processed" / "v1")
+    parser.add_argument("--release", type=Path, default=RELEASE_DIR)
     parser.add_argument("--output-dir", type=Path, default=DATA_DIR / "processed" / "reduction")
     parser.add_argument("--household", help="analyze one household, for example H001")
     args = parser.parse_args()

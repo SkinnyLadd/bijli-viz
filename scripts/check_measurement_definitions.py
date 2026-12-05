@@ -8,8 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.analysis_common import MIN_DAY_HOURS, ZERO_RUN_CUTOFF_MINUTES
-from scripts.setup_rewdp import DATA_DIR
+from scripts.analysis_common import MIN_DAY_HOURS, RELEASE_DIR, ZERO_RUN_CUTOFF_MINUTES
 
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 10)
@@ -146,7 +145,7 @@ def metadata_evidence(release, kept_hours):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--release", type=Path, default=DATA_DIR / "processed" / "v1")
+    parser.add_argument("--release", type=Path, default=RELEASE_DIR)
     release = parser.parse_args().release
 
     hours = pd.read_parquet(release / "household_hour.parquet").merge(

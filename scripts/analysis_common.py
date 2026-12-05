@@ -9,7 +9,8 @@ import pandas as pd
 
 from scripts.setup_rewdp import DATA_DIR
 
-RELEASE_DIR = DATA_DIR / "processed" / "v1"
+RELEASE_DIR = DATA_DIR / "processed" / "v2"
+ZERO_RUNS_DIR = DATA_DIR / "processed" / "zero_runs"
 FIGURE_ROOT = Path(__file__).resolve().parents[1] / "figures"
 
 # Hours overlapping a zero-load run at least this long are left out of comparisons.
@@ -58,6 +59,19 @@ def usable_day_hours(hours):
     """Usable hours per household-day, for every household-day with an hour bin."""
     usable = usable_hour_mask(hours)
     return usable.groupby([hours["household_id"], hours["hour_start"].dt.normalize().rename("date")]).sum()
+
+
+def supply_cut_share(hours, zero_runs_dir=ZERO_RUNS_DIR):
+    """Share of each household's recorded minutes inside runs tagged as likely supply cuts.
+
+    Comparisons keep those minutes as zero (electricity actually used); report this share beside
+    them. For demand while power is on, drop hours with `likely_supply_cut_minutes` > 0 from
+    `supply_cut_hours.parquet` before aggregating. Run scripts.classify_zero_runs first.
+    """
+    tagged = pd.read_parquet(zero_runs_dir / "supply_cut_hours.parquet")
+    cut = tagged.groupby("household_id")["likely_supply_cut_minutes"].sum()
+    recorded = hours.groupby("household_id")["observed_minutes"].sum()
+    return cut.reindex(recorded.index, fill_value=0) / recorded
 
 
 def low_coverage_households(hours):

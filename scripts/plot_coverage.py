@@ -35,14 +35,14 @@ def day_states(hours):
     """One state per household-day that has an hour bin in the release.
 
     A day is usable with at least MIN_DAY_HOURS usable hours. Otherwise it is a long
-    zero-load day if any hour overlaps a long zero run, partial if any minute was
-    recorded, and a gap if none was.
+    zero-load day if any hour overlaps a long zero run, partial if any minute has a
+    valid reading, and a gap if none has (including days of no-reads).
     """
     days = hours.assign(
         date=hours["hour_start"].dt.normalize(),
         usable=usable_hour_mask(hours),
         long_zero=hours["zero_run_minutes"].ge(ZERO_RUN_CUTOFF_MINUTES),
-        observed=hours["observed_minutes"].gt(0),
+        observed=hours["valid_minutes"].gt(0),
     ).groupby(["household_id", "city", "date"]).agg(
         usable_hours=("usable", "sum"), long_zero_hours=("long_zero", "sum"), observed_hours=("observed", "sum"),
     ).reset_index()
@@ -117,13 +117,31 @@ def interactive_figure(grid, hours, households, path):
     figure.write_html(path, include_plotlyjs="cdn", div_id="coverage")
 
 
+def coverage_options(hours, days, low_coverage=("H005", "H025", "H027"), window=("2023-11-01", "2024-06-30")):
+    """City mean of household mean daily load under the three coverage options in issue #4."""
+    kept = hours[usable_hour_mask(hours)]
+    daily = kept.groupby(["city", "household_id", kept["hour_start"].dt.normalize().rename("date")])["mean_load_kw"].mean()
+    usable = days.loc[days["state"].eq("usable"), ["household_id", "date"]]
+    daily = daily.reset_index().merge(usable, on=["household_id", "date"])
+    in_window = daily[daily["date"].between(*window)]
+    by_home = lambda frame: frame.groupby(["city", "household_id"])["mean_load_kw"].mean().groupby("city").mean()
+    table = pd.DataFrame({
+        "all_homes": by_home(daily),
+        "without_low_coverage": by_home(daily[~daily["household_id"].isin(low_coverage)]),
+        f"{window[0]}_to_{window[1]}": by_home(in_window),
+    })
+    print(f"\nCity mean of household mean daily load (kW) under each coverage option; the window keeps "
+          f"{len(in_window):,} of {len(daily):,} usable days:")
+    print(table.round(3).to_string())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--release", type=Path, default=RELEASE_DIR)
     release = parser.parse_args().release
 
-    hours = load_hours(release, columns=["household_id", "hour_start", "eligible", "observed_minutes",
-                                         "zero_run_minutes"])
+    hours = load_hours(release, columns=["household_id", "hour_start", "eligible", "valid_minutes",
+                                         "zero_run_minutes", "mean_load_kw"])
     days = day_states(hours)
     grid, usable_hours, households = state_grid(days)
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -141,6 +159,7 @@ def main():
     print(share.groupby("city").agg(["min", "median", "max"]).round(3).to_string())
     print("Households with under half their monitored days usable:")
     print(share[share.lt(0.5)].round(3).to_string())
+    coverage_options(hours, days)
     print(f"Wrote figures to {FIGURE_DIR}")
 
 
