@@ -18,6 +18,8 @@ ZERO_RUN_CUTOFF_MINUTES = 24 * 60
 MIN_DAY_HOURS = 20
 # Skardu's weather file does not represent Skardu, so weather views leave the city out.
 WEATHER_EXCLUDED_CITIES = {"Skardu"}
+# Households with under this share of monitored days usable are marked low-coverage, not dropped.
+LOW_COVERAGE_SHARE = 0.5
 CITY_ORDER = ["Islamabad", "Karachi", "Lahore", "Multan", "Peshawar", "Skardu"]
 
 # Colours checked with a colour-vision-deficiency validator. Six city colours pass only
@@ -34,6 +36,19 @@ def load_hours(release=RELEASE_DIR, columns=None):
     return hours.merge(pd.read_parquet(release / "households.parquet"), on="household_id")
 
 
+def load_metadata(release=RELEASE_DIR):
+    """Household attributes with each household's city and a `solar` flag.
+
+    `solar` marks homes with rooftop solar panels or a net meter. Their `load_kw` may be
+    grid import rather than total consumption, so compare them with care.
+    """
+    metadata = pd.read_parquet(release / "household_metadata.parquet")
+    metadata = metadata.merge(pd.read_parquet(release / "households.parquet"), on="household_id")
+    metadata["solar"] = metadata["roof"].eq("solar_panels").fillna(False) | metadata["grid_connection"].eq(
+        "net_metered").fillna(False)
+    return metadata
+
+
 def usable_hour_mask(hours):
     """Eligible hours (all 60 minutes valid) that do not overlap a long zero-load run."""
     return hours["eligible"] & hours["zero_run_minutes"].lt(ZERO_RUN_CUTOFF_MINUTES)
@@ -43,6 +58,12 @@ def usable_day_hours(hours):
     """Usable hours per household-day, for every household-day with an hour bin."""
     usable = usable_hour_mask(hours)
     return usable.groupby([hours["household_id"], hours["hour_start"].dt.normalize().rename("date")]).sum()
+
+
+def low_coverage_households(hours):
+    """Households whose share of monitored days with MIN_DAY_HOURS usable hours is below LOW_COVERAGE_SHARE."""
+    share = usable_day_hours(hours).ge(MIN_DAY_HOURS).groupby(level="household_id").mean()
+    return sorted(share.index[share.lt(LOW_COVERAGE_SHARE)])
 
 
 def chart_style():

@@ -18,7 +18,7 @@ uv run --locked python -m scripts.analyze_reduction
 uv run --locked python -m scripts.plot_reduction
 ```
 
-The [analysis script](../scripts/analyze_reduction.py) writes its tables and `summary.json` to the Git-ignored `data/processed/reduction/` and prints the figures for the size, loss, and household sections. The [plotting script](../scripts/plot_reduction.py) writes the figures to [figures/reduction/](../figures/reduction/) and prints the heatmap, correlation, and household-range figures quoted below. Add `--household H001` to the analysis for a one-household pilot, with `--output-dir` pointing elsewhere so the full results stay intact. The figures below come from the `v1` release built by preprocessing script SHA-256 `2e2eb433…`.
+The [analysis script](../scripts/analyze_reduction.py) writes its tables and `summary.json` to the Git-ignored `data/processed/reduction/` and prints the figures for the size, loss, and household sections. The [plotting script](../scripts/plot_reduction.py) writes the figures to [figures/reduction/](../figures/reduction/) and prints the heatmap, correlation, and household-range figures quoted below. Add `--household H001` to the analysis for a one-household pilot, with `--output-dir` pointing elsewhere so the full results stay intact. The figures below come from the `v1` release built by preprocessing script SHA-256 `2e2eb433…`. The rebuild by `26293c0f…` added only the household metadata table; the electricity and weather tables are identical, so the figures are unchanged.
 
 ## Method
 

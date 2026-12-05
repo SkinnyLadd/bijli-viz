@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from scripts.analysis_common import usable_day_hours, usable_hour_mask
+from scripts.analysis_common import low_coverage_households, usable_day_hours, usable_hour_mask
 from scripts.plot_coverage import day_states
 
 
@@ -28,3 +28,8 @@ class SharedRuleTests(unittest.TestCase):
             hours_frame("2024-07-04", [False] * 24, [0] * 24, [0] * 24),                         # gap
         ], ignore_index=True)
         self.assertEqual(day_states(hours)["state"].tolist(), ["usable", "partial", "long_zero", "gap"])
+
+    def test_low_coverage_uses_share_of_monitored_days(self):
+        good = hours_frame("2024-07-01", [True] * 48, [0] * 48, [60] * 48)
+        weak = hours_frame("2024-07-01", [True] * 24 + [False] * 48, [0] * 72, [60] * 72).assign(household_id="H002")
+        self.assertEqual(low_coverage_households(pd.concat([good, weak], ignore_index=True)), ["H002"])
