@@ -127,6 +127,10 @@ def metadata_evidence(release, kept_hours):
           f"of {len(known)}; to all residents: {int(ages.eq(known['residents_total']).sum())}")
     print(f"  Total residents 0 while permanent residents > 0: "
           f"{known.loc[known['residents_total'].eq(0) & known['residents_permanent'].gt(0), 'household_id'].tolist()}")
+    print(f"  Fewer than 2 residents in total: "
+          f"{metadata.loc[metadata['residents_total'].lt(2).fillna(False), 'household_id'].tolist()}")
+    ups = metadata["ups_units"].dropna()
+    print(f"  Households reporting a UPS: {int(ups.gt(0).sum())} of {len(ups)}")
     area = metadata.dropna(subset=["covered_area", "plot_area_marla"])
     print(f"  Covered area equal to / below / above plot area: {int(area['covered_area'].eq(area['plot_area_marla']).sum())}"
           f" / {int(area['covered_area'].lt(area['plot_area_marla']).sum())} / "

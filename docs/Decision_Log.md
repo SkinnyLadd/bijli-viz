@@ -9,6 +9,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | Use REWD-P | Five other candidate datasets | Local relevance, minute-level depth, real preparation problems, and a natural reduction question. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#4-why-rewd-p-was-selected), [alternatives](Unselected_Datasets_Legacy.md) |
 | Analyse 59 households | The 60 the publisher advertises | Only 59 distinct households exist in both the electricity files and the metadata. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#32-geographic-coverage) |
 | Describe associations, not causes | Causal claims about weather or outages | 59 monitored homes and observational data cannot separate weather from season, household, and schedule. | [Project context](PROJECT_CONTEXT.md#scope) |
+| Use the PRECON paper (Nadeem and Arshad, 2019) as supporting evidence for meter behaviour and metadata definitions | Treating it as REWD-P documentation, or ignoring it | Same LUMS group, same metadata fields and whole-house column name, but the REWD-P pages do not cite it and its homes were selected differently; claims based on it say "consistent with", not "confirmed". | [Sources, S3](REWD_P_Dataset_and_Selection_Report.md#sources) |
 
 ## Reproducibility
 
@@ -90,4 +91,4 @@ Every methodological choice in the project, with the alternative not taken and t
 
 | Question | Options | Where raised |
 |---|---|---|
-| The meter model and the timestamp convention; which zeros are confirmed outages | Not stated by the publisher; the earlier PRECON dataset used eGauge meters. Outages appear as both no-reads and flat zeros, and the zero-run tags give likely causes only | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
+| The meter model and the timestamp convention; which zeros are confirmed outages | Not stated by the publisher; the earlier PRECON dataset (S3) used eGauge meters. Outages appear as both no-reads and flat zeros, and the zero-run tags give likely causes only | [Unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
