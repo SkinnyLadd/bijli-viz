@@ -1,4 +1,4 @@
-"""Print the evidence behind the zero-run cutoff, weather, and daily comparison decisions.
+"""Print the evidence behind the zero-run cutoff, weather, daily comparison, and outlier decisions.
 
 Run after preprocessing: uv run --locked python -m scripts.check_measurement_definitions
 """
@@ -8,10 +8,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from scripts.analysis_common import MIN_DAY_HOURS, ZERO_RUN_CUTOFF_MINUTES
 from scripts.setup_rewdp import DATA_DIR
 
-ZERO_RUN_CUTOFF_MINUTES = 24 * 60
-MIN_DAY_HOURS = 20
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 10)
 
@@ -96,6 +95,26 @@ def daily_coverage_evidence(kept_hours, hours):
           f"{without_skardu.index.get_level_values('household_id').nunique()} households")
 
 
+def outlier_evidence(release, household_ids):
+    """Extreme whole-house readings relative to each household's own distribution."""
+    rows = []
+    for household_id in household_ids:
+        load = pd.read_parquet(release / "household_minute.parquet", columns=["load_kw"],
+                               filters=[("household_id", "==", household_id)])["load_kw"].dropna()
+        rows.append({"household_id": household_id, "max_kw": load.max(), "p99_9_kw": load.quantile(0.999),
+                     "minutes_above_15_kw": int(load.gt(15).sum()), "negative_minutes": int(load.lt(0).sum())})
+    table = pd.DataFrame(rows).set_index("household_id")
+    table["max_over_p99_9"] = table["max_kw"] / table["p99_9_kw"]
+    print("\nOutlier check on valid minute readings:")
+    print(f"  Highest reading: {table['max_kw'].max():.2f} kW ({table['max_kw'].idxmax()})")
+    print(f"  Largest ratio of a household's maximum to its own 99.9th percentile: "
+          f"{table['max_over_p99_9'].max():.2f} ({table['max_over_p99_9'].idxmax()})")
+    print(f"  Minutes above 15 kW: {table['minutes_above_15_kw'].sum():,}; negative minutes: "
+          f"{table['negative_minutes'].sum():,}")
+    print("  Households with the highest max / 99.9th percentile ratio:")
+    print(table.sort_values("max_over_p99_9", ascending=False).head(5).round(2).to_string())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--release", type=Path, default=DATA_DIR / "processed" / "v1")
@@ -109,6 +128,7 @@ def main():
     weather_evidence(weather)
     electricity_clock_evidence(kept_hours)
     daily_coverage_evidence(kept_hours, hours)
+    outlier_evidence(release, sorted(hours["household_id"].unique()))
 
 
 if __name__ == "__main__":

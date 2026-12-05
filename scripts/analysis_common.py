@@ -1,0 +1,56 @@
+"""Shared analysis rules and chart style, so every view applies the same decisions.
+
+The rules implement docs/PROJECT_CONTEXT.md#analysis-decisions; change them there first.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+
+from scripts.setup_rewdp import DATA_DIR
+
+RELEASE_DIR = DATA_DIR / "processed" / "v1"
+FIGURE_ROOT = Path(__file__).resolve().parents[1] / "figures"
+
+# Hours overlapping a zero-load run at least this long are left out of comparisons.
+ZERO_RUN_CUTOFF_MINUTES = 24 * 60
+# A household-day enters daily comparisons with at least this many usable hours.
+MIN_DAY_HOURS = 20
+# Skardu's weather file does not represent Skardu, so weather views leave the city out.
+WEATHER_EXCLUDED_CITIES = {"Skardu"}
+CITY_ORDER = ["Islamabad", "Karachi", "Lahore", "Multan", "Peshawar", "Skardu"]
+
+# Colours checked with a colour-vision-deficiency validator. Six city colours pass only
+# for lines and adjacent bars; in scatter plots, compare cities by position instead.
+INK, SECONDARY_INK, GRID = "#191919", "#666666", "#e6e6e6"
+PRIMARY, SECONDARY = "#257de0", "#f47230"
+CITY_COLORS = dict(zip(CITY_ORDER, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]))
+SEQUENTIAL_BLUES = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
+
+
+def load_hours(release=RELEASE_DIR, columns=None):
+    """The household-hour table with each household's city."""
+    hours = pd.read_parquet(release / "household_hour.parquet", columns=columns)
+    return hours.merge(pd.read_parquet(release / "households.parquet"), on="household_id")
+
+
+def usable_hour_mask(hours):
+    """Eligible hours (all 60 minutes valid) that do not overlap a long zero-load run."""
+    return hours["eligible"] & hours["zero_run_minutes"].lt(ZERO_RUN_CUTOFF_MINUTES)
+
+
+def usable_day_hours(hours):
+    """Usable hours per household-day, for every household-day with an hour bin."""
+    usable = usable_hour_mask(hours)
+    return usable.groupby([hours["household_id"], hours["hour_start"].dt.normalize().rename("date")]).sum()
+
+
+def chart_style():
+    """Seaborn and matplotlib defaults for the project's static figures."""
+    import seaborn as sns
+
+    sns.set_theme(style="whitegrid", rc={
+        "axes.edgecolor": GRID, "grid.color": GRID, "axes.labelcolor": SECONDARY_INK,
+        "xtick.color": SECONDARY_INK, "ytick.color": SECONDARY_INK, "text.color": INK,
+        "axes.titlesize": 12, "axes.titleweight": "bold", "font.size": 10,
+    })

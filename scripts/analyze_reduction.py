@@ -13,14 +13,13 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
+from scripts.analysis_common import MIN_DAY_HOURS, ZERO_RUN_CUTOFF_MINUTES
 from scripts.setup_rewdp import DATA_DIR
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
 
 WINDOWS = (1, 5, 15, 30, 60)
-ZERO_RUN_CUTOFF_MINUTES = 24 * 60
-MIN_DAY_HOURS = 20
 NIGHT_HOURS = {22, 23, 0, 1, 2, 3, 4, 5}
 SAMPLE_DAYS_PER_CITY = 300
 SAMPLE_SEED = 366

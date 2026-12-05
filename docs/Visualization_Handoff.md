@@ -1,0 +1,66 @@
+# Visualization handoff
+
+What Maryam needs to build the daily load profile with peak drill-down, the household comparison, and the weather association view, on the same rules as the coverage and reduction work. The [decision log](Decision_Log.md) explains each rule.
+
+## Set up
+
+1. Follow [Build a local release](REWD_P_Preprocessing.md#build-a-local-release) to download the sources and build `data/processed/v1`. Run commands with `uv run --locked` so library versions match.
+2. Run `uv run --locked python -m unittest discover -s tests` to confirm the checkout works.
+3. Optional: `uv run --locked python -m scripts.analyze_reduction` writes the household-day and hourly peak tables under `data/processed/reduction/`, which the household comparison can reuse.
+
+## Shared code
+
+Import from `scripts/analysis_common.py` instead of re-coding a rule:
+
+| Name | Use |
+|---|---|
+| `load_hours(release, columns)` | The household-hour table joined to each household's city. |
+| `usable_hour_mask(hours)` | Eligible hours outside a zero-load run of 24 hours or more. Use it for every comparison. |
+| `usable_day_hours(hours)` | Usable hours per household-day; keep days with at least `MIN_DAY_HOURS` (20). |
+| `WEATHER_EXCLUDED_CITIES` | Cities left out of weather views (Skardu). |
+| `CITY_ORDER`, `CITY_COLORS` | Fixed city order and colours, checked for colour-vision deficiency. Use the colours for lines and adjacent bars; in scatter plots, separate cities by position or small multiples, not colour. |
+| `PRIMARY`, `SECONDARY`, `SEQUENTIAL_BLUES`, `INK`, `SECONDARY_INK`, `GRID` | Single-series colour, comparison colour, sequential scale, and text and grid colours. |
+| `chart_style()` | Seaborn and matplotlib defaults used by the existing figures. |
+
+Static figures use matplotlib and seaborn and are saved as PNG under `figures/<view>/`; interactive figures use Plotly and are saved as HTML with `include_plotlyjs="cdn"`. Plotly's PNG export needs Chrome, so the project does not use it. `scripts/plot_coverage.py` and `scripts/plot_reduction.py` are working examples of both.
+
+## Views
+
+### Daily load profile with peak drill-down
+
+- **Hourly profile:** `household_hour.parquet`, `mean_load_kw` for usable hours of one household and date range.
+- **Drill-down:** `household_minute.parquet`, read with `filters=[("household_id", "==", id)]` and cut to the selected hour or day. Never load the minute table whole: it has 30 million rows.
+- **Why the drill-down matters:** an hourly mean shows a median of 66.6% of the hour's minute peak; a third of the peak is hidden (see the [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides)). Showing `peak_load_kw` beside the hourly mean makes the gap visible without the minute table.
+- **Missing data:** plot non-eligible hours as gaps, not zeros.
+
+### Household comparison
+
+- **Unit:** household-days with at least 20 usable hours (19,508 days, all 59 households).
+- **Coverage:** households were monitored over different periods, and H005, H025, and H027 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). The treatment is open in [issue #4](https://github.com/SkinnyLadd/bijli-viz/issues/4), question 3.
+- **Skardu:** six of the nine Skardu homes have a median minute load below 0.005 kW. Their low values are real readings, not missing data.
+
+### Weather association view
+
+- **Join by day:** weather hour labels most likely mark interval ends. Average hourly weather per city and date, and join it to household-day load on `city` and date. Do not join hour by hour.
+- **Units:** °C and Pakistan Standard Time (see [units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
+- **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,542 household-days across 50 households.
+- **Wording:** describe associations; temperature and season move together, so the view cannot show that heat causes demand.
+
+## Views already built
+
+| View | Files | Interactive |
+|---|---|---|
+| Coverage | `figures/coverage/coverage.png`, `coverage_interactive.html` | Yes |
+| Minute versus hourly peaks | `figures/reduction/reduction_comparison.png`, `peak_retention_interactive.html` | Yes |
+| Peak loss by city, hour, and month | `figures/reduction/peak_loss_by_city.png`, `peak_loss_heatmap.png` | No |
+| General comparison (scatterplot matrices) | `figures/reduction/splom_household_days.png`, `splom_households.png` | No |
+
+With Maryam's three views, the portfolio needs six distinct views, at least two meaningfully interactive; choosing which to present is a team decision.
+
+## Findings to build on
+
+| Finding | Source |
+|---|---|
+| Hourly means hide a median 33.4% of each hour's minute peak; daily maxima lose 43.4%. | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Peak loss is highest on winter daytime hours (December–February, 09:00–16:00, about 49%) and lowest on summer nights (May–September, 00:00–04:00, about 19%). | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Daily mean temperature and daily mean load rise together (Spearman 0.50) while peakiness falls (−0.59). | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
