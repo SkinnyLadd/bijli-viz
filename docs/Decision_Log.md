@@ -85,6 +85,9 @@ Every methodological choice in the project, with the alternative not taken and t
 | Coverage day states ranked usable, long zero-load run, partial, gap | Showing raw eligible-hour counts | Each state maps to a rule the analyses apply, so the chart shows exactly which days enter comparisons. | [Coverage](REWD_P_Preprocessing.md#coverage) |
 | Fix random seeds for sampling and plot jitter | Unseeded randomness | Re-running a script reproduces the same figure file. | [Reduction method](REWD_P_Reduction_Analysis.md#method) |
 | Every figure footnotes its sample, exclusions, and source | Unlabelled filtering | Readers can see what each figure covers. | [Figures](../figures/) |
+| Weather view shows load relative to each home's median day by default, with kW as an option | Absolute kW only | Homes differ in size by two orders of magnitude; dividing by each home's own median shows how the same home responds to the weather. | [Visualization handoff](Visualization_Handoff.md#weather-association-view) |
+| Bin days into 2 °C bins per city and leave bins with under 30 days as gaps | A scatter of all 16,432 days, or a fitted curve | Medians and middle-50% bands stay readable; the gap rule keeps a handful of days from looking like a trend, and hover gives each bin's days and homes. | [Visualization handoff](Visualization_Handoff.md#weather-association-view) |
+| Include dew point beside temperature, in °C | Temperature only | Dew point measures humidity on the same inferred °C scale as temperature, whose units are resolved; the other weather fields remain unresolved. | [Units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) |
 | Interactive chart: legend toggles cities, hover shows the value and number of hours | Decorative interactivity | Each control answers a question (how does a city compare, how much data is behind it). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 
 ## Open decisions
