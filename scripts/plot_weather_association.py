@@ -112,17 +112,17 @@ def interactive_figure(days, path):
         buttons.append({"label": name, "method": "update", "args": [
             {key: [trace[key] for trace in data] for key in ("x", "y", "hovertext")}, layout_for(variable, load)]})
     figure.update_layout(
-        template="plotly_white", height=560, hovermode="closest", margin={"l": 80, "r": 20, "t": 150, "b": 110},
+        template="plotly_white", height=600, hovermode="closest", margin={"l": 80, "r": 20, "t": 160, "b": 150},
         title={"text": "How does daily electricity use move with the weather?<br><sup>"
                        f"{len(days):,} household-days from {days['household_id'].nunique()} homes; Skardu excluded "
-                       f"(its weather file does not match Skardu). Line: median of days in each {BIN_WIDTH} °C bin; "
+                       f"(its weather file does not match Skardu).<br>Line: median of days in each {BIN_WIDTH} °C bin; "
                        "band: middle 50% of days.</sup>", "x": 0.01, "y": 0.97, "yanchor": "top"},
         updatemenus=[{"buttons": buttons, "direction": "down", "x": 0.0, "xanchor": "left", "y": 1.0,
                       "yanchor": "bottom", "pad": {"b": 40}, "showactive": True}],
         annotations=list(figure.layout.annotations) + [{
-            "text": f"Association, not cause: season, holidays and day length move with the weather. Bins with under "
-                    f"{MIN_BIN_DAYS} days are left as gaps. Dashed line: the home's median day. "
-                    "Source: REWD-P (LUMS Energy Institute).", "xref": "paper", "yref": "paper", "x": 0, "y": -0.2,
+            "text": f"Association, not cause: season, holidays and day length move with the weather.<br>Bins with under "
+                    f"{MIN_BIN_DAYS} days are left as gaps. Dashed line: the home's median day.<br>"
+                    "Source: REWD-P (LUMS Energy Institute).", "xref": "paper", "yref": "paper", "x": 0, "y": -0.2, "yanchor": "top", "align": "left",
             "xanchor": "left", "showarrow": False, "font": {"size": 11, "color": SECONDARY_INK}}],
     )
     figure.update_layout(layout_for(*views[0]))
