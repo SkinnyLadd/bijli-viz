@@ -46,7 +46,7 @@ The repository contains documentation, recorded dataset findings, official cours
 
 ## Analysis decisions
 
-These decisions apply to the v2 release. Run `uv run --locked python -m scripts.check_measurement_definitions` after preprocessing to reproduce the evidence.
+These decisions apply to the v3 release. Run `uv run --locked python -m scripts.check_measurement_definitions` after preprocessing to reproduce the evidence.
 
 ### Zero readings and outages
 
@@ -99,9 +99,22 @@ Hours with no minute rows at all are a separate case. The one long gap shared ac
 
 ### Long zero-load runs
 
-Household comparisons, city comparisons, daily load profiles, and the weather association view exclude eligible household-hours whose `zero_run_minutes` is at least 1,440 (24 hours). Zero runs shorter than 24 hours remain, because they may record supply interruptions within ordinary occupancy. Excluded hours stay in the cleaned tables and in the coverage view. No-reads end a zero run, so the remaining long runs are flat or unverifiable zeros; the data cannot distinguish vacancy, meter faults, and long supply interruptions among them, so the report calls these periods extended zero-load periods and does not attribute a cause.
+Household comparisons, city comparisons, daily load profiles, and the weather association view exclude eligible household-hours whose `zero_run_minutes` is at least 1,440 (24 hours). Zero runs shorter than 24 hours remain, because they may record supply interruptions within ordinary occupancy. Excluded hours stay in the cleaned tables and in the coverage view. No-reads end a zero run, so the remaining long runs are flat, near-zero, or unverifiable zeros; the data cannot distinguish vacancy, meter faults, and long supply interruptions among them, so the report calls these periods extended zero-load periods and does not attribute a cause.
 
-The cutoff excludes 3,512 of 474,964 eligible hours (0.74%) across 7 households. The largest shares are H001 (16.7%), H055 (14.4%), and H053 (10.8%). Among city means of household mean load, Islamabad changes most, from 0.598 to 0.610 kW. Skardu changes from 0.362 to 0.365 kW, so the low Skardu demand is not explained by long zero runs.
+**Near-zero readings.** A zero run counts every valid reading at or below 0.5 W (0.0005 kW), not only exact zeros. Readings are whole joules per minute, and 1 J/min (0.0167 W) is the meter's smallest step above zero; 404,005 readings sit on that step, and positive readings rise smoothly from there with no natural gap. Before this rule, a long spell of 0 kW broken every few minutes by a 1 J reading did not count as a zero run: H053 kept multi-day spells at about 0.02 W and ranked as the lowest-demand home. 0.5 W is the European Union's limit for a single modern appliance in standby or off mode since 2013 ([European Commission](https://energy-efficient-products.ec.europa.eu/product-list/standby-networked-standby-and-mode_ar)), so a whole house at or below it has nothing measurable drawing power. The choice was tested against other cutoffs by counting the calendar days touched by a run of 24 hours or more:
+
+| Cutoff | Skardu | Other cities |
+|---|---:|---:|
+| Exact 0 | 104 | 83 |
+| 1 J/min | 176 | 83 |
+| 0.25 W | 574 | 134 |
+| 0.5 W (used) | 662 | 137 |
+| 1 W | 732 | 140 |
+| 5 W | 809 | 142 |
+
+Outside Skardu the count barely changes between 0.25 W and 5 W, so the rule picks out the same spells whatever the exact cutoff. In Skardu it keeps rising with the cutoff, because some homes (H051, H057) run for days at a few watts, which may be real small loads; 0.5 W is the lowest cutoff at which the other cities settle, and it keeps those uncertain Skardu days. `scripts/check_minute_readings.py` prints this table. The [zero-run tags](#zero-readings-and-outages) still use exact zeros, because they rely on the sub-circuits all reading exactly 0.
+
+The cutoff excludes 16,323 of 474,964 eligible hours (3.44%) across 17 households. The largest shares are in Skardu: H053 (65.8%), H051 (31.9%), H058 (22.9%), H055 (20.1%), and H052 (19.1%); outside Skardu, H001 (16.7%). Among city means of household mean load, Skardu changes most, from 0.362 to 0.416 kW, and stays the lowest city: the low Skardu demand is partly long near-zero spells, but not only that.
 
 ### What a minute reading measures
 
@@ -133,17 +146,17 @@ Weather hour labels most likely mark the end of each interval. Visual Crossing d
 
 ### Daily weather comparison
 
-The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 19,397 of 21,500 household-days (90.2%) and all 59 households.
+The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 18,805 of 21,500 household-days (87.5%) and all 59 households.
 
 ### Skardu weather
 
-The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,432 household-days across 50 households.
+The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,381 household-days across 50 households.
 
 ### Uneven coverage
 
-Household and city comparisons keep every household and show each one's coverage beside the comparison. Households were monitored over different periods: most from 1 November 2023 to 30 October 2024, most Skardu homes from July 2023 to July 2024. Comparing whole periods would mix seasons into city differences, so comparisons across cities or households match calendar months. Households with under half their monitored days usable (H005, H025, H027) are marked as low-coverage rather than dropped. The [coverage view](REWD_P_Preprocessing.md#coverage) gives the counts.
+Household and city comparisons keep every household and show each one's coverage beside the comparison. Households were monitored over different periods: most from 1 November 2023 to 30 October 2024, most Skardu homes from July 2023 to July 2024. Comparing whole periods would mix seasons into city differences, so comparisons across cities or households match calendar months. Households with under half their monitored days usable (H005, H025, H027, and H053) are marked as low-coverage rather than dropped. The [coverage view](REWD_P_Preprocessing.md#coverage) gives the counts.
 
-The evidence for this choice compares city means of daily load under three options. Dropping the three low-coverage homes moves only Islamabad (0.613 to 0.630 kW) and Lahore (1.025 to 1.093 kW). Restricting every home to November 2023 to June 2024 lowers every city by 8–22% and keeps 12,673 of 19,397 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the three homes.
+The evidence for this choice compares city means of daily load under three options. Dropping the four low-coverage homes moves only Islamabad (0.616 to 0.633 kW), Lahore (1.029 to 1.098 kW), and Skardu (0.409 to 0.426 kW). Restricting every home to November 2023 to June 2024 lowers every city by 6–22% and keeps 12,225 of 18,805 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the four homes.
 
 ## Unresolved measurement definitions
 

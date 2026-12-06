@@ -46,7 +46,7 @@ Planned length: 13.5 minutes, which leaves a buffer inside the 12–15 minute wi
 
 ### 3. Cleaning before and after (Ahsan, 2 min)
 
-From the [full v2 audit](REWD_P_Preprocessing.md#full-v2-audit):
+From the [full v3 audit](REWD_P_Preprocessing.md#full-v3-audit):
 
 | Stage | Rows |
 |---|---:|
@@ -62,22 +62,22 @@ From the [full v2 audit](REWD_P_Preprocessing.md#full-v2-audit):
 
 ### 4. Coverage (Ahsan, 1 min)
 
-- 19,397 household-days have at least 20 usable hours ([coverage](REWD_P_Preprocessing.md#coverage)).
+- 18,805 household-days have at least 20 usable hours ([coverage](REWD_P_Preprocessing.md#coverage)).
 - Most homes are monitored from November 2023 to October 2024, and most Skardu homes from July 2023 to July 2024, so comparisons match calendar months.
-- H005, H025 and H027 have under half their days usable; they are marked, not dropped.
+- H005, H025, H027 and H053 have under half their days usable; they are marked, not dropped.
 
 ### 5. What hourly averaging hides (Jawad, 1.5 min)
 
 From the [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides):
 
 - Aggregating minutes to hours makes the data 59 times smaller in rows.
-- In the median hour, the hourly mean is 33.3% below the minute peak; daily maxima lose 43.4%.
-- A 15-minute window keeps a median 85.4% of the peak.
+- In the median hour, the hourly mean is 33.4% below the minute peak; daily maxima lose 43.7%.
+- A 15-minute window keeps a median 85.6% of the peak.
 - Optional: open `figures/reduction/peak_retention_interactive.html` and toggle a city.
 
 ### 6. When peaks are hidden (Jawad, 1 min)
 
-- Peak loss is highest on winter daytime hours (about 49%, December to February, 09:00 to 16:00) and lowest on summer nights (about 19%, May to September, 00:00 to 04:00) ([where and when](REWD_P_Reduction_Analysis.md#where-and-when)).
+- Peak loss is highest on winter daytime hours (about 50%, December to February, 09:00 to 16:00) and lowest on summer nights (about 19%, May to September, 00:00 to 04:00) ([where and when](REWD_P_Reduction_Analysis.md#where-and-when)).
 - The second reduction technique: a stratified sample of 300 days per city for the scatterplot matrix ([method](REWD_P_Reduction_Analysis.md#method)).
 
 ### 7. Demo: daily profile drill-down (Maryam, 1.5 min)
@@ -86,17 +86,17 @@ See the [demo script](#demo-script). Message: the drill-down shows, on real days
 
 ### 8. Demo: household comparison (Maryam, 1 min)
 
-Message: typical daily load differs about a hundredfold between homes, from 0.02 kW (H053) to 2.09 kW (H012), and homes are compared month by month because they were monitored over different periods ([visualization handoff](Visualization_Handoff.md#household-comparison)).
+Message: typical daily load differs about 45-fold between homes, from 0.05 kW (H059) to 2.09 kW (H012), and homes are compared month by month because they were monitored over different periods ([visualization handoff](Visualization_Handoff.md#household-comparison)).
 
 ### 9. Demo: weather association (Maryam, 1 min)
 
-Message: relative to their own typical day, homes use more on hotter days in every city (Spearman 0.51 to 0.83), and 1.5 to 2.4 times their typical day in the hottest bins ([visualization handoff](Visualization_Handoff.md#weather-association-view)).
+Message: relative to their own typical day, homes use more on hotter days in every city (Spearman 0.52 to 0.83), and 1.6 to 2.4 times their typical day in the hottest bins ([visualization handoff](Visualization_Handoff.md#weather-association-view)).
 
 ### 10. Key insights — proposal, team to confirm (all, 1.5 min)
 
-1. **Hourly summaries understate peaks.** A median third of each hour's peak (33.3%) disappears in the hourly mean, about half on winter daytime hours. *Jawad.*
+1. **Hourly summaries understate peaks.** A median third of each hour's peak (33.4%) disappears in the hourly mean, about half on winter daytime hours. *Jawad.*
 2. **The same home uses more on hot days.** In the hottest bins, the median home uses 1.5 to 2.4 times its typical day. *Maryam.*
-3. **Homes differ about a hundredfold, and appliances go with it.** Typical daily load runs from 0.02 to 2.09 kW; air conditioners have the strongest rank correlation with load (0.62). Coverage and supply cuts are shown beside every home. *Ahsan and Maryam.*
+3. **Homes differ about 45-fold, and appliances go with it.** Typical daily load runs from 0.05 to 2.09 kW; air conditioners have the strongest rank correlation with load (0.62). Coverage and supply cuts are shown beside every home. *Ahsan and Maryam.*
 
 ### 11. Ethics, accessibility, limits (Maryam, 1 min)
 
@@ -149,7 +149,7 @@ Before the talk, run `python -m http.server -d figures 8000` from the repository
 | Why medians, not means? | Daily load is skewed; a few heavy days would pull a mean up. | [Design and ethics, §3](Report_Visualization_and_Ethics.md#3-avoiding-misleading-representations) |
 | Does heat cause the extra demand? | The data shows an association: season, holidays and day length move with temperature. | [Weather view](Visualization_Handoff.md#weather-association-view) |
 | How were the example days chosen? | By rule: the day closest to the month's median and the day with the month's highest minute. | [Decision log](Decision_Log.md#visualization-design) |
-| Why 20 usable hours for a day? | Requiring 24 would drop two households; 20 keeps 90.2% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
+| Why 20 usable hours for a day? | Requiring 24 would drop two households; 20 keeps 87.5% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | What about solar homes? | Their load is total consumption, not grid import; they are marked as diamonds. | [Decision log](Decision_Log.md#cleaning) |
 | Why 59 homes, not 60? | Only 59 appear in both the electricity files and the metadata. | [Decision log](Decision_Log.md#dataset-and-scope) |
 | Are zeros power cuts? | Some: flat zero runs shared by neighbouring homes are tagged as likely supply cuts, and they count as zero use. | [Zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages) |

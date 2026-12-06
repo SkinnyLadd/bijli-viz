@@ -1,4 +1,4 @@
-"""Build the analysis-ready REWD-P v1 release from the pinned source files."""
+"""Build the analysis-ready REWD-P v3 release from the pinned source files."""
 
 import argparse
 from collections import Counter
@@ -18,7 +18,11 @@ import pyarrow.parquet as pq
 from scripts.setup_rewdp import DATA_DIR, sha256
 
 
-RELEASE = "v2"
+RELEASE = "v3"
+# Readings at or below this load count as near zero for zero runs: below the 0.5 W standby limit of a
+# single modern appliance, so nothing measurable is drawing power. The meter reports whole joules per
+# minute, so 1 J/min (0.0000167 kW) is its smallest step above zero.
+NEAR_ZERO_KW = 0.0005
 LOAD_COLUMNS = {"Usage (kW)", "Usage..kW.", "Usage_kW"}
 MISSING_VALUES = {"", "na", "n/a", "nan", "null"}
 WEATHER_COLUMNS = {
@@ -100,6 +104,7 @@ HOUR_SCHEMA = pa.schema([
     ("mean_load_kw", pa.float64()),
     ("peak_load_kw", pa.float64()),
     ("zero_minutes", pa.int64()),
+    ("near_zero_minutes", pa.int64()),
     ("zero_run_minutes", pa.int64()),
 ])
 
@@ -292,17 +297,19 @@ def clean_minutes(frame, household_id):
         "zero_minutes_with_circuit_load": int((minutes["load_kw"].eq(0) & minutes["circuit_state"].eq("some_load")).sum()),
         "conflicting_minutes": int(conflict.sum()),
         "zero_load_minutes": int(minutes["load_kw"].eq(0).sum()),
+        "near_zero_positive_minutes": int((minutes["load_kw"].gt(0) & minutes["load_kw"].le(NEAR_ZERO_KW)).sum()),
         "negative_load_minutes": int(minutes["load_kw"].lt(0).sum()),
     }
     return minutes[MINUTE_SCHEMA.names], audit
 
 
 def zero_run_lengths(minutes):
-    """Length of the run of consecutive zero-load minutes containing each minute, else 0.
+    """Length of the run of consecutive near-zero minutes (load at or below NEAR_ZERO_KW) containing
+    each minute, else 0.
 
-    A non-zero, missing, or conflicting reading or an absent minute key ends a run.
+    A higher, missing, or conflicting reading or an absent minute key ends a run.
     """
-    zero = minutes["load_kw"].eq(0)
+    zero = minutes["load_kw"].le(NEAR_ZERO_KW)
     new_run = zero.ne(zero.shift()) | minutes["timestamp"].diff().ne(pd.Timedelta(minutes=1))
     return zero.groupby(new_run.cumsum()).transform("size").where(zero, 0)
 
@@ -311,6 +318,7 @@ def summarize_hours(minutes):
     readings = minutes.assign(
         conflict=minutes["quality"].eq("conflict"),
         zero=minutes["load_kw"].eq(0),
+        near_zero=minutes["load_kw"].le(NEAR_ZERO_KW),
         zero_run=zero_run_lengths(minutes),
     )
     hours = readings.resample("h", on="timestamp").agg(
@@ -320,6 +328,7 @@ def summarize_hours(minutes):
         mean_load_kw=("load_kw", "mean"),
         peak_load_kw=("load_kw", "max"),
         zero_minutes=("zero", "sum"),
+        near_zero_minutes=("near_zero", "sum"),
         zero_run_minutes=("zero_run", "max"),
     )
     # Bins without any minute keys have no zero run.
@@ -440,6 +449,7 @@ def preprocess(data_dir, output, pilot_id):
             "dependency_lock_sha256": sha256(data_dir.parent / "uv.lock"),
             "timestamp_convention": "Recorded clock, date-only values at midnight, timezone unspecified",
             "zero_convention": "A whole-house 0 while every sub-circuit is blank is a no-read (quality no_read, load null)",
+            "zero_run_convention": f"Zero runs are consecutive valid readings at or below {NEAR_ZERO_KW} kW",
             "row_counts": row_counts,
         }
         audit = {"electricity": electricity, "weather": weather}

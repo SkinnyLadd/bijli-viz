@@ -4,7 +4,7 @@ What Maryam needs to build the daily load profile with peak drill-down, the hous
 
 ## Set up
 
-1. Follow [Build a local release](REWD_P_Preprocessing.md#build-a-local-release) to download the sources and build `data/processed/v2` (a v1 build is out of date: it treats 427,291 no-read minutes as zero load). Run commands with `uv run --locked` so library versions match.
+1. Follow [Build a local release](REWD_P_Preprocessing.md#build-a-local-release) to download the sources and build `data/processed/v3` (older builds are out of date: v1 treats 427,291 no-read minutes as zero load, and v2 splits near-zero spells into short zero runs). Run commands with `uv run --locked` so library versions match.
 2. Run `uv run --locked python -m unittest discover -s tests` to confirm the checkout works.
 3. Optional: `uv run --locked python -m scripts.analyze_reduction` writes the household-day and hourly peak tables under `data/processed/reduction/`, which the household comparison can reuse.
 4. Run `uv run --locked python -m scripts.classify_zero_runs` to write the zero-run tags under `data/processed/zero_runs/`, which `supply_cut_share` reads.
@@ -34,7 +34,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 
 - **Hourly profile:** `household_hour.parquet`, `mean_load_kw` for usable hours of one household and date range.
 - **Drill-down:** `household_minute.parquet`, read with `filters=[("household_id", "==", id)]` and cut to the selected hour or day. Never load the minute table whole: it has 30 million rows.
-- **Why the drill-down matters:** an hourly mean shows a median of 66.7% of the hour's minute peak; a third of the peak is hidden (see the [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides)). Showing `peak_load_kw` beside the hourly mean makes the gap visible without the minute table.
+- **Why the drill-down matters:** an hourly mean shows a median of 66.6% of the hour's minute peak; a third of the peak is hidden (see the [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides)). Showing `peak_load_kw` beside the hourly mean makes the gap visible without the minute table.
 - **Missing data:** plot non-eligible hours as gaps, not zeros. Minutes with quality `no_read` are missing, not zero.
 - **Built:** `scripts/plot_daily_profile.py` writes the page's data to `figures/daily_profile/data/` and the report figure `figures/daily_profile/daily_profile.png`. The page `figures/daily_profile/index.html` loads that data with `fetch`, so open it through a web server rather than as a file:
 
@@ -43,24 +43,24 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
   python -m http.server -d figures/daily_profile 8000   # then open http://localhost:8000
   ```
 
-  The page shows each household's typical day for a chosen calendar month (hourly mean, mean of each hour's minute peak, and the city mean), one real day picked by rule (the typical day, whose daily mean is closest to the month's median, or the peak day, which holds the month's highest minute), and the 60 minutes of a clicked hour. Minute detail ships only for these 1,354 picked days, which keeps household routines from being published in full.
+  The page shows each household's typical day for a chosen calendar month (hourly mean, mean of each hour's minute peak, and the city mean), one real day picked by rule (the typical day, whose daily mean is closest to the month's median, or the peak day, which holds the month's highest minute), and the 60 minutes of a clicked hour. Minute detail ships only for these 1,350 picked days, which keeps household routines from being published in full.
 
 ### Household comparison
 
-- **Unit:** household-days with at least 20 usable hours (19,397 days, all 59 households).
-- **Coverage:** households were monitored over different periods, and H005, H025, and H027 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). Keep every household, show its coverage beside the comparison, compare matching calendar months, and mark `low_coverage_households(hours)` (H005, H025, H027) rather than dropping them; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
-- **Explaining differences:** `load_metadata()` gives each home's attributes. Among the released fields, air conditioners have the strongest rank correlation with a home's mean load (0.64), followed by covered area, ceiling fans, LED bulbs, and rooms (0.46–0.54); `scripts/check_measurement_definitions.py` prints these. Mark or separate the eight `solar` homes; their `load_kw` is still total consumption.
+- **Unit:** household-days with at least 20 usable hours (18,805 days, all 59 households).
+- **Coverage:** households were monitored over different periods, and H005, H025, H027, and H053 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). Keep every household, show its coverage beside the comparison, compare matching calendar months, and mark `low_coverage_households(hours)` (H005, H025, H027, H053) rather than dropping them; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
+- **Explaining differences:** `load_metadata()` gives each home's attributes. Among the released fields, air conditioners have the strongest rank correlation with a home's mean load (0.63), followed by covered area, ceiling fans, LED bulbs, and rooms (0.47–0.54); `scripts/check_measurement_definitions.py` prints these. Mark or separate the eight `solar` homes; their `load_kw` is still total consumption.
 - **Supply cuts:** zeros inside likely supply cuts stay as zero, because the home used no electricity. State each home's `supply_cut_share(hours)`: it is under 1% everywhere except H055 (13.8%), H053 (12.8%), and H043 (2.2%), and it helps explain Skardu's low demand. See [zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages).
-- **Built:** `uv run --locked python -m scripts.plot_household_comparison` writes `figures/household_comparison/household_comparison_interactive.html` and `household_comparison.png` from the reduction analysis's `household_days.parquet`. Each home is summarized by its median daily mean load per calendar month. The "All months" view ranks the median of those monthly medians, with a bar from the home's lowest to highest month; each single-month view includes homes with at least 7 usable days in that month and shows the middle 50% of their days. Usable days and coverage sit beside every row. Across homes, the median of monthly medians runs from 0.02 kW (H053) to 2.09 kW (H012). The rank correlation with air conditioners is 0.62 on this summary (0.64 on the mean over kept hours).
+- **Built:** `uv run --locked python -m scripts.plot_household_comparison` writes `figures/household_comparison/household_comparison_interactive.html` and `household_comparison.png` from the reduction analysis's `household_days.parquet`. Each home is summarized by its median daily mean load per calendar month. The "All months" view ranks the median of those monthly medians, with a bar from the home's lowest to highest month; each single-month view includes homes with at least 7 usable days in that month and shows the middle 50% of their days. Usable days and coverage sit beside every row. Across homes, the median of monthly medians runs from 0.05 kW (H059) to 2.09 kW (H012). The rank correlation with air conditioners is 0.62 on this summary (0.63 on the mean over kept hours).
 - **Demand while supplied (optional):** if a view needs demand only while power was on, read `data/processed/zero_runs/supply_cut_hours.parquet` (`household_id`, `hour_start`, `likely_supply_cut_minutes`, `likely_outage_minutes`) and drop usable hours with `likely_supply_cut_minutes > 0`. The `supply_cut_share` docstring describes the same step. Say in the view which version it shows.
 
 ### Weather association view
 
 - **Join by day:** weather hour labels most likely mark interval ends. Average hourly weather per city and date, and join it to household-day load on `city` and date. Do not join hour by hour.
 - **Units:** °C and Pakistan Standard Time (see [units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
-- **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,432 household-days across 50 households.
+- **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,381 household-days across 50 households.
 - **Wording:** describe associations; temperature and season move together, so the view cannot show that heat causes demand.
-- **Built:** `uv run --locked python -m scripts.plot_weather_association` writes `figures/weather_association/weather_association_interactive.html` and `weather_association.png`. Each household-day is joined to its city's daily mean temperature and dew point, and its load is also expressed relative to that home's median day, so homes of different size share one scale. Days are grouped into 2 °C bins per city; the line is the median day and the band the middle 50%, and bins with under 30 days are left as gaps. A dropdown switches between temperature and dew point, and between relative load and kW. Relative load rises with temperature in every city (Spearman 0.51 in Lahore to 0.83 in Karachi); in the hottest bin with enough days, the median home uses 1.5 (Islamabad) to 2.4 (Peshawar) times its typical day. The script prints these figures.
+- **Built:** `uv run --locked python -m scripts.plot_weather_association` writes `figures/weather_association/weather_association_interactive.html` and `weather_association.png`. Each household-day is joined to its city's daily mean temperature and dew point, and its load is also expressed relative to that home's median day, so homes of different size share one scale. Days are grouped into 2 °C bins per city; the line is the median day and the band the middle 50%, and bins with under 30 days are left as gaps. A dropdown switches between temperature and dew point, and between relative load and kW. Relative load rises with temperature in every city (Spearman 0.52 in Lahore to 0.83 in Karachi); in the hottest bin with enough days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day. The script prints these figures.
 
 ## Views already built
 
@@ -82,7 +82,7 @@ With Maryam's three views, the portfolio needs six distinct views, at least two 
 
 | Finding | Source |
 |---|---|
-| Hourly means hide a median 33.3% of each hour's minute peak; daily maxima lose 43.4%. | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
-| Peak loss is highest on winter daytime hours (December–February, 09:00–16:00, about 49%) and lowest on summer nights (May–September, 00:00–04:00, about 19%). | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Hourly means hide a median 33.4% of each hour's minute peak; daily maxima lose 43.7%. | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Peak loss is highest on winter daytime hours (December–February, 09:00–16:00, about 50%) and lowest on summer nights (May–September, 00:00–04:00, about 19%). | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | Pakistan had frequent outages in the study period; flat zero runs shared by neighbouring homes mark likely supply cuts, concentrated in Skardu's winter, and Karachi's no-reads cluster in rain. | [Zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages) |
 | Daily mean temperature and daily mean load rise together (Spearman 0.50) while peakiness falls (−0.58). | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
