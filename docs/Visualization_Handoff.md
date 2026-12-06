@@ -36,6 +36,14 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 - **Drill-down:** `household_minute.parquet`, read with `filters=[("household_id", "==", id)]` and cut to the selected hour or day. Never load the minute table whole: it has 30 million rows.
 - **Why the drill-down matters:** an hourly mean shows a median of 66.7% of the hour's minute peak; a third of the peak is hidden (see the [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides)). Showing `peak_load_kw` beside the hourly mean makes the gap visible without the minute table.
 - **Missing data:** plot non-eligible hours as gaps, not zeros. Minutes with quality `no_read` are missing, not zero.
+- **Built:** `scripts/plot_daily_profile.py` writes the page's data to `figures/daily_profile/data/` and the report figure `figures/daily_profile/daily_profile.png`. The page `figures/daily_profile/index.html` loads that data with `fetch`, so open it through a web server rather than as a file:
+
+  ```sh
+  uv run --locked python -m scripts.plot_daily_profile
+  python -m http.server -d figures/daily_profile 8000   # then open http://localhost:8000
+  ```
+
+  The page shows each household's typical day for a chosen calendar month (hourly mean, mean of each hour's minute peak, and the city mean), one real day picked by rule (the typical day, whose daily mean is closest to the month's median, or the peak day, which holds the month's highest minute), and the 60 minutes of a clicked hour. Minute detail ships only for these 1,354 picked days, which keeps household routines from being published in full.
 
 ### Household comparison
 
@@ -60,6 +68,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 | Minute versus hourly peaks | `figures/reduction/reduction_comparison.png`, `peak_retention_interactive.html` | Yes |
 | Peak loss by city, hour, and month | `figures/reduction/peak_loss_by_city.png`, `peak_loss_heatmap.png` | No |
 | General comparison (scatterplot matrices) | `figures/reduction/splom_household_days.png`, `splom_households.png` | No |
+| Daily load profile with peak drill-down | `figures/daily_profile/index.html`, `daily_profile.png` | Yes |
 
 With Maryam's three views, the portfolio needs six distinct views, at least two meaningfully interactive; choosing which to present is a team decision.
 

@@ -86,6 +86,9 @@ Every methodological choice in the project, with the alternative not taken and t
 | Fix random seeds for sampling and plot jitter | Unseeded randomness | Re-running a script reproduces the same figure file. | [Reduction method](REWD_P_Reduction_Analysis.md#method) |
 | Every figure footnotes its sample, exclusions, and source | Unlabelled filtering | Readers can see what each figure covers. | [Figures](../figures/) |
 | Interactive chart: legend toggles cities, hover shows the value and number of hours | Decorative interactivity | Each control answers a question (how does a city compare, how much data is behind it). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
+| Daily load profile as a static page (Plotly.js and pre-computed JSON) | A Dash app reading the minute table on demand | Static files can be hosted without a Python server, and the view does not need the 260 MB minute table at run time. | [Visualization handoff](Visualization_Handoff.md#daily-load-profile-with-peak-drill-down) |
+| Ship minute detail only for two rule-picked days per household-month (typical: daily mean closest to the month's median; peak: holds the month's highest minute) | Every monitored day, or days chosen by eye | Detailed traces expose household routines, so the page shows only what the question needs; picking by rule avoids cherry-picking. | [Visualization handoff](Visualization_Handoff.md#daily-load-profile-with-peak-drill-down) |
+| Typical profiles by calendar month, pooling July 2023 to November 2024 | Separate profiles per year-month | Most households have one year of each month; pooling keeps one profile per month for every household, and the page states that July to November combine two years. | [Visualization handoff](Visualization_Handoff.md#daily-load-profile-with-peak-drill-down) |
 
 ## Open decisions
 
