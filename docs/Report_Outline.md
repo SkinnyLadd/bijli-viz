@@ -89,4 +89,4 @@ The overall message, restated against the insights, and what minute-level data w
 
 ## Format
 
-The team chooses the report's format and file location before drafting. Markdown sections and any PDF export must stay consistent ([conventions](../CONVENTIONS.md#7-repository-maintenance)).
+The report is written in LaTeX and compiled to PDF. When a fact changes, update its source document first and then the report, so the two stay consistent ([conventions](../CONVENTIONS.md#7-repository-maintenance)).
