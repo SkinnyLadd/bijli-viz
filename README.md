@@ -20,6 +20,7 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Data reduction analysis](docs/REWD_P_Reduction_Analysis.md) | What hourly aggregation saves and hides relative to minute data, with figures. |
 | [Decision log](docs/Decision_Log.md) | Every methodological choice, the alternative not taken, and the reason. |
 | [Visualization handoff](docs/Visualization_Handoff.md) | Tables, shared rules, and findings for each planned view. |
+| [Portfolio page](figures/index.html) | All views in walk-through order with their questions and findings. Serve with `python -m http.server -d figures 8000` and open http://localhost:8000/. |
 | [Project statement](references/Project_Statement.pdf) | Official assessment requirements and rubric. |
 | [Course outline](references/Course_Outline_DS366.docx) | Course scope and learning context. |
 
