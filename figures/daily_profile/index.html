@@ -50,7 +50,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const HOURS = [...Array(24).keys()];
 const hh = h => String(h).padStart(2, "0") + ":00";
 const kw = v => v === null ? "no data" : v.toFixed(2) + " kW";
-const base = { template: "plotly_white", margin: { l: 60, r: 20, t: 10, b: 50 }, height: 330,
+const base = { margin: { l: 60, r: 20, t: 10, b: 50 }, height: 330,
   legend: { orientation: "h", y: 1.12 }, hovermode: "closest", font: { family: "Segoe UI, Arial, sans-serif" } };
 const hourAxis = { title: "Hour of day", tickvals: [0, 3, 6, 9, 12, 15, 18, 21, 24], ticktext: [0, 3, 6, 9, 12, 15, 18, 21, 24].map(hh), gridcolor: GRID };
 const kwAxis = { title: "Load (kW)", rangemode: "tozero", gridcolor: GRID };
@@ -148,7 +148,7 @@ async function drawHour() {
   el("hour-title").textContent = `C. Minutes of ${hh(h)} to ${hh(h + 1)}`;
   const valid = minutes.filter(v => v !== null).length;
   el("caption").textContent = mean === null
-    ? `This hour is not usable (${valid} of 60 minutes valid, or inside a zero-load run of 24 h or more), so it has no hourly mean.`
+    ? `This hour is not usable (${valid} of 60 minutes valid, or inside a run of 24 h or more at or below 0.5 W), so it has no hourly mean.`
     : peak > 0
       ? `Highest minute ${kw(peak)}; hourly mean ${kw(mean)}. The hourly view hides ${((1 - mean / peak) * 100).toFixed(0)}% of this hour's peak.`
       : `Every minute in this hour reads 0 kW, so there is no peak to hide.`;

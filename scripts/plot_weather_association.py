@@ -148,6 +148,7 @@ def static_figure(days, path):
             if row == 0:
                 axis.set_title(city, loc="left")
         axes[row, 0].set_ylabel("Load relative to\nthe home's median day")
+    axes[0, 0].set_ylim(bottom=0)  # shared across panels; zero-based like the interactive view
     figure.suptitle("How does each home's daily use, relative to its typical day, move with temperature and dew point?",
                     x=0.01, ha="left", fontweight="bold", fontsize=13)
     figure.text(0.01, 0.01, f"{len(days):,} household-days (at least {MIN_DAY_HOURS} usable hours) from "

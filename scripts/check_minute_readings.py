@@ -158,6 +158,35 @@ def outage_evidence(release):
               f"{ {city: sorted(ids) for city, ids in cities.items()} }")
 
 
+def near_zero_evidence(release):
+    """Small positive readings in joules per minute, and how a near-zero cutoff changes long zero runs."""
+    cutoffs = {"exact 0": 0.0, "1 J/min": 1.5 / 60_000, "0.25 W": 0.00025, "0.5 W": 0.0005, "1 W": 0.001,
+               "2 W": 0.002, "5 W": 0.005}
+    edges = [1, 2, 3, 5, 10, 30, 60, 120, 300, 600]
+    counts = np.zeros(len(edges) - 1, dtype=int)
+    households = pd.read_parquet(release / "households.parquet")
+    days = {}
+    for household_id in households["household_id"]:
+        minutes = pd.read_parquet(release / "household_minute.parquet", columns=["timestamp", "load_kw", "quality"],
+                                  filters=[("household_id", "==", household_id)]).sort_values("timestamp")
+        times, load = minutes["timestamp"].to_numpy(), minutes["load_kw"].to_numpy()
+        valid = minutes["quality"].eq("valid").to_numpy()
+        joules = load[valid & (load > 0)] * 60_000
+        counts += np.histogram(joules, bins=edges)[0]
+        gap = np.r_[True, np.diff(times) != np.timedelta64(1, "m")]
+        for name, cutoff in cutoffs.items():
+            near = valid & (load <= cutoff)
+            run = np.cumsum(gap | np.r_[True, near[1:] != near[:-1]])
+            long = near & (np.bincount(run)[run] >= 1440)
+            days[(household_id, name)] = len(np.unique(times[long].astype("datetime64[D]")))
+    print("\nPositive valid readings below 10 W, in joules per minute (1 J/min = 0.0167 W):")
+    for low, high, count in zip(edges[:-1], edges[1:], counts):
+        print(f"  {low}-{high} J/min ({low / 60:.2f}-{high / 60:.2f} W): {count:,}")
+    table = pd.Series(days).unstack()[list(cutoffs)].join(households.set_index("household_id"))
+    print("\nCalendar days touched by a run of 24 h or more at or below each cutoff, by city:")
+    print(table.groupby("city").sum().T.assign(total=lambda frame: frame.sum(axis=1)).to_string())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
@@ -165,6 +194,7 @@ def main():
     args = parser.parse_args()
     raw_evidence(args.archive)
     outage_evidence(args.release)
+    near_zero_evidence(args.release)
 
 
 if __name__ == "__main__":

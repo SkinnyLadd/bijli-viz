@@ -136,6 +136,8 @@ def city_boxplot(peaks, path):
     figure.tight_layout(rect=(0, 0.04, 1, 1))
     figure.savefig(path, dpi=200)
     plt.close(figure)
+    print("Median hourly peak loss per household (%), range within each city:")
+    print(households.groupby("city")["loss"].agg(["min", "median", "max"]).round(1).to_string())
 
 
 def loss_heatmap(peaks, path):

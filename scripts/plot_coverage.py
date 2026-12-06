@@ -12,7 +12,8 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from scripts.analysis_common import (CITY_ORDER, FIGURE_ROOT, MIN_DAY_HOURS, PRIMARY, RELEASE_DIR, SECONDARY_INK,
-                                     ZERO_RUN_CUTOFF_MINUTES, chart_style, load_hours, usable_hour_mask)
+                                     ZERO_RUN_CUTOFF_MINUTES, chart_style, load_hours, low_coverage_households,
+                                     usable_hour_mask)
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
@@ -88,7 +89,7 @@ def static_figure(grid, households, path):
     axis.set_title("Which household-days can the analyses use?", loc="left")
     axis.set_ylabel("Household (grouped by city)")
     figure.text(0.01, 0.01, f"One row per household, one column per day. A usable hour has all 60 minutes valid and does not "
-                f"overlap a zero-load run of 24 h or more. Source: REWD-P (LUMS Energy Institute).",
+                f"overlap a run of 24 h or more at or below 0.5 W (zero load). Source: REWD-P (LUMS Energy Institute).",
                 color=SECONDARY_INK, fontsize=8)
     figure.tight_layout(rect=(0, 0.03, 0.95, 1))
     figure.savefig(path, dpi=200)
@@ -117,7 +118,7 @@ def interactive_figure(grid, hours, households, path):
     figure.write_html(path, include_plotlyjs="cdn", div_id="coverage")
 
 
-def coverage_options(hours, days, low_coverage=("H005", "H025", "H027"), window=("2023-11-01", "2024-06-30")):
+def coverage_options(hours, days, window=("2023-11-01", "2024-06-30")):
     """City mean of household mean daily load under the three coverage options in issue #4."""
     kept = hours[usable_hour_mask(hours)]
     daily = kept.groupby(["city", "household_id", kept["hour_start"].dt.normalize().rename("date")])["mean_load_kw"].mean()
@@ -127,7 +128,7 @@ def coverage_options(hours, days, low_coverage=("H005", "H025", "H027"), window=
     by_home = lambda frame: frame.groupby(["city", "household_id"])["mean_load_kw"].mean().groupby("city").mean()
     table = pd.DataFrame({
         "all_homes": by_home(daily),
-        "without_low_coverage": by_home(daily[~daily["household_id"].isin(low_coverage)]),
+        "without_low_coverage": by_home(daily[~daily["household_id"].isin(low_coverage_households(hours))]),
         f"{window[0]}_to_{window[1]}": by_home(in_window),
     })
     print(f"\nCity mean of household mean daily load (kW) under each coverage option; the window keeps "

@@ -9,7 +9,7 @@ import pandas as pd
 
 from scripts.setup_rewdp import DATA_DIR
 
-RELEASE_DIR = DATA_DIR / "processed" / "v2"
+RELEASE_DIR = DATA_DIR / "processed" / "v3"
 ZERO_RUNS_DIR = DATA_DIR / "processed" / "zero_runs"
 FIGURE_ROOT = Path(__file__).resolve().parents[1] / "figures"
 

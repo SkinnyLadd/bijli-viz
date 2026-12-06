@@ -126,6 +126,19 @@ class PreprocessingTests(unittest.TestCase):
         self.assertTrue(hours.loc[0, "eligible"])
         self.assertEqual(hours.loc[0, "peak_load_kw"], 0)
 
+    def test_near_zero_readings_continue_a_zero_run(self):
+        # 1 J per minute (0.0000167 kW) is the meter's smallest step and continues a run; 2 W ends it.
+        starts = pd.date_range("2024-07-01 00:00", periods=6, freq="min")
+        frame = pd.DataFrame({
+            "datetime": starts.strftime("%Y-%m-%d %H:%M:%S"),
+            "load_kw": ["0", "0.0000166667", "0.0005", "0.002", "0", "0"],
+        }, dtype="string")
+        minutes, _ = clean_minutes(frame, "H001")
+        self.assertEqual(zero_run_lengths(minutes).tolist(), [3, 3, 3, 0, 2, 2])
+        hour = summarize_hours(minutes).iloc[0]
+        self.assertEqual(hour["zero_minutes"], 3)
+        self.assertEqual(hour["near_zero_minutes"], 5)
+
     def test_metadata_text_is_standardized_and_unknown_values_stop_the_build(self):
         columns = {column: ["0", "0"] for column in METADATA_NUMERIC_FIELDS}
         columns.update({column: [next(iter(mapping)), None] for column, (_, mapping) in METADATA_TEXT_FIELDS.items()})

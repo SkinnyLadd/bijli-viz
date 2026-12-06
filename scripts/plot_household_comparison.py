@@ -255,8 +255,9 @@ def main():
     print("Households per single-month comparison:",
           {MONTHS[month - 1][:3]: len(rows) for month, (_, rows, _, _) in enumerate(views[1:], start=1)})
     spread = overall["median_kw"]
-    print(f"Median of monthly medians across homes: min {spread.min():.2f} kW, median {spread.median():.2f} kW, "
-          f"max {spread.max():.2f} kW ({spread.max() / spread.min():.0f}x)")
+    lowest, highest = overall.loc[spread.idxmin(), "household_id"], overall.loc[spread.idxmax(), "household_id"]
+    print(f"Median of monthly medians across homes: min {spread.min():.2f} kW ({lowest}), median {spread.median():.2f} kW, "
+          f"max {spread.max():.2f} kW ({highest}) ({spread.max() / spread.min():.0f}x)")
     print("City median of household values (kW):")
     print(overall.groupby("city")["median_kw"].median().reindex(CITY_ORDER).round(2).to_string())
     print("Rank correlation with household median of monthly median daily mean load (strongest five):")

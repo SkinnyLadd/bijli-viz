@@ -53,9 +53,9 @@
     <div>
       <p class="number">1 · Data coverage · Ahsan Adil</p>
       <h3 id="v1">Which household-days can the analyses use?</h3>
-      <p class="finding">19,397 household-days have at least 20 usable hours. Most homes are monitored from November 2023 to October 2024,
-        most Skardu homes from July 2023 to July 2024, so comparisons match calendar months. H005, H025 and H027 have under half their days usable.</p>
-      <p class="muted">A usable hour has all 60 minutes valid and is outside a zero-load run of 24 hours or more.
+      <p class="finding">18,805 household-days have at least 20 usable hours. Most homes are monitored from November 2023 to October 2024,
+        most Skardu homes from July 2023 to July 2024, so comparisons match calendar months. H005, H025, H027 and H053 have under half their days usable.</p>
+      <p class="muted">A usable hour has all 60 minutes valid and is outside a run of 24 hours or more at or below 0.5 W (effectively zero load).
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/REWD_P_Preprocessing.md#coverage">preprocessing guide, Coverage</a>.</p>
       <p class="links"><a href="coverage/coverage_interactive.html">Open the interactive coverage view</a><a href="coverage/coverage.png">Report figure</a></p>
     </div>
@@ -66,8 +66,8 @@
     <div>
       <p class="number">2 · Daily load profile and peak drill-down · Maryam Riaz</p>
       <h3 id="v2">What does a household's typical day look like, and what does the hourly view hide?</h3>
-      <p class="finding">On 1,354 rule-picked real days, a typical and a peak day per household-month, the hourly mean hides a median
-        34.0% of each hour's highest minute. The drill-down shows the spikes behind each hourly bar.</p>
+      <p class="finding">On 1,350 rule-picked real days, a typical and a peak day per household-month, the hourly mean hides a median
+        33.9% of each hour's highest minute. The drill-down shows the spikes behind each hourly bar.</p>
       <p class="muted">Minute detail is published only for the rule-picked days. Likely supply cuts are shaded, and missing minutes are gaps, not zeros.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/Visualization_Handoff.md#daily-load-profile-with-peak-drill-down">visualization handoff</a>.</p>
       <p class="links"><a href="daily_profile/index.html">Open the interactive daily profile</a><a href="daily_profile/daily_profile.png">Report figure</a></p>
@@ -79,9 +79,9 @@
     <div>
       <p class="number">3 · Data reduction: minute versus hourly peaks · Jawad Alam</p>
       <h3 id="v3">How much of the peak does hourly averaging hide?</h3>
-      <p class="finding">Hourly data is 59 times smaller than minute data, but in the median hour the hourly mean is 33.3% below the minute peak;
-        daily maxima lose 43.4%. A 15-minute window keeps a median 85.4% of the peak.</p>
-      <p class="muted">Over 471,452 eligible hours outside long zero-load runs.
+      <p class="finding">Hourly data is 59 times smaller than minute data, but in the median hour the hourly mean is 33.4% below the minute peak;
+        daily maxima lose 43.7%. A 15-minute window keeps a median 85.6% of the peak.</p>
+      <p class="muted">Over 458,641 eligible hours outside long zero-load runs.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/REWD_P_Reduction_Analysis.md#what-averaging-hides">reduction analysis</a>.</p>
       <p class="links"><a href="reduction/peak_retention_interactive.html">Open the interactive peak-retention view</a><a href="reduction/reduction_comparison.png">Report figure</a></p>
     </div>
@@ -92,7 +92,7 @@
     <div>
       <p class="number">4 · When peaks are hidden · Jawad Alam</p>
       <h3 id="v4">When does hourly averaging hide the most?</h3>
-      <p class="finding">Peak loss is highest on winter daytime hours, about 49% from December to February between 09:00 and 16:00,
+      <p class="finding">Peak loss is highest on winter daytime hours, about 50% from December to February between 09:00 and 16:00,
         and lowest on summer nights, about 19% from May to September between 00:00 and 04:00.</p>
       <p class="muted">July to November contain two years of data and the other months one.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/REWD_P_Reduction_Analysis.md#where-and-when">reduction analysis, Where and when</a>.</p>
@@ -105,8 +105,8 @@
     <div>
       <p class="number">5 · Household comparison · Maryam Riaz</p>
       <h3 id="v5">How much does daily demand differ between homes, and what goes with higher demand?</h3>
-      <p class="finding">Matched by calendar month, a home's typical daily mean load runs from 0.02 kW (H053) to 2.09 kW (H012).
-        Skardu homes use least (city median 0.13 kW). Homes with more air conditioners tend to use more (rank correlation 0.62).</p>
+      <p class="finding">Matched by calendar month, a home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012).
+        Skardu homes use least (city median 0.29 kW). Homes with more air conditioners tend to use more (rank correlation 0.62).</p>
       <p class="muted">All 59 homes are kept; solar, low-coverage and supply-cut homes are marked. Several attributes rise together, so this is association only.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/Visualization_Handoff.md#household-comparison">visualization handoff</a>.</p>
       <p class="links"><a href="household_comparison/household_comparison_interactive.html">Open the interactive household comparison</a><a href="household_comparison/household_comparison.png">Report figure</a></p>
@@ -118,9 +118,9 @@
     <div>
       <p class="number">6 · Weather association · Maryam Riaz</p>
       <h3 id="v6">How does daily electricity use move with the weather?</h3>
-      <p class="finding">Relative to their own typical day, homes use more on hotter days in every city (rank correlation 0.51 in Lahore to 0.83 in Karachi).
-        On the hottest days, the median home uses 1.5 (Islamabad) to 2.4 (Peshawar) times its typical day.</p>
-      <p class="muted">16,432 household-days from 50 homes; Skardu is excluded because its weather file does not match Skardu.
+      <p class="finding">Relative to their own typical day, homes use more on hotter days in every city (rank correlation 0.52 in Lahore to 0.83 in Karachi).
+        On the hottest days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day.</p>
+      <p class="muted">16,381 household-days from 50 homes; Skardu is excluded because its weather file does not match Skardu.
         Season, holidays and day length move with temperature, so this is association only.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/Visualization_Handoff.md#weather-association-view">visualization handoff</a>.</p>
       <p class="links"><a href="weather_association/weather_association_interactive.html">Open the interactive weather view</a><a href="weather_association/weather_association.png">Report figure</a></p>
@@ -146,9 +146,9 @@
   <h2>Checked findings side by side</h2>
   <p class="muted">Each line repeats a finding above. The overall narrative is for the team to write together.</p>
   <ul class="findings">
-    <li>Hourly data hides about a third of each hour's peak (median 33.3%), and more in winter daytime (about 49%).</li>
+    <li>Hourly data hides about a third of each hour's peak (median 33.4%), and more in winter daytime (about 50%).</li>
     <li>Relative to their typical day, homes use 1.5 to 2.4 times as much on the hottest days.</li>
-    <li>Typical daily load differs about a hundredfold between homes, and homes with more air conditioners tend to use more.</li>
+    <li>Typical daily load differs about 45-fold between homes, and homes with more air conditioners tend to use more.</li>
   </ul>
 </main>
 

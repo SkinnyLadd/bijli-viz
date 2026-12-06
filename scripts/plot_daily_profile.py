@@ -146,6 +146,9 @@ def static_figure(household_id, city, profiles, day, path):
     share = np.median(hidden_share(day))
     bottom.set_xticks(range(0, 25, 3), [f"{hour:02d}:00" for hour in range(0, 25, 3)])
     bottom.set_xlim(0, 24)
+    # Headroom so the legend row sits above the highest minute and peak marker.
+    highest = np.nanmax(np.r_[np.array(day["minutes"], dtype=float), np.array(day["hour_peak"], dtype=float)])
+    bottom.set_ylim(0, highest * 1.18)
     bottom.set_ylabel("Load (kW)")
     bottom.set_title(f"B. Its typical June day ({day['date']}): the hourly mean hides a median "
                      f"{share:.0%} of each hour's peak", loc="left")
@@ -155,7 +158,7 @@ def static_figure(household_id, city, profiles, day, path):
         Line2D([], [], color=INK, marker="^", linestyle="none", label="Hourly peak (highest minute)"),
         Patch(color="#bdbdbd", alpha=0.5, label="Likely supply cut or outage"),
     ][:4 if day["cuts"] else 3], frameon=False, fontsize=8, ncol=4)
-    figure.text(0.01, 0.01, f"Usable hours (all 60 minutes valid, no zero-load run of 24 h or more) on days with "
+    figure.text(0.01, 0.01, f"Usable hours (all 60 minutes valid, no run of 24 h or more at or below 0.5 W) on days with "
                 f"{MIN_DAY_HOURS}+ usable hours; calendar months pool July 2023 to November 2024. The day is the one whose "
                 "daily mean is closest to the month's median.\nGaps are hours or minutes without valid readings. "
                 "Source: REWD-P (LUMS Energy Institute).", color=SECONDARY_INK, fontsize=8)

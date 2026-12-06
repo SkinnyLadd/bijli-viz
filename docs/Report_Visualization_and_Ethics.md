@@ -32,9 +32,9 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **Interaction.** The household and month selectors switch to a matched profile. The day-type switch moves between a typical day (daily mean closest to the month's median) and a peak day (holding the month's highest minute). Clicking an hour opens its minutes, and the view starts on the hour with the day's highest minute. Each control answers a question, and the caption states the hidden share for the selected hour.
 
-**Data rules.** The view uses usable hours on days with at least 20 usable hours. Hours and minutes without valid readings are gaps, not zeros. Likely supply-cut zeros are kept as zero use. Real days are chosen by rule, giving 1,354 days, two for each of 677 household-months.
+**Data rules.** The view uses usable hours on days with at least 20 usable hours. Hours and minutes without valid readings are gaps, not zeros. Likely supply-cut zeros are kept as zero use. Real days are chosen by rule, giving 1,350 days, two for each of 675 household-months.
 
-**What it shows.** On the picked days, the hourly mean hides a median 34.0% of each hour's highest minute, close to the 33.3% measured over all hours in the reduction analysis.
+**What it shows.** On the picked days, the hourly mean hides a median 33.9% of each hour's highest minute, close to the 33.4% measured over all hours in the reduction analysis.
 
 ### 2.2 Household comparison
 
@@ -48,7 +48,7 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **Interaction.** Homes were monitored over different periods, so a dropdown matches calendar months. "All months" ranks each home by the median of its monthly medians, with a bar from its lowest to highest month. Each single month shows homes with at least 7 usable days in it, 52 to 57 of the 59, and states the count. Hover gives the median, the spread, the days, the coverage, the supply-cut share, the solar status, and the number of air conditioners.
 
-**What it shows.** A home's typical daily mean load runs from 0.02 kW (H053) to 2.09 kW (H012). Skardu homes use least (city median 0.13 kW), and Karachi and Lahore most (0.82 and 0.81 kW). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.48), and covered area (0.47). Because these rise together, the view states an association, not a cause.
+**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.55), LED bulbs (0.49), and covered area (0.47). Because these rise together, the view states an association, not a cause.
 
 ### 2.3 Weather association
 
@@ -58,13 +58,13 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **Why this chart.** The view uses small multiples, one panel per city on a shared temperature scale. Each panel shows the median day in each 2 °C bin and a band for the middle 50% of days. We rejected two alternatives. A scatter of all 16,432 household-days overplots. A fitted curve would imply a functional form the data cannot support. Bins with fewer than 30 days are left as gaps.
 
-**Encoding.** By default, load is each day's value divided by that home's median day. A value of 1.0 is a typical day for the home, marked with a dashed line. This lets homes whose loads differ a hundredfold share one scale and shows how the same home responds to the weather. The absolute kW version is one click away. Cities are compared by position across panels; each panel's colour only repeats its title.
+**Encoding.** By default, load is each day's value divided by that home's median day. A value of 1.0 is a typical day for the home, marked with a dashed line. This lets homes whose loads differ about 45-fold share one scale and shows how the same home responds to the weather. The absolute kW version is one click away. Cities are compared by position across panels; each panel's colour only repeats its title.
 
 **Interaction.** A single dropdown switches between temperature and dew point and between relative and absolute load. Hover gives each bin's range, median, middle 50%, and the number of days and homes behind it.
 
 **Data rules.** Weather is joined by day on city and date, never hour by hour, because weather hour labels most likely mark interval ends. Skardu is excluded because its weather file does not match Skardu's observed climate. Temperature and dew point are treated as °C ([units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
 
-**What it shows.** Relative load rises with temperature in every city (Spearman 0.51 in Lahore to 0.83 in Karachi). In the hottest bin with enough days, the median home uses 1.5 (Islamabad) to 2.4 (Peshawar) times its typical day. Dew point shows the same direction, slightly weaker (0.41 to 0.73). Season, holidays, and day length move with temperature, so the view describes an association.
+**What it shows.** Relative load rises with temperature in every city (Spearman 0.52 in Lahore to 0.83 in Karachi). In the hottest bin with enough days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day. Dew point shows the same direction, slightly weaker (0.40 to 0.74). Season, holidays, and day length move with temperature, so the view describes an association.
 
 ### 2.4 Portfolio page
 
@@ -100,7 +100,7 @@ The [portfolio page](../figures/index.html) puts the views in walk-through order
 - **Solar homes.** Their load is total consumption, not grid import, and they are marked.
 - **Supply cuts.** Likely supply cuts count as zero use, which lowers the measured demand of affected homes (above 1% only for H055, H053, and H043). Each home's share is reported.
 
-**Sensitive interpretation.** The views do not claim that heat, appliances, or outages cause demand, and they do not rank cities in general from 9–10 homes each. One data question is open: H010 reads about 0.00001 kW from 23 to 28 June 2024. These readings are not exact zeros, so the zero-run rule keeps the days, and the household comparison shows only 8 June days for H010.
+**Sensitive interpretation.** The views do not claim that heat, appliances, or outages cause demand, and they do not rank cities in general from 9–10 homes each. Long spells at or below 0.5 W, such as H010's readings of about 0.00001 kW from 23 to 28 June 2024, count as zero runs, so they are excluded like long exact-zero runs ([long zero-load runs](PROJECT_CONTEXT.md#long-zero-load-runs)).
 
 ## 6. Limitations
 
