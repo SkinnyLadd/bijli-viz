@@ -1,0 +1,110 @@
+# Visualization design, ethics, and accessibility
+
+Draft report sections on the visualization portfolio, the reasons behind each chart and encoding, and the ethical and accessibility treatment. They cover the project statement's "explanation of visualization choices", "how your visualization avoids misleading representations", "accessibility features", and "ethical concerns" ([project statement](../references/Project_Statement.pdf)). Cleaning and reduction are covered in the [preprocessing guide](REWD_P_Preprocessing.md) and the [reduction analysis](REWD_P_Reduction_Analysis.md). The overall narrative is written by the team.
+
+The [decision log](Decision_Log.md) indexes every rule mentioned here, with the alternative not taken. The [portfolio page](../figures/index.html) presents the views in walk-through order.
+
+## 1. The portfolio
+
+| # | View | Question | Chart | Variables (type) | Interactive | Owner |
+|---|---|---|---|---|---|---|
+| 1 | Coverage | Which household-days can the analyses use? | Household-by-day state grid | Household, city (categorical); date (temporal); day state (categorical) | Yes | Ahsan Adil |
+| 2 | Daily load profile with peak drill-down | What does a typical day look like, and what does the hourly view hide? | Linked line, bar-and-line, and minute line charts | Load in kW (quantitative); hour, minute, month (temporal); household (categorical) | Yes | Maryam Riaz |
+| 3 | Minute versus hourly peaks | How much of the peak does hourly averaging hide? | Line chart of a typical day; peak retained by averaging window | Load, peak share (quantitative); averaging window (ordinal); city (categorical) | Yes | Jawad Alam |
+| 4 | Peak loss by hour and month | When does averaging hide the most? | Heatmap | Peak loss (quantitative); hour, month (temporal) | No | Jawad Alam |
+| 5 | Household comparison | How much does demand differ between homes, and what goes with higher demand? | Dot-and-range rows with a coverage strip; scatter against air conditioners | Load (quantitative); city, solar, coverage class (categorical); month (temporal); appliance count (discrete) | Yes | Maryam Riaz |
+| 6 | Weather association | How does daily use move with temperature and dew point? | Small multiples of binned medians with bands | Load, relative load, temperature, dew point (quantitative); city (categorical and spatial) | Yes | Maryam Riaz |
+| — | Peak loss by city; two scatterplot matrices | Supporting views | Strip chart; scatterplot matrices | Load, peak, load factor, night share, temperature, humidity | No | Jawad Alam |
+
+The portfolio holds six main views, five interactive, and three supporting views. Together they use quantitative, categorical, and temporal variables, and city as a spatial grouping. Which six views to present is a team decision.
+
+## 2. Design choices
+
+### 2.1 Daily load profile with peak drill-down
+
+![Typical January and June day for H002 and its typical June day at minute resolution](../figures/daily_profile/daily_profile.png)
+
+**Question.** What does a household's typical day look like, and how much of its real minute-level peaks does the hourly view hide?
+
+**Why this chart.** The view has three linked panels: the typical 24-hour profile for a household and calendar month, one real day, and the 60 minutes of a selected hour. A line suits the typical profile because the hours are ordered and continuous. The real day pairs hourly bars with the minute line drawn over them, so the gap between the hourly summary and the spikes it averages is visible in one place. We rejected an overview of all minutes: a year of one home holds 525,600 points, far more than a chart can show distinctly ([reduction analysis](REWD_P_Reduction_Analysis.md#size-and-speed)).
+
+**Encoding.** Position on a zero-based kW axis carries every value. The hourly mean is blue and solid. The hourly peak is orange, dashed or drawn as triangles, so it does not depend on colour alone. The shaded area between the mean and peak lines is labelled as the part hidden by hourly averaging. The city mean is a thin grey dotted line for context. Likely supply cuts are shaded grey on the real day, so a run of zeros reads as a cut rather than as low demand.
+
+**Interaction.** The household and month selectors switch to a matched profile. The day-type switch moves between a typical day (daily mean closest to the month's median) and a peak day (holding the month's highest minute). Clicking an hour opens its minutes, and the view starts on the hour with the day's highest minute. Each control answers a question, and the caption states the hidden share for the selected hour.
+
+**Data rules.** The view uses usable hours on days with at least 20 usable hours. Hours and minutes without valid readings are gaps, not zeros. Likely supply-cut zeros are kept as zero use. Real days are chosen by rule, giving 1,354 days, two for each of 677 household-months.
+
+**What it shows.** On the picked days, the hourly mean hides a median 34.0% of each hour's highest minute, close to the 33.3% measured over all hours in the reduction analysis.
+
+### 2.2 Household comparison
+
+![Households grouped by city with median daily load and coverage, and load against air conditioners](../figures/household_comparison/household_comparison.png)
+
+**Question.** How much does daily electricity demand differ between the 59 homes, and which household attributes go with higher demand?
+
+**Why this chart.** Each home has one row with a dot for its median and a bar for its spread, grouped by city and sorted within each city. We rejected two alternatives. Fifty-nine boxplots crowd the page and repeat the same structure. A bar chart of means would hide spread and be pulled up by a few heavy days. Usable days and coverage sit in a strip beside every row, so a reader sees how much data supports each comparison.
+
+**Encoding.** Position carries the median and the spread. City colour appears only on rows that sit together, where the six colours can be told apart. Solar homes are drawn as diamonds and low-coverage homes as hollow markers; a dagger marks homes whose recorded minutes include at least 1% likely supply cuts. The scatter against air conditioners uses one colour, with solar homes outlined.
+
+**Interaction.** Homes were monitored over different periods, so a dropdown matches calendar months. "All months" ranks each home by the median of its monthly medians, with a bar from its lowest to highest month. Each single month shows homes with at least 7 usable days in it, 52 to 57 of the 59, and states the count. Hover gives the median, the spread, the days, the coverage, the supply-cut share, the solar status, and the number of air conditioners.
+
+**What it shows.** A home's typical daily mean load runs from 0.02 kW (H053) to 2.09 kW (H012). Skardu homes use least (city median 0.13 kW), and Karachi and Lahore most (0.82 and 0.81 kW). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.48), and covered area (0.47). Because these rise together, the view states an association, not a cause.
+
+### 2.3 Weather association
+
+![Relative load against daily mean temperature and dew point in five cities](../figures/weather_association/weather_association.png)
+
+**Question.** How does a home's daily electricity use change with outdoor temperature and humidity, city by city?
+
+**Why this chart.** The view uses small multiples, one panel per city on a shared temperature scale. Each panel shows the median day in each 2 °C bin and a band for the middle 50% of days. We rejected two alternatives. A scatter of all 16,432 household-days overplots. A fitted curve would imply a functional form the data cannot support. Bins with fewer than 30 days are left as gaps.
+
+**Encoding.** By default, load is each day's value divided by that home's median day. A value of 1.0 is a typical day for the home, marked with a dashed line. This lets homes whose loads differ a hundredfold share one scale and shows how the same home responds to the weather. The absolute kW version is one click away. Cities are compared by position across panels; each panel's colour only repeats its title.
+
+**Interaction.** A single dropdown switches between temperature and dew point and between relative and absolute load. Hover gives each bin's range, median, middle 50%, and the number of days and homes behind it.
+
+**Data rules.** Weather is joined by day on city and date, never hour by hour, because weather hour labels most likely mark interval ends. Skardu is excluded because its weather file does not match Skardu's observed climate. Temperature and dew point are treated as °C ([units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
+
+**What it shows.** Relative load rises with temperature in every city (Spearman 0.51 in Lahore to 0.83 in Karachi). In the hottest bin with enough days, the median home uses 1.5 (Islamabad) to 2.4 (Peshawar) times its typical day. Dew point shows the same direction, slightly weaker (0.41 to 0.73). Season, holidays, and day length move with temperature, so the view describes an association.
+
+### 2.4 Portfolio page
+
+The [portfolio page](../figures/index.html) puts the views in walk-through order, from what data exists to what drives demand. Each card gives the view's question, one checked finding with its source, a caveat on its sample, and links to the interactive and report versions. It is plain HTML with relative links, so the `figures` folder can be hosted as it is.
+
+## 3. Avoiding misleading representations
+
+- **Honest axes.** Bar and line charts of load start at zero. The one exception is the household-day scatterplot matrix, which uses logarithmic axes; the figure says so and counts the near-zero days it omits. City panels share their axes, so slopes compare directly.
+- **Missing is not zero.** Hours without all 60 valid minutes, `no_read` minutes, and gaps are drawn as breaks. Zeros inside likely supply cuts stay as zero use, and the view says so.
+- **Thin data is hidden and counted.** Weather bins under 30 days, single months under 7 days, and low-coverage homes are left out or marked, and the counts appear on the figure or in hover.
+- **Robust summaries.** Daily load is skewed, so comparisons use medians and middle-50% ranges rather than means.
+- **No cherry-picking.** Example days are chosen by rule: the day closest to the median, and the day holding the highest minute. Sampling uses fixed seeds.
+- **Every figure states its sample.** Footnotes give the unit, the inclusion rule, the exclusions, and the source.
+- **Association wording.** Weather, appliance, and outage relationships are described as associations within 59 homes.
+
+## 4. Accessibility
+
+- **Colour.** The palette in `scripts/analysis_common.py` was checked for colour-vision deficiency. Six city colours are used only on lines and adjacent rows; in scatter-like views, cities are separated by position or panels.
+- **Second cues.** Series also differ by line style (solid, dashed, dotted) or marker shape (circle, triangle, diamond, hollow), so no comparison relies on colour alone.
+- **Labels.** Axes state units (kW, °C), titles ask the view's question, and hover text spells out values and counts.
+- **Text alternatives.** Every image on the portfolio page has alt text, enforced by `tests/test_portfolio_links.py`. Links name their target.
+- **Controls.** The daily profile uses native selects and radio buttons, which work with a keyboard. The other interactive views use Plotly dropdowns and hover, which need a mouse or touch; their report figures carry the same content as static images.
+- **Small screens.** The portfolio and interactive views were checked in a narrow browser window (625 px). Captions wrap, and the portfolio falls back to one column.
+
+## 5. Ethical considerations
+
+**Privacy.** Households appear only as anonymous IDs (H001 to H059), with no address or person-level detail. Minute traces can reveal daily routines, such as when a home wakes, sleeps, or is empty. The daily profile therefore publishes minute detail only for two rule-picked days per household-month, not the full minute table. Household attributes are shown only as counts linked to anonymous IDs. Public download does not establish unrestricted reuse ([dataset report](REWD_P_Dataset_and_Selection_Report.md)), so the views are not hosted publicly until the reuse terms are confirmed.
+
+**Bias and representativeness.**
+- **Sample.** The data comes from 59 monitored homes, 10 in each city and 9 in Skardu; 51 are owner-occupied and 8 rented. How the homes were recruited is not published, so the results describe these homes, not Pakistani households in general.
+- **Coverage.** Homes were monitored over different periods; comparisons therefore match calendar months and show coverage beside every home.
+- **Weather.** Skardu's weather file does not represent Skardu, so the weather view leaves it out while keeping Skardu electricity everywhere else.
+- **Solar homes.** Their load is total consumption, not grid import, and they are marked.
+- **Supply cuts.** Likely supply cuts count as zero use, which lowers the measured demand of affected homes (above 1% only for H055, H053, and H043). Each home's share is reported.
+
+**Sensitive interpretation.** The views do not claim that heat, appliances, or outages cause demand, and they do not rank cities in general from 9–10 homes each. One data question is open: H010 reads about 0.00001 kW from 23 to 28 June 2024. These readings are not exact zeros, so the zero-run rule keeps the days, and the household comparison shows only 8 June days for H010.
+
+## 6. Limitations
+
+- Unresolved measurement definitions remain: units of the other weather fields, the meter model, the timestamp convention, and which zeros are confirmed outages ([unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions)).
+- Minute readings are one-minute averages, so true instantaneous peaks are higher still.
+- Months from July to November pool two years and the others one.
+- The weather view compares days within each city, but season and weather cannot be separated with this sample.
