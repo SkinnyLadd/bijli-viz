@@ -95,7 +95,7 @@ Message: relative to their own typical day, homes use more on hotter days in eve
 ### 10. Key insights — proposal, team to confirm (all, 1.5 min)
 
 1. **Hourly summaries understate peaks.** A median third of each hour's peak (33.4%) disappears in the hourly mean, about half on winter daytime hours. *Jawad.*
-2. **The same home uses more on hot days.** In the hottest bins, the median home uses 1.5 to 2.4 times its typical day. *Maryam.*
+2. **The same home uses more on hot days.** In the hottest bins, the median home uses 1.6 to 2.4 times its typical day. *Maryam.*
 3. **Homes differ about 45-fold, and appliances go with it.** Typical daily load runs from 0.05 to 2.09 kW; air conditioners have the strongest rank correlation with load (0.62). Coverage and supply cuts are shown beside every home. *Ahsan and Maryam.*
 
 ### 11. Ethics, accessibility, limits (Maryam, 1 min)
