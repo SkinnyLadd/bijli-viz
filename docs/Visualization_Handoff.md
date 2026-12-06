@@ -51,6 +51,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 - **Coverage:** households were monitored over different periods, and H005, H025, and H027 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). Keep every household, show its coverage beside the comparison, compare matching calendar months, and mark `low_coverage_households(hours)` (H005, H025, H027) rather than dropping them; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
 - **Explaining differences:** `load_metadata()` gives each home's attributes. Among the released fields, air conditioners have the strongest rank correlation with a home's mean load (0.64), followed by covered area, ceiling fans, LED bulbs, and rooms (0.46–0.54); `scripts/check_measurement_definitions.py` prints these. Mark or separate the eight `solar` homes; their `load_kw` is still total consumption.
 - **Supply cuts:** zeros inside likely supply cuts stay as zero, because the home used no electricity. State each home's `supply_cut_share(hours)`: it is under 1% everywhere except H055 (13.8%), H053 (12.8%), and H043 (2.2%), and it helps explain Skardu's low demand. See [zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages).
+- **Built:** `uv run --locked python -m scripts.plot_household_comparison` writes `figures/household_comparison/household_comparison_interactive.html` and `household_comparison.png` from the reduction analysis's `household_days.parquet`. Each home is summarized by its median daily mean load per calendar month. The "All months" view ranks the median of those monthly medians, with a bar from the home's lowest to highest month; each single-month view includes homes with at least 7 usable days in that month and shows the middle 50% of their days. Usable days and coverage sit beside every row. Across homes, the median of monthly medians runs from 0.02 kW (H053) to 2.09 kW (H012). The rank correlation with air conditioners is 0.62 on this summary (0.64 on the mean over kept hours).
 - **Demand while supplied (optional):** if a view needs demand only while power was on, read `data/processed/zero_runs/supply_cut_hours.parquet` (`household_id`, `hour_start`, `likely_supply_cut_minutes`, `likely_outage_minutes`) and drop usable hours with `likely_supply_cut_minutes > 0`. The `supply_cut_share` docstring describes the same step. Say in the view which version it shows.
 
 ### Weather association view
@@ -59,6 +60,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 - **Units:** °C and Pakistan Standard Time (see [units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
 - **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,432 household-days across 50 households.
 - **Wording:** describe associations; temperature and season move together, so the view cannot show that heat causes demand.
+- **Built:** `uv run --locked python -m scripts.plot_weather_association` writes `figures/weather_association/weather_association_interactive.html` and `weather_association.png`. Each household-day is joined to its city's daily mean temperature and dew point, and its load is also expressed relative to that home's median day, so homes of different size share one scale. Days are grouped into 2 °C bins per city; the line is the median day and the band the middle 50%, and bins with under 30 days are left as gaps. A dropdown switches between temperature and dew point, and between relative load and kW. Relative load rises with temperature in every city (Spearman 0.51 in Lahore to 0.83 in Karachi); in the hottest bin with enough days, the median home uses 1.5 (Islamabad) to 2.4 (Peshawar) times its typical day. The script prints these figures.
 
 ## Views already built
 
@@ -69,6 +71,10 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 | Peak loss by city, hour, and month | `figures/reduction/peak_loss_by_city.png`, `peak_loss_heatmap.png` | No |
 | General comparison (scatterplot matrices) | `figures/reduction/splom_household_days.png`, `splom_households.png` | No |
 | Daily load profile with peak drill-down | `figures/daily_profile/index.html`, `daily_profile.png` | Yes |
+| Household comparison | `figures/household_comparison/household_comparison_interactive.html`, `household_comparison.png` | Yes |
+| Weather association | `figures/weather_association/weather_association_interactive.html`, `weather_association.png` | Yes |
+
+The [portfolio page](../figures/index.html) presents these views in a proposed walk-through order, each with its question, a checked finding, and links to the interactive and report versions, followed by the misleading-encoding, accessibility, privacy, and limits statements. Serve the `figures` folder so the daily profile can load its data: `python -m http.server -d figures 8000`, then open http://localhost:8000/. `tests/test_portfolio_links.py` checks that every link and image on the page exists and has a text description.
 
 With Maryam's three views, the portfolio needs six distinct views, at least two meaningfully interactive; choosing which to present is a team decision.
 
