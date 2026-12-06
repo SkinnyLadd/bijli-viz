@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily load profile with peak drill-down | bijli-viz</title>
+<script src="https://cdn.plot.ly/plotly-4.1.1.min.js"></script>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #191919; margin: 0 auto; max-width: 1100px; padding: 16px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p { margin: 4px 0; line-height: 1.4; }
+  .muted { color: #666666; font-size: 0.85rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 14px 0 6px; }
+  label { font-size: 0.85rem; color: #666666; display: flex; flex-direction: column; gap: 3px; }
+  select { font-size: 0.95rem; padding: 4px; }
+  fieldset { border: none; padding: 0; margin: 0; display: flex; gap: 10px; font-size: 0.95rem; }
+  legend { font-size: 0.85rem; color: #666666; margin-bottom: 3px; }
+  .panel { margin-top: 10px; }
+  .panel h2 { font-size: 1rem; margin: 10px 0 0; }
+  #facts, #caption { font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>What does a typical day look like, and how much of each hour's peak does the hourly view hide?</h1>
+<p class="muted">Whole-house load in kW. Each minute reading is average power over that minute. Hourly values use usable hours
+  (all 60 minutes valid, outside zero-load runs of 24 h or more) on days with at least 20 usable hours.
+  Calendar months pool July 2023 to November 2024. Gaps are hours or minutes without valid readings, not zero load.
+  Source: REWD-P (LUMS Energy Institute).</p>
+
+<div class="controls">
+  <label>Household <select id="household"></select></label>
+  <label>Month <select id="month"></select></label>
+  <fieldset>
+    <legend>Real day shown below (picked by rule)</legend>
+    <label style="flex-direction:row"><input type="radio" name="kind" value="typical" checked> Typical day (daily mean closest to the month's median)</label>
+    <label style="flex-direction:row"><input type="radio" name="kind" value="peak"> Peak day (holds the month's highest minute)</label>
+  </fieldset>
+</div>
+<p id="facts"></p>
+
+<div class="panel"><h2>A. Typical day for the selected month</h2>
+  <p class="muted">Click an hour to inspect it on the real day below.</p><div id="profile"></div></div>
+<div class="panel"><h2 id="day-title">B. The real day</h2>
+  <p class="muted">Bars are hourly means; triangles are each hour's highest minute. Click an hour to see its minutes.</p><div id="day"></div></div>
+<div class="panel"><h2 id="hour-title">C. Minutes of the selected hour</h2><p id="caption"></p><div id="hour"></div></div>
+
+<script>
+const PRIMARY = "#257de0", SECONDARY = "#f47230", INK = "#191919", MUTED = "#666666", GRID = "#e6e6e6";
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const HOURS = [...Array(24).keys()];
+const hh = h => String(h).padStart(2, "0") + ":00";
+const kw = v => v === null ? "no data" : v.toFixed(2) + " kW";
+const base = { template: "plotly_white", margin: { l: 60, r: 20, t: 10, b: 50 }, height: 330,
+  legend: { orientation: "h", y: 1.12 }, hovermode: "closest", font: { family: "Segoe UI, Arial, sans-serif" } };
+const hourAxis = { title: "Hour of day", tickvals: [0, 3, 6, 9, 12, 15, 18, 21, 24], ticktext: [0, 3, 6, 9, 12, 15, 18, 21, 24].map(hh), gridcolor: GRID };
+const kwAxis = { title: "Load (kW)", rangemode: "tozero", gridcolor: GRID };
+
+let data, days = {}, state = { household: null, month: null, kind: "typical", hour: null };
+const el = id => document.getElementById(id);
+
+async function householdDays(id) {
+  if (!days[id]) days[id] = await (await fetch(`data/${id}.json`)).json();
+  return days[id];
+}
+
+function fillHouseholds() {
+  const byCity = {};
+  data.households.forEach(h => (byCity[h.city] = byCity[h.city] || []).push(h));
+  for (const city of Object.keys(byCity).sort()) {
+    const group = document.createElement("optgroup");
+    group.label = city;
+    for (const h of byCity[city]) {
+      const notes = [h.solar && "solar", h.low_coverage && "low coverage", h.supply_cut_share >= 0.01 && "supply cuts"].filter(Boolean);
+      group.append(new Option(h.id + (notes.length ? ` (${notes.join(", ")})` : ""), h.id));
+    }
+    el("household").append(group);
+  }
+}
+
+function fillMonths() {
+  const h = data.households.find(h => h.id === state.household);
+  el("month").replaceChildren(...h.months.map(m => new Option(MONTHS[m - 1], m)));
+  if (!h.months.includes(state.month)) state.month = h.months.includes(6) ? 6 : h.months[0];
+  el("month").value = state.month;
+  const share = (h.supply_cut_share * 100).toFixed(1);
+  el("facts").textContent = `${h.id}, ${h.city}. Monitored months with usable days: ${h.months.length}. ` +
+    `Share of recorded minutes inside likely supply cuts: ${share}% (kept as zero load).` +
+    (h.solar ? " Has rooftop solar or a net meter: load is total consumption, not grid import." : "") +
+    (h.low_coverage ? " Low coverage: under half of its monitored days are usable." : "");
+}
+
+function drawProfile() {
+  const p = data.profiles[state.household][state.month], city = data.households.find(h => h.id === state.household).city;
+  const c = data.cities[city][state.month];
+  const hover = p.days.map(d => `${d ?? 0} days`);
+  const traces = [
+    { x: HOURS, y: p.mean, name: "Hourly mean", mode: "lines+markers", line: { color: PRIMARY, width: 3 },
+      customdata: hover, hovertemplate: "%{x}:00 hourly mean %{y:.2f} kW (%{customdata})<extra></extra>" },
+    { x: HOURS, y: p.peak, name: "Mean of each hour's minute peak (gap = hidden by hourly averaging)", mode: "lines+markers",
+      line: { color: SECONDARY, dash: "dash" }, marker: { symbol: "triangle-up" }, fill: "tonexty", fillcolor: "rgba(244,114,48,0.12)",
+      customdata: hover, hovertemplate: "%{x}:00 mean minute peak %{y:.2f} kW (%{customdata})<extra></extra>" },
+    { x: HOURS, y: c.mean, name: `${city} mean of ${c.households} households (hourly mean)`, mode: "lines",
+      line: { color: MUTED, dash: "dot", width: 1.5 }, hovertemplate: `%{x}:00 ${city} mean %{y:.2f} kW<extra></extra>` },
+  ];
+  Plotly.react("profile", traces, { ...base, xaxis: { ...hourAxis, range: [-0.5, 23.5] }, yaxis: kwAxis,
+    shapes: state.hour === null ? [] : [highlight(state.hour - 0.5, state.hour + 0.5)] });
+}
+
+const highlight = (x0, x1) => ({ type: "rect", xref: "x", yref: "paper", x0, x1, y0: 0, y1: 1,
+  fillcolor: "rgba(25,25,25,0.08)", line: { color: INK, width: 1, dash: "dot" } });
+
+async function currentDay() {
+  return (await householdDays(state.household))[state.month][state.kind];
+}
+
+async function drawDay() {
+  const day = await currentDay();
+  const minuteX = day.minutes.map((_, i) => i / 60);
+  const traces = [
+    { x: HOURS.map(h => h + 0.5), y: day.hour_mean, type: "bar", width: 0.95, name: "Hourly mean",
+      marker: { color: "rgba(37,125,224,0.35)", line: { color: PRIMARY, width: 1 } },
+      hovertemplate: "%{customdata}: hourly mean %{y:.2f} kW<extra></extra>", customdata: HOURS.map(hh) },
+    { x: minuteX, y: day.minutes, mode: "lines", name: "Minute readings", line: { color: SECONDARY, width: 1 }, connectgaps: false,
+      hovertemplate: "%{customdata}: %{y:.2f} kW<extra></extra>",
+      customdata: day.minutes.map((_, i) => hh(Math.floor(i / 60)).slice(0, 3) + String(i % 60).padStart(2, "0")) },
+    { x: HOURS.map(h => h + 0.5), y: day.hour_peak, mode: "markers", name: "Hourly peak (highest minute)",
+      marker: { color: INK, symbol: "triangle-up", size: 8 }, hovertemplate: "%{customdata}: peak %{y:.2f} kW<extra></extra>", customdata: HOURS.map(hh) },
+  ];
+  const shapes = day.cuts.map(([s, e]) => ({ type: "rect", xref: "x", yref: "paper", x0: s / 60, x1: (e + 1) / 60, y0: 0, y1: 1,
+    fillcolor: "rgba(120,120,120,0.25)", line: { width: 0 } }));
+  if (day.cuts.length) traces.push({ x: [null], y: [null], type: "bar", name: "Likely supply cut or outage (shaded)",
+    marker: { color: "rgba(120,120,120,0.35)" } });
+  if (state.hour !== null) shapes.push(highlight(state.hour, state.hour + 1));
+  const date = new Date(day.date + "T00:00:00");
+  el("day-title").textContent = `B. ${state.kind === "typical" ? "Typical" : "Peak"} day: ` +
+    date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  Plotly.react("day", traces, { ...base, xaxis: { ...hourAxis, range: [0, 24] }, yaxis: kwAxis, shapes, bargap: 0 });
+}
+
+async function drawHour() {
+  const day = await currentDay(), h = state.hour;
+  const minutes = day.minutes.slice(h * 60, h * 60 + 60), mean = day.hour_mean[h], peak = day.hour_peak[h];
+  const x = minutes.map((_, i) => i);
+  const traces = [{ x, y: minutes, mode: "lines+markers", name: "Minute readings", line: { color: SECONDARY },
+    marker: { size: 4 }, connectgaps: false, hovertemplate: `${hh(h).slice(0, 3)}%{x:02d}: %{y:.2f} kW<extra></extra>` }];
+  if (mean !== null) traces.push({ x: [0, 59], y: [mean, mean], mode: "lines", name: "Hourly mean",
+    line: { color: PRIMARY, width: 3, dash: "dash" }, hovertemplate: `hourly mean ${mean.toFixed(2)} kW<extra></extra>` });
+  el("hour-title").textContent = `C. Minutes of ${hh(h)} to ${hh(h + 1)}`;
+  const valid = minutes.filter(v => v !== null).length;
+  el("caption").textContent = mean === null
+    ? `This hour is not usable (${valid} of 60 minutes valid, or inside a zero-load run of 24 h or more), so it has no hourly mean.`
+    : peak > 0
+      ? `Highest minute ${kw(peak)}; hourly mean ${kw(mean)}. The hourly view hides ${((1 - mean / peak) * 100).toFixed(0)}% of this hour's peak.`
+      : `Every minute in this hour reads 0 kW, so there is no peak to hide.`;
+  Plotly.react("hour", traces, { ...base, height: 280, xaxis: { title: "Minute of the hour", range: [-1, 60], gridcolor: GRID }, yaxis: kwAxis });
+}
+
+async function redraw(resetHour) {
+  if (resetHour) {  // start on the hour holding the day's highest minute, where averaging hides the most
+    const peaks = (await currentDay()).hour_peak;
+    state.hour = peaks.reduce((best, v, i) => (v !== null && (peaks[best] === null || v > peaks[best]) ? i : best), 0);
+  }
+  drawProfile();
+  await drawDay();
+  await drawHour();
+}
+
+function onHourClick(id, toHour) {
+  el(id).on("plotly_click", event => {
+    const hour = toHour(event.points[0].x);
+    if (hour >= 0 && hour < 24) { state.hour = hour; redraw(false); }
+  });
+}
+
+(async function start() {
+  data = await (await fetch("data/profiles.json")).json();
+  fillHouseholds();
+  state.household = data.households[0].id;
+  el("household").value = state.household;
+  fillMonths();
+  await redraw(true);
+  onHourClick("profile", x => Math.round(x));
+  onHourClick("day", x => Math.floor(x));
+  el("household").addEventListener("change", e => { state.household = e.target.value; fillMonths(); redraw(true); });
+  el("month").addEventListener("change", e => { state.month = Number(e.target.value); redraw(true); });
+  document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", e => { state.kind = e.target.value; redraw(true); }));
+})();
+</script>
+</body>
+</html>
