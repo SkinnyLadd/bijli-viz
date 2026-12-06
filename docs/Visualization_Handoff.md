@@ -60,6 +60,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 - **Units:** °C and Pakistan Standard Time (see [units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
 - **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,432 household-days across 50 households.
 - **Wording:** describe associations; temperature and season move together, so the view cannot show that heat causes demand.
+- **Built:** `uv run --locked python -m scripts.plot_weather_association` writes `figures/weather_association/weather_association_interactive.html` and `weather_association.png`. Each household-day is joined to its city's daily mean temperature and dew point, and its load is also expressed relative to that home's median day, so homes of different size share one scale. Days are grouped into 2 °C bins per city; the line is the median day and the band the middle 50%, and bins with under 30 days are left as gaps. A dropdown switches between temperature and dew point, and between relative load and kW. Relative load rises with temperature in every city (Spearman 0.51 in Lahore to 0.83 in Karachi); in the hottest bin with enough days, the median home uses 1.5 (Islamabad) to 2.4 (Peshawar) times its typical day. The script prints these figures.
 
 ## Views already built
 
@@ -71,6 +72,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 | General comparison (scatterplot matrices) | `figures/reduction/splom_household_days.png`, `splom_households.png` | No |
 | Daily load profile with peak drill-down | `figures/daily_profile/index.html`, `daily_profile.png` | Yes |
 | Household comparison | `figures/household_comparison/household_comparison_interactive.html`, `household_comparison.png` | Yes |
+| Weather association | `figures/weather_association/weather_association_interactive.html`, `weather_association.png` | Yes |
 
 With Maryam's three views, the portfolio needs six distinct views, at least two meaningfully interactive; choosing which to present is a team decision.
 
