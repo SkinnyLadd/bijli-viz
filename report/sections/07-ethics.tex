@@ -3,9 +3,9 @@
 
 \subsection{What readers can see}
 
-A gap in a line and a line at zero tell different stories. A gap means we cannot estimate load for that interval. A line at zero means the meter recorded zero, even if the household wanted power and could not get it. The coverage grid lets a reader check which days contribute to a comparison. The household chart marks homes with little coverage, and the weather chart leaves a gap wherever too few days support a median.
+We break the line when we cannot estimate load. A line at zero means the meter recorded zero, even if the household needed power during a cut. The coverage grid lets a reader check which days contribute to a comparison. The household chart marks homes with little coverage, and the weather chart leaves a gap wherever too few days support a median.
 
-Load bars start at zero. The scatterplot matrix labels its logarithmic scales and counts the day omitted from them. A high peak can make almost any day look dramatic, so the example in Figure~\ref{fig:reduction} follows a rule fixed across homes. The interactive profile lets readers compare an ordinary day with the day of the month's highest reading.
+Load bars start at zero. The scatterplot matrix labels its logarithmic scales and counts the day omitted from them. We chose the example in Figure~\ref{fig:reduction} by its distance from the median loss to avoid picking a particularly dramatic spike. The interactive profile lets readers compare an ordinary day with the day of the month's highest reading.
 
 \paragraph{Accessibility} The household chart distinguishes solar homes by shape and low coverage by hollow markers. The profile uses solid and dashed lines for mean and peak. Axis labels give units, and the portfolio includes text descriptions of the images. Readers can operate the profile selectors by keyboard. Some Plotly details require hover or touch, so the static figures and text also give the main comparisons. They cannot reproduce every value available on hover.
 

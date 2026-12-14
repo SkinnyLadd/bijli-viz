@@ -1,8 +1,8 @@
 # Dataset alternatives
 
-REWD-P is the selected dataset for the DS-366 project. This document covers the five strongest alternatives and why household electricity and weather data won. The [REWD-P report](REWD_P_Dataset_and_Selection_Report.md) describes the selected collection.
+We considered five alternatives for DS-366 before choosing REWD-P. The [REWD-P report](REWD_P_Dataset_and_Selection_Report.md) describes the selected collection.
 
-LFS and the fire/air-quality combination were acquired and profiled. HIES, OONI, and PSL were assessed from their documentation and access routes only, and none was found unsuitable or inaccessible. The counts below come from the profiled inputs; their raw files and profiling code are not in this repository. Each alternative lost on this project's priorities, not on the quality of its data.
+We profiled LFS and the fire and air-quality data. For HIES, OONI and PSL we reviewed documentation and access routes only. None was ruled out as unsuitable or inaccessible. The recorded counts come from the two profiles. Their raw files and profiling code are outside this repository.
 
 ## Comparison overview
 
@@ -18,7 +18,7 @@ LFS and the fire/air-quality combination were acquired and profiled. HIES, OONI,
 
 ### Background and appeal
 
-The [Pakistan Bureau of Statistics Labour Force Survey](https://www.pbs.gov.pk/labour-force-statistics/) includes demographic, education, employment, earnings, and activity information. The question considered was how participation in household tasks and care differs among clearly defined work and demographic groups.
+The [Pakistan Bureau of Statistics Labour Force Survey](https://www.pbs.gov.pk/labour-force-statistics/) includes demographic, education, employment, earnings, and activity information. We wanted to compare participation in household tasks and care across employment and demographic groups.
 
 This was the closest alternative to REWD-P. Household responsibilities are familiar to a local audience, and the survey separates whether people do an activity from how long participants spend on it. Social researchers and organizations studying work-family support would use the results.
 
@@ -46,17 +46,15 @@ The [FIRMS definitions](https://firms.modaps.eosdis.nasa.gov/content/description
 
 ### Why it was not selected
 
-The fire data allowed good maps and real integration work, but several of the limits above hit the central comparison at once, and explaining them would take much of the presentation. REWD-P's measurements answer its household-demand question more directly.
+Mapping detections was feasible. Explaining the gaps in monitoring and the limits of one pollution station would have taken much of the talk.
 
-The size of the daily table did not decide it: the [project statement](../references/Project_Statement.pdf) permits aggregation, and the source fire records exceeded 10,000 rows. Nor did a modest association. The main constraint was how few days had both fire and pollution evidence.
+The [project statement](../references/Project_Statement.pdf) permits aggregation, and the fire records exceeded 10,000 rows. The main constraint was how few days had both fire and pollution evidence, regardless of the strength of the association.
 
 ## 3. HIES: household necessities and spending choices
 
 ### Background and appeal
 
 The [Household Integrated Economic Survey](https://www.pbs.gov.pk/hies/) provides income and consumption information with supporting questionnaires, coding material, and survey reports. The question considered was which household groups spend the largest shares on food, housing, and energy, and how much remains for other expenditures.
-
-The topic bears directly on living standards and household budgets, and would compare spending across groups while keeping distributions and household circumstances visible.
 
 ### Evidence and limitations
 

@@ -1,8 +1,8 @@
 # Visualization design, ethics, and accessibility
 
-Notes for the [technical report](../report/bijli-viz-report.pdf) on the visualization portfolio, the reasons behind each chart and encoding, and the ethical and accessibility treatment. They cover the project statement's "explanation of visualization choices", "how your visualization avoids misleading representations", "accessibility features", and "ethical concerns" ([project statement](../references/Project_Statement.pdf)). Cleaning and reduction are covered in the [preprocessing guide](REWD_P_Preprocessing.md) and the [reduction analysis](REWD_P_Reduction_Analysis.md). The overall narrative is written by the team.
+The [technical report](../report/bijli-viz-report.pdf) draws on these design notes. The notes address the course requirements for "explanation of visualization choices", "how your visualization avoids misleading representations", "accessibility features", and "ethical concerns" ([project statement](../references/Project_Statement.pdf)). Cleaning and reduction are covered in the [preprocessing guide](REWD_P_Preprocessing.md) and the [reduction analysis](REWD_P_Reduction_Analysis.md).
 
-The [decision log](Decision_Log.md) indexes every rule mentioned here, with the alternative not taken. The [portfolio page](../figures/index.html) presents the six main views and supporting charts.
+The [decision log](Decision_Log.md) explains the alternatives we considered. The [portfolio page](../figures/index.html) presents the six main views and supporting charts.
 
 ## 1. The portfolio
 
@@ -45,7 +45,7 @@ The portfolio holds six main views, five interactive, three narrative views and 
 
 **Question.** How much does daily electricity demand differ between the 59 homes, and which household attributes go with higher demand?
 
-**Why this chart.** Each home has one row with a dot for its median and a bar for its spread, grouped by city and sorted within each city. We rejected two alternatives. Fifty-nine boxplots crowd the page and repeat the same structure. A bar chart of means would hide spread and be pulled up by a few heavy days. Usable days and coverage sit in a strip beside every row, so a reader sees how much data supports each comparison.
+**Why this chart.** Each home has one row with a dot for its median and a bar for its spread, grouped by city and sorted within each city. Fifty-nine boxplots would crowd the page. A bar chart of means would hide spread and be pulled up by a few heavy days. Usable days and coverage sit in a strip beside every row, so a reader sees how much data supports each comparison.
 
 **Encoding.** Position carries the median and the spread. City colour appears only on rows that sit together, where the six colours can be told apart. Solar homes are drawn as diamonds and low-coverage homes as hollow markers; a dagger marks homes whose recorded minutes include at least 1% likely supply cuts. The scatter against air conditioners uses one colour, with solar homes outlined.
 
@@ -59,7 +59,7 @@ The portfolio holds six main views, five interactive, three narrative views and 
 
 **Question.** How does a home's daily electricity use change with outdoor temperature and humidity, city by city?
 
-**Why this chart.** The view uses small multiples, one panel per city on a shared temperature scale. Each panel shows the median day in each 2 °C bin and a band for the middle 50% of days. We rejected two alternatives. A scatter of all 16,357 household-days overplots. A fitted curve would imply a functional form the data cannot support. Bins with fewer than 30 days are left as gaps.
+**Why this chart.** The view uses small multiples, one panel per city on a shared temperature scale. Each panel shows the median day in each 2 °C bin and a band for the middle 50% of days. Plotting all 16,357 household-days would obscure dense clusters. A fitted curve would imply a functional form the data cannot support. Bins with fewer than 30 days are left as gaps.
 
 **Encoding.** By default, load is each day's value divided by that home's median day. A value of 1.0 is a typical day for the home, marked with a dashed line. This lets homes whose loads differ about 45-fold share one scale and compares relative use across weather conditions. The absolute kW version is one click away. Cities are compared by position across panels; each panel's colour only repeats its title.
 
@@ -96,7 +96,7 @@ The [portfolio page](../figures/index.html) puts the six main views in walk-thro
 - **Colour.** The palette in `scripts/analysis_common.py` was checked for colour-vision deficiency. Six city colours are used only on lines and adjacent rows; in scatter-like views, cities are separated by position or panels.
 - **Second cues.** Series also differ by line style (solid, dashed, dotted) or marker shape (circle, triangle, diamond, hollow), so no comparison relies on colour alone.
 - **Labels.** Axes state units (kW, °C), titles ask the view's question, and hover text spells out values and counts.
-- **Text alternatives.** Every image on the portfolio page has alt text, enforced by `tests/test_portfolio_links.py`. Links name their target.
+- **Text alternatives.** The portfolio includes alt text for each image. We check it with `tests/test_portfolio_links.py`. Links name their target.
 - **Controls.** The daily profile uses native selects and radio buttons, which work with a keyboard. The other interactive views use Plotly dropdowns and hover, which need a mouse or touch; their report figures carry the same content as static images.
 - **Small screens.** The portfolio and interactive views were checked in a narrow browser window (625 px). Captions wrap, and the portfolio falls back to one column.
 

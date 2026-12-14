@@ -1,6 +1,6 @@
 # Report outline
 
-The [technical report](../report/bijli-viz-report.pdf) runs 15–20 pages ([project statement](../references/Project_Statement.pdf), section 6). This outline fixes its sections, page budget, owners, and the repository documents each section draws on. Each fact keeps its main location in the source document; the report condenses it and quotes only figures that a script prints.
+The [technical report](../report/bijli-viz-report.pdf) runs 15–20 pages ([project statement](../references/Project_Statement.pdf), section 6). The tables map the course requirements to the report sections and their sources. The analysis scripts supply the reported findings.
 
 ## Requirements covered
 
@@ -49,7 +49,7 @@ The section budget totals 18 pages. The cover and contents bring the PDF to 20 p
 Structured by the rubric's cleaning items, each with its rule, its reason, and a before-and-after count from the [full audit](REWD_P_Preprocessing.md#full-v4-audit):
 
 - **Missing values:** absent minutes, conflicting readings, and no-read zeros are kept as missing, never as zero.
-- **Redundant records and attributes:** byte-identical files and repeated household-minute keys. Also state which source columns the release does not carry and why (for example, the sub-circuit channels summarized as `circuit_state`). See [source columns not released](REWD_P_Preprocessing.md#source-columns-not-released).
+- **Redundant records and attributes:** byte-identical files and repeated household-minute keys. The release summarizes sub-circuit channels as `circuit_state`. See [source columns not released](REWD_P_Preprocessing.md#source-columns-not-released).
 - **Outliers:** no valid reading is removed, with the evidence ([outliers](REWD_P_Preprocessing.md#outliers)).
 - **Inconsistent categories:** metadata spellings mapped to one label ([household metadata](REWD_P_Preprocessing.md#household-metadata)).
 - **Zero readings:** no-reads, likely supply cuts, and long zero-load runs, including the 0.5 W near-zero rule ([analysis decisions](PROJECT_CONTEXT.md#zero-readings-and-outages)).
@@ -94,7 +94,7 @@ Supporting points: homes differ about 45-fold, and air conditioners have the str
 
 ### 8. Conclusion and overall message
 
-The message from section 1, restated against the insights, and what wider minute-level metering would add.
+How finer metering and feeder records could show whether homes peak together.
 
 ### References and appendix
 

@@ -23,7 +23,7 @@ Imagine two homes with the same hourly average. One draws steady power. The othe
 
 REWD-P links those readings to a survey and weather. It also gave us a cleaning problem with consequences for the conclusions. A timestamp error almost turned into a finding about rain and outages.
 
-We considered two survey datasets (LFS and HIES), fires and air quality, OONI internet measurements and PSL matches. The [selection report](REWD_P_Dataset_and_Selection_Report.md) and [alternatives](Unselected_Datasets_Legacy.md) explain the trade-offs. Our reason for choosing this collection was the combination of a familiar local question, several measurement scales and a way to quantify the cost of aggregation.
+We considered two survey datasets (LFS and HIES), fires and air quality, OONI internet measurements and PSL matches. The [selection report](REWD_P_Dataset_and_Selection_Report.md) and [alternatives](Unselected_Datasets_Legacy.md) explain the trade-offs. With REWD-P we could measure exactly how much detail a coarser meter would lose.
 
 ## 3. What one record means
 
@@ -55,7 +55,7 @@ Pinned electricity ZIP + survey workbook       Weather ZIP
        Timing, peaks and households           Weather charts
 ```
 
-Take H050 at 01:04 on 16 March 2024. Whole-house usage says zero but every sub-circuit is blank. We keep the timestamp, set the load to null and record `no_read`. That hour fails the 60-minute rule. Its date can still qualify if at least 20 other hours are usable. A gap in a chart can therefore be evidence of a check working correctly.
+Take H050 at 01:04 on 16 March 2024. Whole-house usage says zero but every sub-circuit is blank. We keep the timestamp, set the load to null and record `no_read`. That hour fails the 60-minute rule. In general a date can still qualify with 20 other usable hours. Here the gap continued into May, so this day fails too.
 
 ## 5. Explain the cleaning decisions
 
@@ -78,7 +78,7 @@ An absent key has no row. A null load has a row with unusable information. A val
 - **No circuits recorded, or some showing load** leaves the cause uncertain. We retain the recorded zero unless another quality rule applies.
 - **Extended zero runs** include valid readings at or below 0.5 W for at least 24 consecutive hours. Even a tiny positive reading can otherwise split a long spell. The rule affects comparisons, while the release and coverage grid retain the evidence.
 
-The supply-cut tags use exact zeros. They ask whether homes went flat together. The 0.5 W rule asks whether very low readings persisted. A gap breaks a run.
+Use exact zeros to check whether homes went flat together. Use the 0.5 W rule to find long spells of negligible load. A gap breaks a run.
 
 We mapped variants such as “Cemeted” and “Cemented” to the same roof category. Unrecognised spellings stop the build. We left conflicting survey answers unchanged. We also kept high loads. The largest valid reading was 18.90 kW, and trimming genuine spikes would bias a peak study.
 
@@ -86,7 +86,7 @@ We mapped variants such as “Cemeted” and “Cemented” to the same roof cat
 
 | Case | Evidence | Decision |
 |---|---|---|
-| H039 in Multan | 15–26 May and 15–26 August matched across 17,280 minutes. None of the next 4,320 matched. | We cannot identify the correct dates. Mask both copies, or 34,560 minutes. |
+| H039 in Multan | 15–26 May and 15–26 August matched across 17,280 minutes. None of the next 4,320 matched. | We masked both copies, or 34,560 minutes, because we cannot identify the correct dates. |
 | H018 in Karachi | At 01:00 on 31 July, 60 different loads shared a timestamp. The next 59 rows showed zero with blank circuits. | Flag the conflict and no-reads. H018 accounted for 389 of 391 blank runs in the rain check. Drop rain as outage evidence. |
 | H050 in Peshawar | 102,176 consecutive no-read minutes, or 70.96 days. | Counting these as zero would make the household look unusually frugal. |
 | Skardu weather | January 2024 mean daily lows were −1.2 °C in the file versus −7.8 °C reported by PMD. The file also implied unusually high rainfall. | Exclude Skardu from weather comparisons. Its electricity remains useful elsewhere. |
@@ -103,13 +103,13 @@ We use clock-aligned, non-overlapping blocks within a complete hour. For a 15-mi
 |---|---:|---:|---:|---:|---:|
 | Median share retained | 100% | 95.5% | 85.6% | 75.9% | 66.6% |
 
-The hourly release has about 59 times fewer rows and uses about one twenty-third of the disk space. The ratio differs from 60 because the release includes incomplete hours and missing minutes. The [benchmark](REWD_P_Reduction_Analysis.md#size-and-speed) measures one household-year. Timing varies by machine.
+The hourly table has roughly one row for every 59 minute rows. Its file takes about one twenty-third of the disk space. The ratio differs from 60 because the release includes incomplete hours and missing minutes. The [benchmark](REWD_P_Reduction_Analysis.md#size-and-speed) measures one household-year. Timing varies by machine.
 
 For the daily scatterplot matrix, we sampled 300 days per city from five cities with usable weather, using seed 366. Equal allocation keeps one city from dominating the display. One near-zero day falls outside the logarithmic display rule, leaving 1,499 plotted days. The peak-loss calculation uses the full qualifying population.
 
 ## 8. How to read the charts
 
-Start at the [portfolio](../figures/index.html) using the [server instructions](../README.md#explore-the-charts). For each chart, identify the unit, the comparison and one limitation.
+Start at the [portfolio](../figures/index.html) using the [server instructions](../README.md#explore-the-charts). For each chart, explain what one mark represents, what to compare and where the evidence runs out.
 
 | View | What to point at | Why this design works |
 |---|---|---|
@@ -140,7 +140,7 @@ The report adds [monitoring intervals](../figures/dataset/overview.png), [copied
 
 ## 11. Privacy, accessibility and bias
 
-An anonymous trace can still suggest when someone is home. The profile carries two rule-selected examples per household-month. The public charts credit LUMS, and the repository links to the original files. A public download does not tell us what redistribution is allowed.
+An anonymous trace can still suggest when someone is home. The profile limits minute detail to a typical day and a peak day per household-month. The public charts credit LUMS, and the repository links to the original files. A public download does not tell us what redistribution is allowed.
 
 The daily profile uses line styles and shapes alongside colour. The household view shows coverage and solar markers. Native selectors work with a keyboard, but some Plotly details require hover or touch. Use the static charts and captions when those controls are inaccessible.
 
@@ -180,7 +180,7 @@ uv run --locked python -m unittest discover -s tests
 | Jawad | 6 | Suggest feeder checks, forecast testing and finer metering. State the sampling limit. |
 | All | Closing | Invite questions. Use backup slides only if needed. |
 
-The [script and timings](Presentation_Outline.md#script) target 5:15. Keep the [slide PDF](../presentation/bijli-viz.pdf) open in case fonts or connectivity fail. The core talk requires no live demo.
+The [script and timings](Presentation_Outline.md#script) target 5:15. Keep the [slide PDF](../presentation/bijli-viz.pdf) open in case fonts or connectivity fail. The core talk works without a live demo.
 
 ## 14. Team responsibilities
 

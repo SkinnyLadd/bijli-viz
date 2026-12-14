@@ -2,7 +2,7 @@
 
 ## Question
 
-When in the day do homes use electricity, and how does that change in Ramadan and in summer? Supply and load shedding are scheduled by the hour, so a shift in timing matters as much as a change in level.
+When does demand rise during Ramadan and in summer? A shift of even one hour can change which households a scheduled supply cut affects.
 
 ## Run it
 
@@ -12,7 +12,7 @@ Build the [v4 release](REWD_P_Preprocessing.md#build-a-local-release), then run:
 uv run --locked python -m scripts.analyze_daily_timing
 ```
 
-The [script](../scripts/analyze_daily_timing.py) prints every figure below. `uv run --locked python -m scripts.plot_daily_timing` draws the chart.
+The [script](../scripts/analyze_daily_timing.py) prints the comparisons. `uv run --locked python -m scripts.plot_daily_timing` draws the chart.
 
 ![Typical home's day: winter against summer, and the week before Ramadan against its first week](../figures/daily_timing/daily_timing.png)
 
@@ -35,7 +35,7 @@ In Pakistan, the first fast of Ramadan 2024 was on 12 March ([Daily Pakistan](ht
 | 06:00 | 22 of 51 | −5.6 | 24 of 53 | −1.1 |
 | 19:00 | 19 of 51 | −13.4 | 19 of 53 | −7.1 |
 
-At 04:00, relative load rose in 47 of 51 homes. The median change across all 51 was 34.8 percentage points of the daily mean. This fits sehri, the meal eaten before the fast begins at dawn. Evening hours change less consistently: 18:00 rises in the first week (31 of 51 homes) but falls over the whole month (22 of 53), so the analysis claims no effect around iftar, the meal at sunset.
+At 04:00, relative load rose in 47 of 51 homes. The median change across all 51 was 34.8 percentage points of the daily mean. This fits sehri, the meal eaten before the fast begins at dawn. Evening results vary. Relative load at 18:00 rises in the first week (31 of 51 homes) but falls over the whole month (22 of 53), so the evidence for a change around iftar, the meal at sunset, is inconclusive.
 
 The rise sits at 03:00–05:00 on the recorded clock. On a UTC clock the same meal would appear around 22:00–00:00, so this supports reading the electricity timestamps as Pakistan time ([units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
 

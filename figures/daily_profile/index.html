@@ -31,7 +31,7 @@
   <label>Household <select id="household"></select></label>
   <label>Month <select id="month"></select></label>
   <fieldset>
-    <legend>Real day shown below (picked by rule)</legend>
+    <legend>Which day should the chart show?</legend>
     <label style="flex-direction:row"><input type="radio" name="kind" value="typical" checked> Typical day (daily mean closest to the month's median)</label>
     <label style="flex-direction:row"><input type="radio" name="kind" value="peak"> Peak day (holds the month's highest minute)</label>
   </fieldset>
@@ -39,9 +39,9 @@
 <p id="facts"></p>
 
 <div class="panel"><h2>A. Typical day for the selected month</h2>
-  <p class="muted">Click an hour to inspect it on the real day below.</p><div id="profile"></div></div>
+  <p class="muted">Click an hour to see its minute readings below.</p><div id="profile"></div></div>
 <div class="panel"><h2 id="day-title">B. The real day</h2>
-  <p class="muted">Bars are hourly means; triangles are each hour's highest minute. Click an hour to see its minutes.</p><div id="day"></div></div>
+  <p class="muted">Bars show hourly means. Triangles mark the highest minute in each hour. Click a bar to explore that hour.</p><div id="day"></div></div>
 <div class="panel"><h2 id="hour-title">C. Minutes of the selected hour</h2><p id="caption"></p><div id="hour"></div></div>
 
 <script>

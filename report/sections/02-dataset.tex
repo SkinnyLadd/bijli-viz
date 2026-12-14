@@ -5,7 +5,7 @@
 
 REWD-P (Residential Energy and Weather Data Pakistan) is published by the LUMS Energy Institute \citep{lei-rewdp}, and the FAIR Forward catalogue describes the project behind it \citep{fairforward}. The publisher describes the data as open-source but names no licence. We credit the source on every chart and link to the publisher's download page instead of re-hosting the original files. The same LUMS group published an earlier minute-level dataset, PRECON \citep{nadeem2019precon}, whose survey fields and column names REWD-P follows. We use that paper as supporting evidence only, since the REWD-P pages do not cite it and recruitment for REWD-P is undocumented.
 
-REWD-P is a set of linked files rather than one table (Table~\ref{tab:components}). The publisher advertises 60 homes, but only 59 appear in both the electricity files and the metadata, so the project uses 59: ten each in Islamabad, Karachi, Lahore, Multan and Peshawar, and nine in Skardu.
+Household and city identifiers link the three sources (Table~\ref{tab:components}). The publisher advertises 60 homes, but only 59 appear in both the electricity files and the metadata, so the project uses 59: ten each in Islamabad, Karachi, Lahore, Multan and Peshawar, and nine in Skardu.
 
 \begin{table}[!htbp]
   \centering
@@ -37,7 +37,7 @@ The electricity readings run from 16 July 2023 to 28 November 2024 and the weath
 The project requires 10,000 records and five variables spanning three types. The cleaned minute table alone has 30,376,153 rows.
 
 \begin{itemize}
-  \item \textbf{Quantitative:} whole-house load in kW and plot and covered area are continuous. Resident counts and counts of 18 appliance types are discrete. Weather adds ten measurements.
+  \item \textbf{Quantitative:} We treat whole-house load in kW, plot area and covered area as continuous. Resident counts and counts of 18 appliance types are discrete. Weather adds ten measurements.
   \item \textbf{Categorical:} city, household, and nine metadata fields such as tenure, grid connection and roof type; a quality flag for each minute (Section~\ref{sec:cleaning}).
   \item \textbf{Temporal:} the minute timestamps of the readings and the hourly timestamps of the weather.
   \item \textbf{Spatial:} the city, the only location the data give.
@@ -46,9 +46,9 @@ The project requires 10,000 records and five variables spanning three types. The
 \subsection{What a reading measures}
 \label{sec:measures}
 
-The publisher documents neither the meters nor the units of every field, so we checked what the values mean before using them.
+The publisher leaves the meter model and some units unspecified. We used three checks to interpret the readings.
 
-\paragraph{Minute readings are averages} Each whole-house value is the average power over its minute, not a sample taken at one instant. In 53 of the 59 files, more than 95\% of sampled readings are a whole number of joules divided by 60 seconds (0.596266667~kW is 35,776~J~÷~60~s). When an air conditioner switches off, a median 83\% of switch-offs across 26 circuits pass through one minute at a partial value, and those partial values are spread evenly between zero and running power. Both are what averaging over the minute produces. A minute peak is therefore the highest one-minute average, and instantaneous peaks can be higher. PRECON's homes used eGauge meters with current clamps on the main breaker \citep{nadeem2019precon}; REWD-P's readings are consistent with that equipment, but the publisher has not confirmed it.
+\paragraph{Minute readings are averages} Each whole-house value is the average power over its minute, not a sample taken at one instant. In 53 of the 59 files, more than 95\% of sampled readings are a whole number of joules divided by 60 seconds (0.596266667~kW is 35,776~J~÷~60~s). When an air conditioner switches off, a median 83\% of switch-offs across 26 circuits pass through one minute at a partial value, and those partial values are spread evenly between zero and running power. A switch at a random second within a minute would produce this pattern. A minute peak is therefore the highest one-minute average, and instantaneous peaks can be higher. PRECON's homes used eGauge meters with current clamps on the main breaker \citep{nadeem2019precon}; REWD-P's readings are consistent with that equipment, but the publisher has not confirmed it.
 
 \paragraph{Load is consumption} For the eight homes with solar panels or a net meter, we interpret \texttt{load\_kw} as the home's total use, not what it draws from the grid. Two of them (H028 and H029) also record generation, and during generation the median difference between whole-house use and the circuit sum is within 0.04~kW in both homes.
 
@@ -56,4 +56,4 @@ The publisher documents neither the meters nor the units of every field, so we c
 
 \subsection{Why REWD-P}
 
-We chose REWD-P over five other candidates: the Labour Force Survey, Punjab fire detections with Lahore air quality, the Household Integrated Economic Survey, OONI internet measurements and Pakistan Super League match data. The subject is familiar to a Pakistani audience. Minute readings, weather and household details together support questions about timing, extremes and differences between homes. The raw files have real preparation problems, from duplicate files to readings that were never taken. The minute resolution makes data reduction a question with a measurable answer: what does an hourly summary lose?
+We chose REWD-P over five other candidates: the Labour Force Survey, Punjab fire detections with Lahore air quality, the Household Integrated Economic Survey, OONI internet measurements and Pakistan Super League match data. The electricity question is familiar to a Pakistani audience. Minute readings, weather and household details together support questions about timing, extremes and differences between homes. The raw files have real preparation problems, from duplicate files to readings that were never taken. The minute resolution makes data reduction a question with a measurable answer: what does an hourly summary lose?

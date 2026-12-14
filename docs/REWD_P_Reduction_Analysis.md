@@ -2,7 +2,7 @@
 
 ## Question
 
-The cleaned release stores whole-house load at one-minute resolution (30,376,153 household-minute rows). Most views summarize it by hour (515,786 household-hour rows). This analysis asks what that aggregation buys and what it costs:
+The cleaned release stores whole-house load at one-minute resolution (30,376,153 household-minute rows). Most views summarize it by hour (515,786 household-hour rows). We measured the storage savings and the loss of peak detail.
 
 1. How much smaller and faster is the hourly table?
 2. Over exactly the same minutes, how much lower is the hourly mean than the minute peak?
@@ -41,7 +41,7 @@ The [analysis script](../scripts/analyze_reduction.py) writes its tables and `su
 | One household-year: load time | 0.0717 s | 0.0158 s | ~4.5× |
 | One household-year: line-plot draw time | 0.5645 s | 0.1894 s | ~3× |
 
-Times are medians of five runs on one Windows 11 laptop with Python 3.14 and vary between runs and machines. The row and memory ratios do not. The practical gain is that a year of every household fits comfortably in memory and on screen at hourly resolution; at minute resolution, a single year-long line holds 525,600 points, far more than a chart can show distinctly.
+Times are medians of five runs on one Windows 11 laptop with Python 3.14 and vary between runs and machines. The row and memory ratios do not. A year of minute readings for one household can put 525,600 points on a line. At hourly resolution a year of data for every household fits comfortably in memory.
 
 ### What averaging hides
 
@@ -72,7 +72,7 @@ The median household loses between 28% (Skardu) and 41% (Islamabad) of its peak 
 
 ![Median hourly peak loss by hour of day and month](../figures/reduction/peak_loss_heatmap.png)
 
-Median loss runs from 15% to 53% across hour-of-day and month cells. It is highest in winter daytime, averaging 50% over December to February from 09:00 to 16:00, and lowest on summer nights, averaging 19% over May to September from 00:00 to 04:00. The months July to November contain two years of data and the rest one, so the months are not equally weighted. One possible explanation, not tested here: summer nights are dominated by steady cooling loads, while winter days mix short appliance bursts with a low base.
+Median loss runs from 15% to 53% across hour-of-day and month cells. It is highest in winter daytime, averaging 50% over December to February from 09:00 to 16:00, and lowest on summer nights, averaging 19% over May to September from 00:00 to 04:00. The months July to November contain two years of data and the rest one, so the months are not equally weighted. Steady cooling could explain the smaller summer losses. Winter appliances might draw short bursts above a low baseline. We have not tested either explanation.
 
 ### General comparison
 
@@ -88,7 +88,7 @@ Both matrices use one colour. Six city colours cannot be told apart reliably in 
 
 ## Interpretation for the project
 
-Hourly aggregation cuts the data about 60-fold and suits the questions about daily routines, seasons, and weather. It smooths short peaks. A typical hour's mean is a third below its highest minute, and a day's highest hourly mean is over 40% below its highest minute. Views that show demand peaks, such as the peak drill-down, need minute detail or must state that hourly values understate peaks. Fifteen-minute blocks keep a median 85.6% of the minute peak with one-fifteenth of the minute rows, a middle option should a view need it.
+Hourly aggregation cuts the data about 60-fold and suits the questions about daily routines, seasons, and weather. It smooths short peaks. A typical hour's mean is a third below its highest minute, and a day's highest hourly mean is over 40% below its highest minute. Views that show demand peaks, such as the peak drill-down, need minute detail or must state that hourly values understate peaks. Fifteen-minute blocks keep a median 85.6% of the minute peak with one-fifteenth of the minute rows, a useful compromise when storage is limited.
 
 ## Limitations
 

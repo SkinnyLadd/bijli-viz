@@ -2,7 +2,7 @@
 
 Six core slides plus the title and closing take about 5 minutes 15 seconds. Keep the five backup slides for questions.
 
-**Audience.** People who plan Pakistan's electricity supply: distribution companies, the regulator, and smart-meter programmes. Every finding ends in something they could check or change.
+**Audience.** People who plan Pakistan's electricity supply: distribution companies, the regulator, and smart-meter programmes. The final slide gives planners three checks to run locally.
 
 **Message.** The typical profile peaks at 01:00 in summer. Relative load rises at 04:00 in Ramadan. Hourly averaging hides a median 33.4% of the minute peak.
 
@@ -105,7 +105,7 @@ We have 59 homes, so we can't generalise to Pakistan. Season and holidays also c
 
 ## Questions to give other groups
 
-Hand each group one question, word for word. Each answer takes about 20 seconds and, where marked, opens a backup slide.
+Give each group one question as written. Allow about 20 seconds per answer. Use the backup slide where indicated.
 
 | # | Question | Answers | Answer |
 |---|---|---|---|
