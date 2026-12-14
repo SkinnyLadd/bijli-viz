@@ -19,3 +19,6 @@ __pycache__/
 # Operating-system metadata
 .DS_Store
 Thumbs.db
+
+# Deck builder dependencies
+/presentation/node_modules/

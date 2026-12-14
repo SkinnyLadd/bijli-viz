@@ -89,3 +89,17 @@ def chart_style():
         "xtick.color": SECONDARY_INK, "ytick.color": SECONDARY_INK, "text.color": INK,
         "axes.titlesize": 12, "axes.titleweight": "bold", "font.size": 10,
     })
+
+
+SLIDE_DIR = FIGURE_ROOT / "slides"
+SLIDE_SIZE = (12.3, 5.0)  # inches: a chart's area on a 16:9 slide, so text prints at the sizes set below
+SOURCE = "Source: REWD-P (LUMS Energy Institute)."
+
+
+def slide_style():
+    """chart_style at presentation size, for figures placed on a slide at SLIDE_SIZE."""
+    import matplotlib.pyplot as plt
+
+    chart_style()
+    plt.rcParams.update({"font.size": 15, "axes.titlesize": 17, "axes.labelsize": 15, "xtick.labelsize": 14,
+                         "ytick.labelsize": 14, "legend.fontsize": 14})

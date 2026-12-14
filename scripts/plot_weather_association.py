@@ -7,6 +7,7 @@ Run after preprocessing and the reduction analysis:
 
 import argparse
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -16,7 +17,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from scripts.analysis_common import (CITY_COLORS, CITY_ORDER, FIGURE_ROOT, GRID, MIN_DAY_HOURS, RELEASE_DIR,
-                                     SECONDARY_INK, WEATHER_EXCLUDED_CITIES, chart_style)
+                                     SECONDARY_INK, SLIDE_DIR, SLIDE_SIZE, SOURCE, WEATHER_EXCLUDED_CITIES, chart_style,
+                                     slide_style)
 from scripts.setup_rewdp import DATA_DIR
 
 matplotlib.use("Agg")
@@ -161,6 +163,39 @@ def static_figure(days, path):
     plt.close(figure)
 
 
+def slide_figure(days, path):
+    """Temperature only, at slide size, with each city's hottest drawn bin labelled."""
+    slide_style()
+    figure, axes = plt.subplots(1, len(CITIES), figsize=SLIDE_SIZE, sharex=True, sharey=True)
+    table = binned(days, "temperature", "relative_load")
+    for axis, city in zip(axes, CITIES):
+        rows = table[table["city"].eq(city) & ~table["thin"]].set_index("bin").reindex(
+            table.loc[table["city"].eq(city), "bin"].sort_values())
+        x = rows.index + BIN_WIDTH / 2
+        axis.fill_between(x, rows["q1"], rows["q3"], color=CITY_COLORS[city], alpha=0.18, linewidth=0)
+        axis.plot(x, rows["median"], color=CITY_COLORS[city], marker="o", markersize=5, linewidth=2.4)
+        axis.axhline(1, color=SECONDARY_INK, linestyle="--", linewidth=1)
+        hottest = rows["median"].dropna()
+        # Label above the hottest point, or below it where the line comes down into it from above.
+        below = hottest.iloc[-2] > hottest.iloc[-1]
+        axis.annotate(f"{hottest.iloc[-1]:.2f}×", (hottest.index[-1] + BIN_WIDTH / 2, hottest.iloc[-1]),
+                      textcoords="offset points", xytext=(0, -14 if below else 10), va="top" if below else "bottom",
+                      ha="center" if below else "right", fontsize=15, fontweight="bold")
+        axis.set_title(city, loc="left")
+        axis.set_xlabel("")
+    axes[0].set_ylim(bottom=0)
+    axes[0].set_xticks([10, 20, 30, 40])
+    axes[0].set_ylabel("Load ÷ the home's normal day")
+    figure.supxlabel("Daily mean temperature (°C)", fontsize=15, color=SECONDARY_INK, y=0.1)
+    figure.text(0.01, 0.01, textwrap.fill(
+        f"Line: median day in each {BIN_WIDTH} °C bin; band: middle 50% of days. "
+        f"{len(days):,} days, {days['household_id'].nunique()} homes; Skardu excluded. {SOURCE}", 150),
+        color=SECONDARY_INK, fontsize=11)
+    figure.tight_layout(rect=(0, 0.07, 1, 1))
+    figure.savefig(path, dpi=200)
+    plt.close(figure)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--release", type=Path, default=RELEASE_DIR)
@@ -177,6 +212,8 @@ def main():
     interactive_figure(days, FIGURE_DIR / "weather_association_interactive.html")
     chart_style()
     static_figure(days, FIGURE_DIR / "weather_association.png")
+    SLIDE_DIR.mkdir(parents=True, exist_ok=True)
+    slide_figure(days, SLIDE_DIR / "weather_association.png")
 
     print(f"Household-days: {len(days):,} from {days['household_id'].nunique()} homes in {days['city'].nunique()} cities")
     for variable in VARIABLES:
