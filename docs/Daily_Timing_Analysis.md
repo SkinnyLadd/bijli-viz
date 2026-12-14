@@ -12,7 +12,9 @@ Build the [v4 release](REWD_P_Preprocessing.md#build-a-local-release), then run:
 uv run --locked python -m scripts.analyze_daily_timing
 ```
 
-The [script](../scripts/analyze_daily_timing.py) prints every figure below.
+The [script](../scripts/analyze_daily_timing.py) prints every figure below. `uv run --locked python -m scripts.plot_daily_timing` draws the chart.
+
+![Typical home's day: winter against summer, and the week before Ramadan against its first week](../figures/daily_timing/daily_timing.png)
 
 ## Method
 

@@ -35,6 +35,11 @@ The preprocessing command checks the original files against the [source lock](..
 - Expected coverage spans a household's first through last parseable minute. Clip the expected minute counts for the first and last hourly bins to that span. A bin qualifies for comparison when all 60 minutes have valid readings. Compute mean and peak power in kW from those same minutes. Missing readings and gaps remain visible in coverage counts.
 - A whole-house 0 whose sub-circuits are all blank is a reading that was never taken: its load is null and its quality `no_read`. Every other zero reading remains a valid value. The [analysis decisions](PROJECT_CONTEXT.md#zero-readings-and-outages) give the evidence and the tags `scripts/classify_zero_runs.py` adds to zero runs.
 - A complete day whose 1,440 readings exactly repeat, in order, another day of the same household is a copy, not a measurement: every copy's load is null and its quality `repeated`, because the data cannot show which date the readings belong to. Days with fewer than 100 distinct readings are not compared, since flat days, such as a vacant home reading 0, can repeat without being copies. Only H039 has repeated days: 15–26 May and 15–26 August 2024 are identical, 34,560 minutes in all.
+
+  `uv run --locked python -m scripts.plot_copied_days` draws the two copies from the original file and prints the match: all 17,280 minutes are equal, against none of the 4,320 minutes after the copies.
+
+  ![H039: 15–26 May and 15–26 August 2024 drawn on one axis; the lines coincide only on the copied days](../figures/data_issues/copied_days.png)
+
 - Some hours hold all their readings at minute 00: the export lost the minutes, so 38 to 60 readings share one minute key. They disagree, so the minute is a `conflict`, and the rest of the hour is absent or has no reading; the hour is not eligible. The audit counts these minute-00 conflicts (`hour_stamped_minutes`). The readings cannot be placed within their hour, so they stay missing.
 - A zero run is a sequence of consecutive minute keys that all have a valid load at or below 0.5 W (`NEAR_ZERO_KW`, 0.0005 kW); a higher, missing, or conflicting reading or an absent minute ends it. Near-zero readings count because the meter records whole joules per minute, and spells of 0 kW broken by single 1 J readings are otherwise split into short runs; the [analysis decisions](PROJECT_CONTEXT.md#long-zero-load-runs) give the evidence for the cutoff. Long runs may reflect supply interruptions, vacancy, or meter faults, and the release does not decide which. Analyses that exclude or separate them should state the `zero_run_minutes` threshold they apply.
 - Metadata column names are trimmed and renamed to snake_case. Free-text values are trimmed, lower-cased, and mapped to standard labels through an explicit table in the script; numeric fields must parse as numbers, and counts must be whole. An unmapped value or a changed set of columns stops the build.
@@ -88,7 +93,9 @@ Values are released as published, including these inconsistencies, which `script
 | No readings (gap) | 917 |
 | Outside the household's monitoring period | 8,118 |
 
-Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. Four households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), H027 (11.2%), and H053 (18.9%). Comparisons keep them and mark them as low-coverage; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
+Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. `uv run --locked python -m scripts.plot_dataset_overview` draws each home's monitoring period by city.
+
+![Each home's monitoring period, grouped by city](../figures/dataset/overview.png) Four households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), H027 (11.2%), and H053 (18.9%). Comparisons keep them and mark them as low-coverage; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
 
 ![Household-day coverage](../figures/coverage/coverage.png)
 
