@@ -127,7 +127,7 @@ After the closing slide, for questions only.
 | Why 20 usable hours for a day? | Requiring 24 would drop two households; 20 keeps 87.4% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | What about solar homes? | Their load is total consumption, not grid import; they are marked separately. | [Decision log](Decision_Log.md#cleaning) |
 | Why 59 homes, not 60? | Only 59 appear in both the electricity files and the metadata. | [Decision log](Decision_Log.md#dataset-and-scope) |
-| Is the data private? | Homes appear only as anonymous IDs. Minute traces reveal routines, so minute detail is shown only for rule-picked days, and nothing is hosted publicly until the reuse terms are confirmed. | [Design and ethics, §5](Report_Visualization_and_Ethics.md#5-ethical-considerations) |
+| Is the data private? | Homes appear only as anonymous IDs. Minute traces reveal routines, so minute detail is shown only for rule-picked days, and nothing is hosted publicly until the reuse terms are confirmed. We've asked the publisher and are waiting for a reply. | [Design and ethics, §5](Report_Visualization_and_Ethics.md#5-ethical-considerations) |
 
 ## Logistics
 
