@@ -57,10 +57,10 @@ Times are medians of five runs on one Windows 11 laptop with Python 3.14 and var
 | 30 minutes | 75.9% | 54.5–90.6% |
 | 60 minutes | 66.6% | 45.1–83.9% |
 
-- In the median hour, the hourly mean is **33.4% below the minute peak** (0.221 kW). In a quarter of hours the loss exceeds 54.9%.
+- Across 453,946 hours with a positive peak, the median loss is **33.4%** in relative terms and 0.221 kW in absolute terms. In a quarter of hours the loss exceeds 54.9%.
 - Over a whole day, the highest hourly mean is a median **43.7% (1.11 kW) below the day's highest minute**, across 18,781 usable household-days.
 - For each home's single highest reading, hourly averaging hides a median 33.7%, ranging from 8.7% to 87.2% across the 59 homes.
-- Including hours in long zero-load runs moves the medians by at most 0.21 percentage points and the quartiles by at most 0.84 (the 5-minute lower quartile). Most of those hours are at or near zero and either drop out of the ratios or add very low-load hours.
+- Including hours in long zero-load runs moves the medians by at most 0.21 percentage points and the quartiles by at most 0.85 (the 5-minute lower quartile). Most of those hours are at or near zero and either drop out of the ratios or add very low-load hours.
 
 An interactive version of Panel B ([peak_retention_interactive.html](../figures/reduction/peak_retention_interactive.html)) adds one line per city; click a city in the legend to show or hide it, and hover for the value and the number of household-hours behind it. It loads Plotly from a CDN, so it needs an internet connection.
 
@@ -84,15 +84,15 @@ Across the 1,499 plotted household-days, daily minute peak rises with daily mean
 
 Across homes, minute peak rises with mean load, but load factor (mean ÷ minute peak) stays low everywhere (0.015–0.19): every home draws briefly at many times its average. Night share, the share of load from 22:00 to 05:59, ranges from 0.20 to 0.51. A few homes combine high zero-reading shares with low coverage, so their summaries rest on less data.
 
-Both matrices use one colour. Six city colours cannot be told apart reliably in a scatterplot by readers with colour-vision deficiency; city comparisons are therefore shown by position, in the boxplot above.
+Both matrices use one colour. Six city colours cannot be told apart reliably in a scatterplot by readers with colour-vision deficiency; city comparisons are therefore shown by position, in the city strip chart above.
 
 ## Interpretation for the project
 
-Hourly aggregation cuts the data about 60-fold and suits the questions about daily routines, seasons, and weather. It hides most short peaks: a typical hour's mean is a third below its highest minute, and a day's highest hourly mean is over 40% below its highest minute. Views that show demand peaks, such as the peak drill-down, need minute detail or must state that hourly values understate peaks. Fifteen-minute blocks keep about 85% of the typical peak with one-fifteenth of the minute rows, a middle option should a view need it.
+Hourly aggregation cuts the data about 60-fold and suits the questions about daily routines, seasons, and weather. It smooths short peaks. A typical hour's mean is a third below its highest minute, and a day's highest hourly mean is over 40% below its highest minute. Views that show demand peaks, such as the peak drill-down, need minute detail or must state that hourly values understate peaks. Fifteen-minute blocks keep a median 85.6% of the minute peak with one-fifteenth of the minute rows, a middle option should a view need it.
 
 ## Limitations
 
-- Each minute reading is the average power over that minute (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)). The minute peak is therefore the highest one-minute average; instantaneous peaks are higher still, so the loss reported here is a lower bound on what averaging hides.
+- Each minute reading is the average power over that minute (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)). The minute peak is therefore the highest one-minute average; instantaneous peaks may be higher, so the loss reported here is a lower bound on what averaging hides.
 - Only complete hours enter the comparison, so hours with gaps, missing readings, or conflicts are not represented.
 - The 59 homes are a monitored sample, not a representative one. City results rest on 9–10 homes.
 - Load and draw times describe one machine and vary between runs.

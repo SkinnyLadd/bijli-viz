@@ -1,7 +1,7 @@
 {
   "name": "bijli-viz-deck",
   "private": true,
-  "description": "Builds the presentation draft from figures/slides.",
+  "description": "Builds the presentation from figures/slides.",
   "scripts": {
     "build": "node build_deck.js"
   },

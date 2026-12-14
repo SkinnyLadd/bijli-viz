@@ -37,7 +37,7 @@ The portfolio holds six main views, five interactive, three narrative views and 
 
 **Data rules.** The view uses usable hours on days with at least 20 usable hours. Hours and minutes without valid readings are gaps, not zeros. Likely supply-cut zeros are kept as zero use. Real days are chosen by rule, giving 1,350 days, two for each of 675 household-months.
 
-**What it shows.** On the picked days, the hourly mean hides a median 33.9% of each hour's highest minute, close to the 33.4% measured over all hours in the reduction analysis.
+**What it shows.** Across the 31,302 usable hours with positive peaks on the picked days, the hourly mean hides a median 33.9% of each hour's highest minute, close to the 33.4% measured over the 453,946 usable hours with a positive peak in the reduction analysis.
 
 ### 2.2 Household comparison
 

@@ -1,5 +1,5 @@
-// Builds the presentation draft (bijli-viz.pptx) from the slide charts in figures/slides and the
-// script in docs/Presentation_Outline.md. Once the deck is edited in PowerPoint, the .pptx is the source.
+// Builds the presentation (bijli-viz.pptx) from the slide charts in figures/slides and the
+// script in docs/Presentation_Outline.md. Check for manual edits before rebuilding.
 // Run from this folder: npm install, then npm run build.
 
 const fs = require("fs");
@@ -168,12 +168,12 @@ chartSlide("59 homes, 6 cities, a reading every minute", "overview.png", notes[1
   { alt: "Monitoring period of each of the 59 homes, grouped by city, July 2023 to November 2024" });
 
 {
-  const slide = chartSlide("Three times the data misled us", "copied_days.png", notes[2], { y: 1.35, h: 4.1,
+  const slide = chartSlide("How we caught three data problems", "copied_days.png", notes[2], { y: 1.35, h: 4.1,
     alt: "H039's load in 15 to 26 May and 15 to 26 August 2024 drawn on one axis: the lines coincide exactly, then split" });
   const columns = [
     ["H039, Multan", "The same 12 days appear in May and in August"],
-    ["Karachi", "Its rain-linked gaps came from one broken meter export (H018)"],
-    ["Skardu", "Its weather file gives January highs of 15.7 °C"],
+    ["Karachi", "H018 accounts for 389 of 391 long gaps in the rain check"],
+    ["Skardu", "January 2024 highs average 15.7 °C in the file"],
   ];
   columns.forEach(([name, text], index) => {
     slide.addText([
@@ -184,11 +184,11 @@ chartSlide("59 homes, 6 cities, a reading every minute", "overview.png", notes[1
   });
 }
 
-chartSlide("Peaks move: past midnight in summer, before dawn in Ramadan", "daily_timing.png", notes[3],
+chartSlide("Summer peaks at 1 am. Demand rises at 4 am in Ramadan", "daily_timing.png", notes[3],
   { alt: "Typical home's day, noon to noon. Winter peaks at 21:00, summer at 01:00; in Ramadan's first week 04:00 rises" });
-chartSlide("Hot days push homes to 1.6–2.4 times their normal day", "weather_association.png", notes[4],
+chartSlide("On the hottest days, median load reaches 1.6–2.4× normal", "weather_association.png", notes[4],
   { alt: "Load relative to each home's median day against temperature, five cities; hottest bins 1.55 to 2.37 times" });
-chartSlide("Hourly data hides a third of every peak", "reduction_comparison.png", notes[5],
+chartSlide("Hourly averages hide a third of the typical peak", "reduction_comparison.png", notes[5],
   { alt: "One day of minute readings against hourly means, and the share of the minute peak kept by each window" });
 
 // Actions
@@ -196,9 +196,9 @@ chartSlide("Hourly data hides a third of every peak", "reduction_comparison.png"
   const slide = pres.addSlide({ masterName: "Chart", sectionTitle: "Talk" });
   slide.addText("What planners should check", { placeholder: "title" });
   const rows = [
-    ["Timing", "Test peak-hour windows and load-shedding schedules against midnight in summer and 03:00–05:00 in Ramadan."],
-    ["Heat", "Treat a heat forecast as a demand forecast."],
-    ["Metering", "Store smart-meter data at 15 minutes or finer."],
+    ["Timing", "Check local feeder demand around 01:00 in summer and 03:00–05:00 in Ramadan."],
+    ["Heat", "Test whether temperature improves local demand forecasts."],
+    ["Metering", "Keep readings every 15 minutes or less where short peaks matter."],
   ];
   const top = 1.45;
   const step = 1.5;
@@ -214,7 +214,7 @@ chartSlide("Hourly data hides a third of every peak", "reduction_comparison.png"
   const figures = [["1.6–2.4×", top + step], ["15 min", top + 2 * step]];
   figures.forEach(([text, y]) => slide.addText(text, { x: 0.5, y, w: 2.3, h: 1.2, align: "center", valign: "middle",
     fontFace: FIGURE_FONT, fontSize: 32, color: INK, margin: 0, isTextBox: true }));
-  slide.addText("59 monitored homes, not a national sample. Associations, not causes.", { x: 0.5, y: 6.45, w: 12.33,
+  slide.addText("These patterns describe 59 homes. Recruitment is unknown and weather varies with the season.", { x: 0.5, y: 6.45, w: 12.33,
     h: 0.4, fontFace: "Calibri", fontSize: 15, color: MUTED, margin: 0, isTextBox: true });
   slide.addNotes(notes[6]);
 }
@@ -222,8 +222,8 @@ chartSlide("Hourly data hides a third of every peak", "reduction_comparison.png"
 // Closing
 {
   const slide = pres.addSlide({ masterName: "Night", sectionTitle: "Talk" });
-  slide.addText("Plan for the minute, not the hour", { placeholder: "title" });
-  slide.addText("Home demand peaks at midnight in summer and before dawn in Ramadan, and hourly data hides a third of each peak.",
+  slide.addText("When do short peaks matter?", { placeholder: "title" });
+  slide.addText("The summer profile peaks at 01:00. Demand rises at 04:00 in Ramadan. An hourly mean hides a median 33.4% of the minute peak.",
     { x: 0.7, y: 4.1, w: 6.4, h: 1.2, fontFace: "Calibri", fontSize: 20, color: NIGHT_TEXT, valign: "top", margin: 0,
       isTextBox: true });
   slide.addText("Thank you. Questions?", { x: 0.7, y: 5.75, w: 6.4, h: 0.5, fontFace: HEAD, fontSize: 22, color: "FFFFFF",
@@ -246,7 +246,7 @@ pres.addSection({ title: "Backup" });
     ["After removing 10 byte-identical files", "30,707,062"],
     ["Published household-minute rows", "30,376,153"],
     ["Valid readings", "29,227,756"],
-    ["Never taken (0 kW, every circuit blank): stored as missing", "427,291"],
+    ["No-read (0 kW, every circuit blank): stored as missing", "427,291"],
     ["Copied days (H039): stored as missing", "34,560"],
     ["Disagreeing readings for one minute: stored as missing", "7,771"],
   ].map((row, index) => row.map((text, column) => ({ text, options: {
@@ -255,8 +255,8 @@ pres.addSection({ title: "Backup" });
     border: { type: "solid", pt: 0.75, color: "D9DDE3" }, rowH: 0.5, margin: [0.05, 0.12, 0.05, 0.12] });
 }
 {
-  const slide = backupSlide("Backup: supply cuts in Skardu",
-    "Question 2: In Skardu, yes. Neighbouring homes drop to zero within two minutes of each other, mostly in winter, with February 2024 the worst month. In the other cities a cut most likely switches the meter off, so it shows up as a blank reading, and we can't tell it apart from other gaps.");
+  const slide = backupSlide("Backup: flat zeros in Skardu",
+    "These totals cover all flat zeros. We flag a possible supply cut only when flat runs of at least 15 minutes start within two minutes of one another in different homes in the same city. We have no feeder logs to confirm a cut.");
   // Flat-zero minutes by month for Skardu, as printed by scripts/classify_zero_runs.py (release v4).
   const months = ["Jul 23", "Aug 23", "Sep 23", "Oct 23", "Nov 23", "Dec 23", "Jan 24", "Feb 24", "Mar 24", "Apr 24",
     "May 24", "Jun 24", "Jul 24", "Aug 24", "Sep 24", "Oct 24", "Nov 24"];
@@ -269,7 +269,7 @@ pres.addSection({ title: "Backup" });
     valGridLine: { color: "E6E6E6", size: 0.75 }, catGridLine: { style: "none" }, showLegend: false,
     showValAxisTitle: true, valAxisTitle: "Minutes at flat zero", valAxisTitleColor: MUTED, valAxisTitleFontSize: 12,
     valAxisTitleFontFace: "+mn-lt" });
-  slide.addText(`Flat zero: the meter ran and every circuit read 0. Most Skardu homes stop in July 2024. ${SOURCE}`,
+  slide.addText(`All circuits read zero. Coverage falls after July 2024. These counts include zeros of unknown cause. ${SOURCE}`,
     { x: 0.5, y: 6.3, w: 12.33, h: 0.35, fontFace: "Calibri", fontSize: 12, color: MUTED, margin: 0, isTextBox: true });
 }
 function imageBackup(title, notesText, file, note, alt) {

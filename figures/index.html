@@ -40,9 +40,8 @@
     between July 2023 and November 2024, with household details and city weather. Data:
     <a href="https://lei.lums.edu.pk/datasets/residential-energy-and-weather-data-pakistan.html">REWD-P, LUMS Energy Institute</a>.
     A DS-366 Data Visualization project, NUST SEECS.</p>
-  <p class="note">The views below follow one walk-through, from what data we have to what drives demand. The order is a proposal;
-    choosing the six views to present is a team decision. Interactive views open in the browser; serve this folder with
-    <code>python -m http.server -d figures 8000</code> so the daily profile view can load its data.</p>
+  <p class="note">Start with coverage to see which days support each comparison. The interactive charts load Plotly over the internet. To explore them, serve this folder with
+    <code>python -m http.server --bind 127.0.0.1 -d figures 8000</code> so the daily profile view can load its data.</p>
 </header>
 
 <main>
@@ -66,8 +65,7 @@
     <div>
       <p class="number">2 · Daily load profile and peak drill-down · Maryam Riaz</p>
       <h3 id="v2">What does a household's typical day look like, and what does the hourly view hide?</h3>
-      <p class="finding">On 1,350 rule-picked real days, a typical and a peak day per household-month, the hourly mean hides a median
-        33.9% of each hour's highest minute. The drill-down shows the spikes behind each hourly bar.</p>
+      <p class="finding">The 1,350 selected days include 31,302 usable hours with a positive peak. Median peak loss in these hours is 33.9%. The drill-down shows the spikes behind each hourly bar.</p>
       <p class="muted">Minute detail is published only for the rule-picked days. Likely supply cuts are shaded, and missing minutes are gaps, not zeros.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/Visualization_Handoff.md#daily-load-profile-with-peak-drill-down">visualization handoff</a>.</p>
       <p class="links"><a href="daily_profile/index.html">Open the interactive daily profile</a><a href="daily_profile/daily_profile.png">Report figure</a></p>
@@ -79,9 +77,9 @@
     <div>
       <p class="number">3 · Data reduction: minute versus hourly peaks · Jawad Alam</p>
       <h3 id="v3">How much of the peak does hourly averaging hide?</h3>
-      <p class="finding">Hourly data is 59 times smaller than minute data, but in the median hour the hourly mean is 33.4% below the minute peak;
+      <p class="finding">The hourly table has about one row per 59 minute rows, but in the median hour the hourly mean is 33.4% below the minute peak;
         daily maxima lose 43.7%. A 15-minute window keeps a median 85.6% of the peak.</p>
-      <p class="muted">Over 458,065 eligible hours outside long zero-load runs.
+      <p class="muted">Of 458,065 usable hours, 453,946 have a positive peak and contribute to the ratios.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/REWD_P_Reduction_Analysis.md#what-averaging-hides">reduction analysis</a>.</p>
       <p class="links"><a href="reduction/peak_retention_interactive.html">Open the interactive peak-retention view</a><a href="reduction/reduction_comparison.png">Report figure</a></p>
     </div>
@@ -119,7 +117,7 @@
       <p class="number">6 · Weather association · Maryam Riaz</p>
       <h3 id="v6">How does daily electricity use move with the weather?</h3>
       <p class="finding">Relative to their own typical day, homes use more on hotter days in every city (rank correlation 0.52 in Lahore to 0.83 in Karachi).
-        On the hottest days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day.</p>
+        In each city's hottest bin with enough data, median relative load ranges from 1.55 (Islamabad) to 2.37 (Peshawar).</p>
       <p class="muted">16,357 household-days from 50 homes; Skardu is excluded because its weather file does not match Skardu.
         Season, holidays and day length move with temperature, so this is association only.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/Visualization_Handoff.md#weather-association-view">visualization handoff</a>.</p>
@@ -143,11 +141,11 @@
     </figure>
   </div>
 
-  <h2>Checked findings side by side</h2>
-  <p class="muted">Each line repeats a finding above. The overall narrative is for the team to write together.</p>
+  <h2>What planners can check</h2>
+  <p class="muted">Compare local feeder records with the summer peak at 01:00 and the rise at 04:00 in Ramadan. Individual homes can peak at different times.</p>
   <ul class="findings">
-    <li>Hourly data hides about a third of each hour's peak (median 33.4%), and more in winter daytime (about 50%).</li>
-    <li>Relative to their typical day, homes use 1.6 to 2.4 times as much on the hottest days.</li>
+    <li>Hourly means hide a median 33.4% of the minute peak. The loss averages about 50% across winter daytime cells.</li>
+    <li>Test whether temperature improves forecasts. The hottest supported bins have median loads around 1.6 to 2.4 times the household baseline.</li>
     <li>Typical daily load differs about 45-fold between homes, and homes with more air conditioners tend to use more.</li>
   </ul>
 </main>
