@@ -138,7 +138,8 @@ def interactive_figure(views, path):
                      row=1, col=2)
 
     def title(subtitle):
-        return f"How much does daily demand differ between homes?<br><sup>{subtitle}</sup>"
+        return (f"How much does daily demand differ between homes?<br><sup>{subtitle}<br>"
+                "Source: REWD-P (LUMS Energy Institute).</sup>")
 
     def height(rows):
         return max(450, 22 * len(rows) + 275)
@@ -153,7 +154,7 @@ def interactive_figure(views, path):
     max_days = max(rows["usable_days"].max() for _, rows, _, _ in views)
     figure.update_layout(
         template="plotly_white", height=height(views[0][1]), hovermode="closest",
-        title={"text": title(views[0][3]), "x": 0.01, "y": 0.995, "yanchor": "top"},
+        title={"text": title(views[0][3]), "x": 0.01, "y": 1, "yanchor": "top", "pad": {"t": 22}},
         updatemenus=[{"buttons": buttons, "direction": "down", "x": 0.0, "xanchor": "left", "y": 1.0,
                       "yanchor": "bottom", "pad": {"b": 62}, "showactive": True}],
         annotations=[{"text": "Month:", "xref": "paper", "yref": "paper", "x": 0.0, "y": 1.0, "xanchor": "right",

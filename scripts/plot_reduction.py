@@ -132,7 +132,8 @@ def city_boxplot(peaks, path):
     axis.set_ylabel("Median hourly peak loss per household (%)")
     axis.set_ylim(0, None)
     figure.text(0.01, 0.01, "Each dot is one household's median over its complete hours. "
-                "Loss = 1 - hourly mean / minute peak.", color=SECONDARY_INK, fontsize=8)
+                "Loss = 1 - hourly mean / minute peak. Source: REWD-P (LUMS Energy Institute).",
+                color=SECONDARY_INK, fontsize=8)
     figure.tight_layout(rect=(0, 0.04, 1, 1))
     figure.savefig(path, dpi=200)
     plt.close(figure)
@@ -152,7 +153,8 @@ def loss_heatmap(peaks, path):
     axis.set_xlabel("Month (July 2023 to November 2024 pooled)")
     axis.set_ylabel("Hour of day (PKT, hour start)")
     axis.tick_params(axis="y", rotation=0)
-    figure.tight_layout()
+    figure.text(0.01, 0.01, "Source: REWD-P (LUMS Energy Institute).", color=SECONDARY_INK, fontsize=8)
+    figure.tight_layout(rect=(0, 0.03, 1, 1))
     figure.savefig(path, dpi=200)
     plt.close(figure)
     return table
@@ -173,6 +175,7 @@ def splom(frame, columns, title, note, path, log_columns=()):
     grid.map_lower(sns.scatterplot, s=12, alpha=0.45, color=MINUTE_COLOR, edgecolor="none")
     grid.map_diag(sns.histplot, color=MINUTE_COLOR, edgecolor="white")
     grid.figure.suptitle(title, x=0.02, ha="left", fontweight="bold")
+    note = f"{note} Source: REWD-P (LUMS Energy Institute)."
     grid.figure.text(0.02, 0.005, "\n".join(textwrap.wrap(note, 140)), color=SECONDARY_INK, fontsize=8)
     grid.figure.tight_layout(rect=(0, 0.035, 1, 0.98))
     grid.figure.savefig(path, dpi=200)

@@ -111,7 +111,8 @@ def interactive_figure(grid, hours, households, path):
         colorbar={"tickvals": list(range(len(STATES))), "ticktext": list(labels), "title": "Day state"},
     ))
     figure.update_layout(
-        title="Which household-days can the analyses use? (hover for details; drag to zoom)",
+        title="Which household-days can the analyses use? (hover for details; drag to zoom)"
+              "<br><sup>Source: REWD-P (LUMS Energy Institute).</sup>",
         yaxis={"autorange": "reversed", "title": "Household (grouped by city)", "tickfont": {"size": 8}},
         xaxis={"title": "Date"}, template="plotly_white", height=900,
     )
