@@ -89,6 +89,9 @@ def daily_coverage_evidence(kept_hours, hours):
           f"{len(usable):,} of {all_days:,} ({len(usable) / all_days:.1%}), "
           f"{usable.index.get_level_values('household_id').nunique()} households")
     print(usable.groupby("city").size().to_string())
+    full_days = usable[usable.eq(24)].index.get_level_values("household_id")
+    excluded = sorted(set(hours["household_id"]) - set(full_days))
+    print(f"Households with no day of 24 usable hours: {len(excluded)} {excluded}")
     without_skardu = usable.drop("Skardu", level="city")
     print(f"Without Skardu: {len(without_skardu):,} household-days, "
           f"{without_skardu.index.get_level_values('household_id').nunique()} households")

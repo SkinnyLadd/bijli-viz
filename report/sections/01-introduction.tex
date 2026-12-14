@@ -1,0 +1,34 @@
+\section{Introduction}
+
+A distribution company can read a month's electricity use from a bill and still miss the busiest hour of the day. An hourly average can hide a sharp rise in demand within that hour. Both gaps matter when planners set peak tariffs or schedule supply interruptions. We ask two questions.
+
+\begin{enumerate}
+  \item When in the day, and in which seasons, do the monitored homes use electricity?
+  \item What does an hourly view of that demand hide?
+\end{enumerate}
+
+We answer them with REWD-P, minute-by-minute whole-house electricity readings from 59 homes in Islamabad, Karachi, Lahore, Multan, Peshawar and Skardu, published by the LUMS Energy Institute with household details and city weather \citep{lei-rewdp}.
+
+The study period had frequent supply interruptions, which matter both for planners and for reading the data. Table~\ref{tab:nepra} gives the regulator's figures for the fiscal year overlapping the start of monitoring. Each listed utility missed its targets of 13 interruptions and 14 outage minutes per consumer per year, and PESCO customers averaged 13,744 outage minutes. Skardu is supplied by Gilgit-Baltistan's own utility, outside NEPRA's report; the regional energy department reported up to 22 hours of load shedding a day in winter \citep{dawn2024gb}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Supply interruptions in FY2023-24 (July 2023 to June 2024) by utility \citep{nepra2025per}.}
+  \label{tab:nepra}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    City (utility) & Interruptions/consumer & Minutes/consumer & Load shedding (h/day) \\
+    \midrule
+    Islamabad (IESCO) & 16.33 & 915 & 2.5 \\
+    Lahore (LESCO) & 28.19 & 3,179 & 0.5 \\
+    Multan (MEPCO) & 31.57 & 3,727 & 0.7 \\
+    Karachi (K-Electric) & 71.31 & 4,169 & 8.52 \\
+    Peshawar (PESCO) & 180.59 & 13,744 & 11 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The timing of demand changes with the season. The scale of the peak also depends on how often it is measured. To separate these effects, we compare the same homes across seasons and the same minutes across averaging windows. The distinction matters for supply planning because individual homes can reach their highest loads at different times.
+
+Sections~\ref{sec:dataset} and~\ref{sec:cleaning} explain which readings we can use. Section~\ref{sec:reduction} measures the cost of aggregation. Sections~\ref{sec:design} and~\ref{sec:insights} connect the charts to planning questions, and Section~\ref{sec:ethics} sets out the limits. Appendix~\ref{app:reproduce} gives the commands for release v4.

@@ -126,7 +126,7 @@ After the closing slide, for questions only.
 | Question | Short answer | Source |
 |---|---|---|
 | Why medians, not means? | Daily load is skewed; a few heavy days would pull a mean up. | [Design and ethics, §3](Report_Visualization_and_Ethics.md#3-avoiding-misleading-representations) |
-| Why 20 usable hours for a day? | Requiring 24 would drop two households; 20 keeps 87.4% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
+| Why 20 usable hours for a day? | Requiring 24 would drop three households (H027, H054 and H059); 20 keeps 87.4% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | What about solar homes? | Their load is total consumption, not grid import; they are marked separately. | [Decision log](Decision_Log.md#cleaning) |
 | Why 59 homes, not 60? | Only 59 appear in both the electricity files and the metadata. | [Decision log](Decision_Log.md#dataset-and-scope) |
 | Is the data private? | Homes appear only as anonymous IDs. Minute traces reveal routines, so minute detail is shown only for rule-picked days. LUMS publishes the data as open-source; every chart credits them. | [Design and ethics, §5](Report_Visualization_and_Ethics.md#5-ethical-considerations) |

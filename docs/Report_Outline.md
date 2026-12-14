@@ -1,6 +1,6 @@
 # Report outline
 
-The technical report runs 15–20 pages ([project statement](../references/Project_Statement.pdf), section 6). This outline fixes its sections, page budget, owners, and the repository documents each section draws on. Each fact keeps its main location in the source document; the report condenses it and quotes only figures that a script prints.
+The [technical report](../report/bijli-viz-report.pdf) runs 15–20 pages ([project statement](../references/Project_Statement.pdf), section 6). This outline fixes its sections, page budget, owners, and the repository documents each section draws on. Each fact keeps its main location in the source document; the report condenses it and quotes only figures that a script prints.
 
 ## Requirements covered
 
@@ -27,7 +27,7 @@ The technical report runs 15–20 pages ([project statement](../references/Proje
 | 8 | Conclusion and overall message | 0.5 | All | Sections 1 and 6 |
 | — | References and appendix | 1.5 | Ahsan | [Dataset sources](REWD_P_Dataset_and_Selection_Report.md#sources), [decision log](Decision_Log.md) |
 
-The budget totals 18 pages, which leaves room inside the 20-page limit for figures.
+The section budget totals 18 pages. The cover and contents bring the PDF to 20 pages.
 
 ## Section contents
 
@@ -35,7 +35,7 @@ The budget totals 18 pages, which leaves room inside the 20-page limit for figur
 
 - The question: when do Pakistan's homes peak, and why?
 - The audience: people who plan supply (distribution companies, the regulator, smart-meter programmes). They usually see hourly or monthly data, and the study period had frequent supply cuts ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)).
-- The message: plan for the minute, not the hour. Home demand peaks at midnight in summer and before dawn in Ramadan, and hourly data hides a third of each peak.
+- The message: the typical profile peaks at 01:00 in summer and rises before dawn in Ramadan. Hourly averaging hides a median third of the minute peak.
 
 ### 2. Dataset
 
@@ -49,7 +49,7 @@ The budget totals 18 pages, which leaves room inside the 20-page limit for figur
 Structured by the rubric's cleaning items, each with its rule, its reason, and a before-and-after count from the [full audit](REWD_P_Preprocessing.md#full-v4-audit):
 
 - **Missing values:** absent minutes, conflicting readings, and no-read zeros are kept as missing, never as zero.
-- **Redundant records and attributes:** byte-identical files and repeated household-minute keys. Also state which source columns the release does not carry and why (for example, the sub-circuit channels summarized as `circuit_state`). No document states this yet, so add it to the [preprocessing guide](REWD_P_Preprocessing.md) first and then cite it.
+- **Redundant records and attributes:** byte-identical files and repeated household-minute keys. Also state which source columns the release does not carry and why (for example, the sub-circuit channels summarized as `circuit_state`). See [source columns not released](REWD_P_Preprocessing.md#source-columns-not-released).
 - **Outliers:** no valid reading is removed, with the evidence ([outliers](REWD_P_Preprocessing.md#outliers)).
 - **Inconsistent categories:** metadata spellings mapped to one label ([household metadata](REWD_P_Preprocessing.md#household-metadata)).
 - **Zero readings:** no-reads, likely supply cuts, and long zero-load runs, including the 0.5 W near-zero rule ([analysis decisions](PROJECT_CONTEXT.md#zero-readings-and-outages)).
@@ -81,11 +81,11 @@ Three insights, each with its figure, population, limits, and what a planner cou
 
 | Insight | Figure | Action |
 |---|---|---|
-| Peaks move: past midnight in summer, before dawn (sehri) in Ramadan | `figures/daily_timing/daily_timing.png` | Check peak windows and load-shedding schedules against these hours |
-| Hot days push homes to 1.6–2.4 times their normal day | `figures/weather_association/weather_association.png` | Use temperature forecasts as demand forecasts |
-| Hourly averages hide a third of each hour's peak; 15 minutes keeps 85.6% | `figures/reduction/reduction_comparison.png` | Store smart-meter data at 15 minutes or finer |
+| Demand peaks after midnight in summer and rises before dawn in Ramadan | `figures/daily_timing/daily_timing.png` | Check peak windows and load-shedding schedules against these hours |
+| In the hottest bins, median load reaches 1.6–2.4 times the household baseline | `figures/weather_association/weather_association.png` | Test temperature in demand forecasts |
+| Hourly averages hide a median third of the minute peak; 15 minutes keeps 85.6% | `figures/reduction/reduction_comparison.png` | Store smart-meter data at 15 minutes or finer |
 
-Supporting points: homes differ about 45-fold, and air conditioners have the strongest rank correlation with load ([household comparison](Report_Visualization_and_Ethics.md#22-household-comparison)). Supply cuts can be identified reliably only in Skardu, so they belong in limitations.
+Supporting points: homes differ about 45-fold, and air conditioners have the strongest rank correlation with load ([household comparison](Report_Visualization_and_Ethics.md#22-household-comparison)). Evidence of possible supply cuts is strongest in Skardu, so they belong in limitations.
 
 ### 7. Ethics and limitations
 
@@ -103,4 +103,13 @@ The message from section 1, restated against the insights, and what wider minute
 
 ## Format
 
-The report is written in LaTeX and compiled to PDF. When a fact changes, update its source document first and then the report, so the two stay consistent ([conventions](../CONVENTIONS.md#7-repository-maintenance)).
+From the repository root, run the following with Tectonic installed. The first build needs internet access to fetch TeX packages. The [source](../report/main.tex) uses the checked-in figures and includes the [section files](../report/sections/).
+
+```sh
+cd report
+tectonic main.tex
+```
+
+Review `main.pdf` and copy it to `bijli-viz-report.pdf` for publication. From the repository root, run `python -m zipfile -c figures.zip figures` for the separate interactive submission. Appendix B explains how to open it.
+
+When a fact changes, update its source document first and then the report, so the two stay consistent ([conventions](../CONVENTIONS.md#7-repository-maintenance)).
