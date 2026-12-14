@@ -73,6 +73,9 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 | Daily load profile with peak drill-down | `figures/daily_profile/index.html`, `daily_profile.png` | Yes |
 | Household comparison | `figures/household_comparison/household_comparison_interactive.html`, `household_comparison.png` | Yes |
 | Weather association | `figures/weather_association/weather_association_interactive.html`, `weather_association.png` | Yes |
+| Dataset overview (monitoring period of each home) | `figures/dataset/overview.png` | No |
+| Daily timing (summer nights, Ramadan) | `figures/daily_timing/daily_timing.png` | No |
+| Copied days (H039) | `figures/data_issues/copied_days.png` | No |
 
 The [portfolio page](../figures/index.html) presents these views in a proposed walk-through order, each with its question, a checked finding, and links to the interactive and report versions, followed by the misleading-encoding, accessibility, privacy, and limits statements. Serve the `figures` folder so the daily profile can load its data: `python -m http.server -d figures 8000`, then open http://localhost:8000/. `tests/test_portfolio_links.py` checks that every link and image on the page exists and has a text description. The [visualization design and ethics](Report_Visualization_and_Ethics.md) draft explains each chart and encoding for the report.
 

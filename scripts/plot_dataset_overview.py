@@ -1,0 +1,75 @@
+"""Draw the dataset at a glance: each home's monitoring period, grouped by city.
+
+Run after preprocessing: uv run --locked python -m scripts.plot_dataset_overview
+"""
+
+import argparse
+import textwrap
+from pathlib import Path
+
+import matplotlib
+import pandas as pd
+import pyarrow.parquet as pq
+
+from scripts.analysis_common import (CITY_COLORS, CITY_ORDER, FIGURE_ROOT, INK, RELEASE_DIR, SECONDARY_INK,
+                                     chart_style, load_hours)
+
+matplotlib.use("Agg")
+import matplotlib.dates as mdates  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
+
+FIGURE_DIR = FIGURE_ROOT / "dataset"
+CITY_GAP = 1.5  # blank rows between cities
+
+
+def spans(hours):
+    """Each household's first and last observed hour, in city order, with its row position."""
+    observed = hours[hours["observed_minutes"].gt(0)]
+    table = observed.groupby(["city", "household_id"])["hour_start"].agg(["min", "max"]).reset_index()
+    table["city"] = pd.Categorical(table["city"], CITY_ORDER, ordered=True)
+    table = table.sort_values(["city", "min", "household_id"]).reset_index(drop=True)
+    table["row"] = table.index + table["city"].cat.codes * CITY_GAP
+    return table
+
+
+def figure(table, minutes, path):
+    chart_style()
+    plt.rcParams.update({"font.size": 11, "axes.titlesize": 13})
+    figure, axis = plt.subplots(figsize=(13, 5.6))
+    for city, group in table.groupby("city", observed=True):
+        color = CITY_COLORS[city]
+        axis.hlines(group["row"], group["min"], group["max"], color=color, linewidth=3)
+        axis.text(table["min"].min() - pd.Timedelta(days=12), group["row"].mean(),
+                  f"{city}\n{len(group)} homes", ha="right", va="center", color=INK, fontsize=11)
+    axis.set_yticks([])
+    axis.set_ylim(table["row"].max() + 1, -1)
+    axis.set_xlim(table["min"].min().to_period("M").to_timestamp(), table["max"].max() + pd.Timedelta(days=5))
+    axis.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
+    axis.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    axis.grid(axis="y", visible=False)
+    axis.set_title(f"{table['household_id'].nunique()} homes in {table['city'].nunique()} cities, "
+                   f"one reading a minute: {minutes / 1e6:.1f} million readings", loc="left")
+    note = ("Each line is one home, from its first to its last recorded minute; gaps inside a line are not shown "
+            "(see the coverage view). Source: REWD-P (LUMS Energy Institute).")
+    figure.text(0.01, 0.01, textwrap.fill(note, 190), color=SECONDARY_INK, fontsize=8.5)
+    figure.tight_layout(rect=(0.08, 0.04, 1, 1))
+    figure.savefig(path, dpi=200)
+    plt.close(figure)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--release", type=Path, default=RELEASE_DIR)
+    args = parser.parse_args()
+    table = spans(load_hours(args.release, columns=["household_id", "hour_start", "observed_minutes"]))
+    minutes = pq.ParquetFile(args.release / "household_minute.parquet").metadata.num_rows
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+    figure(table, minutes, FIGURE_DIR / "overview.png")
+    print(f"Households: {table['household_id'].nunique()}; minute rows: {minutes:,}")
+    print(table.groupby("city", observed=True).agg(homes=("household_id", "size"), first=("min", "min"),
+                                                   last=("max", "max")).to_string())
+    print(f"Wrote {FIGURE_DIR / 'overview.png'}")
+
+
+if __name__ == "__main__":
+    main()
