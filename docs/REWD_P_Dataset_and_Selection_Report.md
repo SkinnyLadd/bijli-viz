@@ -8,9 +8,9 @@
 
 REWD-P combines electricity measurements from monitored Pakistani homes with household information and city-level weather. The producer describes one-minute smart-meter readings of whole-house use and selected appliances, with building and demographic metadata, collected to study residential electricity use in relation to weather. [S1-S2]
 
-The project asks how weather, daily schedules, household differences, and available appliance measurements relate to electricity demand and peaks, and what is lost when minute readings are summarized.
+We studied how demand varies by hour, weather and household characteristics. We also measured how much detail hourly averages lose.
 
-Two homes with the same average demand can differ: one draws steadily, the other in short peaks. Household comparisons also depend on which periods and appliances were observed.
+Two homes can have the same average demand even if one draws power steadily and the other in bursts. Household comparisons also depend on which periods and appliances were observed.
 
 The presentation addresses electricity planners. Students and household-energy researchers can use the same comparisons to study residential demand. Results describe the monitored homes only; they do not establish national household behavior, actual bill savings, or the causal effect of temperature.
 
@@ -21,8 +21,6 @@ The tables and figures in this report come from the recorded inventory and an ea
 ## 3. Dataset contents
 
 ### 3.1 Components and observation units
-
-REWD-P is a collection of related files rather than a uniform table.
 
 | Component | Recorded inventory | Observation unit and role |
 |---|---|---|
@@ -59,7 +57,7 @@ City comparisons describe these small groups of monitored homes and cannot rank 
 
 The producer describes about 18 months of weather; the files cover 17 calendar months. [S1] An archive’s first and last timestamps do not mean every household is covered throughout.
 
-The period supports daily schedules and comparisons between seasons, but not a long-run national trend. Explaining a pattern by the calendar needs enough comparable days and must separate the calendar from weather and season.
+The records span several seasons but are too short for long-term trends. Weather and changes in routine can coincide.
 
 ### 3.4 Variables and measurement meaning
 
@@ -92,7 +90,7 @@ The project catalogue lists temperature, pressure, humidity, dew, precipitation,
 
 **Understandable units.** The data volume is large, but the units are homes, timestamps, channels, and city weather. The [reduction benchmark](REWD_P_Reduction_Analysis.md#size-and-speed) measures the cost of loading and plotting one home at two resolutions.
 
-REWD-P balanced these qualities best. The [alternative-dataset record](Unselected_Datasets_Legacy.md) gives the trade-offs for the five other candidates, none of which was found unusable.
+The [alternative-dataset record](Unselected_Datasets_Legacy.md) compares the five other candidates.
 
 ## 5. Recorded exploratory findings
 

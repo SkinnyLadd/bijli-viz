@@ -1,6 +1,6 @@
 # Data access
 
-REWD-P is published by the LUMS Energy Institute. The collection has three related components: household electricity measurements, household metadata, and city weather.
+The LUMS Energy Institute publishes REWD-P in three parts. The electricity archive contains meter readings, the workbook describes the homes and the weather archive covers their cities.
 
 ## Original sources
 
@@ -30,7 +30,7 @@ For manual setup, save `rewdp_dataset.zip`, `weather_dataset.zip`, and `metadata
 python scripts/setup_rewdp.py --local-only
 ```
 
-Download failures leave completed files available for another run. If verification fails for an existing file, move that file out of `data/raw/rewdp/` before retrying. If the publisher provides different bytes, investigate the release change before updating the pinned checksums.
+If a download fails, the next run reuses completed files. If verification fails for an existing file, move that file out of `data/raw/rewdp/` before retrying. If the publisher provides different bytes, investigate the release change before updating the pinned checksums.
 
 ## Inspect the local inventory
 

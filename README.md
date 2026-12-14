@@ -6,15 +6,15 @@ When do homes use the most electricity, and how much of a peak does an hourly av
 
 ## Findings
 
-- [Timing](docs/Daily_Timing_Analysis.md) — The typical profile peaked at 21:00 in winter and 01:00 in summer. At 04:00, relative load rose in 47 of 51 homes in the first week of Ramadan.
+- [Timing](docs/Daily_Timing_Analysis.md) — The typical profile peaked at 21:00 in winter and 01:00 in summer. In the first week of Ramadan, 47 of 51 homes showed a rise at 04:00 relative to their daily mean.
 - [Weather](docs/Visualization_Handoff.md#weather-association-view) — In five cities, median load in the hottest supported bins reached 1.55–2.37 times the household baseline. Season and temperature vary together.
 - [Peaks](docs/REWD_P_Reduction_Analysis.md#what-averaging-hides) — Hourly means hid a median 33.4% of the highest minute. Fifteen-minute blocks retained a median 85.6%.
 
-These findings describe the monitored homes. Recruitment is unknown.
+LUMS does not describe how it recruited these homes, so the findings apply to the sample.
 
 ## Team
 
-Ahsan Adil covered preparation and coverage, Jawad Alam handled reduction and peak analysis, and Maryam Riaz led visualization and presentation. See [assigned responsibilities](docs/PROJECT_CONTEXT.md#team-responsibilities).
+Ahsan Adil worked on data preparation and coverage. Jawad Alam handled reduction and peak analysis. Maryam Riaz led visualization and presentation. See [assigned responsibilities](docs/PROJECT_CONTEXT.md#team-responsibilities).
 
 ## Explore the charts
 
@@ -45,7 +45,7 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Daily timing analysis](docs/Daily_Timing_Analysis.md) | How load shifts by hour in Ramadan and in summer. |
 | [Decision log](docs/Decision_Log.md) | Every methodological choice, the alternative not taken, and the reason. |
 | [Visualization handoff](docs/Visualization_Handoff.md) | Tables, shared rules, and findings for each view. |
-| [Visualization design and ethics](docs/Report_Visualization_and_Ethics.md) | Design notes on why each chart and encoding, avoiding misleading representations, accessibility, ethics, and limits. |
+| [Visualization design and ethics](docs/Report_Visualization_and_Ethics.md) | Chart choices, visual encodings, accessibility, privacy and limits. |
 | [Technical report](report/bijli-viz-report.pdf) | When Pakistan’s homes peak. [LaTeX source](report/main.tex) and [build instructions](docs/Report_Outline.md#format). |
 | [Report outline](docs/Report_Outline.md) | Build instructions, sections and sources for the technical report. |
 | [Presentation outline](docs/Presentation_Outline.md) | Slide plan, speakers and timing, spoken script, practice questions, backup slides, and likely questions for the final presentation. |

@@ -5,7 +5,7 @@ Most views summarize the minute readings by hour. This section measures how much
 
 \subsection{Aggregation: minutes to hours}
 
-\paragraph{Size and speed} The hourly table is about one-sixtieth the length of the minute table (Table~\ref{tab:size}). A year of every home fits easily in memory and on screen at hourly resolution, whereas one home's year at minute resolution is a line of 525,600 points, far more than a chart can show distinctly.
+\paragraph{Size and speed} The hourly table is about one-sixtieth the length of the minute table (Table~\ref{tab:size}). A year's 525,600 minute readings for one home overlap on a single plot.
 
 \begin{table}[!htbp]
   \centering
@@ -26,7 +26,7 @@ Most views summarize the minute readings by hour. This section measures how much
   \end{tabular}
 \end{table}
 
-\paragraph{Peak loss} To measure the loss exactly, minute and hourly values must describe the same minutes, so the comparison uses only eligible hours (all 60 minutes valid) outside long zero runs: 458,065 hours. Each hour is split into clock-aligned blocks of 1, 5, 15, 30 and 60 minutes, and the highest block mean is what the hour would show if the data were stored at that resolution. Peak loss is $1 - \text{block peak} / \text{minute peak}$, computed for the 453,946 hours with a positive peak. Table~\ref{tab:windows} and Figure~\ref{fig:reduction} give the result.
+\paragraph{Peak loss} We compare the same minutes at every resolution. That leaves 458,065 hours with all 60 minutes valid and no overlap with a long zero run. Each hour is split into clock-aligned blocks of 1, 5, 15, 30 and 60 minutes, and the highest block mean is what the hour would show if the data were stored at that resolution. Peak loss is $1 - \text{block peak} / \text{minute peak}$, computed for the 453,946 hours with a positive peak. Table~\ref{tab:windows} and Figure~\ref{fig:reduction} give the result.
 
 \begin{table}[!htbp]
   \centering
@@ -49,7 +49,7 @@ Most views summarize the minute readings by hour. This section measures how much
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{reduction/reduction_comparison.png}
-  \caption{Left: minute readings against hourly means for H006 on 23 June 2024, the complete day whose loss is closest to the median among complete days. Right: the share of the minute peak kept as the window grows, across all homes.}
+  \caption{Left: minute readings against hourly means for H006 on 23 June 2024, chosen for its proximity to the median loss among complete days. Right: the share of the minute peak kept as the window grows, across all homes.}
   \label{fig:reduction}
 \end{figure}
 
@@ -62,7 +62,7 @@ Most views summarize the minute readings by hour. This section measures how much
 
 Because each minute value is itself an average (Section~\ref{sec:measures}), these losses are a lower bound on what averaging hides.
 
-\paragraph{When the loss is largest} Median loss ranges from 14.9\% to 53.1\% across hour-of-day and month cells (Figure~\ref{fig:heatmap}). It averages 49.6\% on winter days (December to February, 09:00 to 16:00) and 18.8\% on summer nights (May to September, 00:00 to 04:00). Between cities, the median home loses from 27.9\% (Skardu) to 41.3\% (Islamabad), but with nine or ten homes per city and wide spread inside each, these medians do not rank cities in general. A plausible reading, which we have not tested, is that summer nights are dominated by steady cooling loads while winter days mix short appliance bursts with a low base.
+\paragraph{When the loss is largest} Median loss ranges from 14.9\% to 53.1\% across hour-of-day and month cells (Figure~\ref{fig:heatmap}). It averages 49.6\% on winter days (December to February, 09:00 to 16:00) and 18.8\% on summer nights (May to September, 00:00 to 04:00). Between cities, the median home loses from 27.9\% (Skardu) to 41.3\% (Islamabad), but with nine or ten homes per city and wide spread inside each, these medians do not rank cities in general. Steady cooling loads could explain the smaller losses on summer nights. Short bursts above a low baseline could explain the winter pattern. We did not test either explanation.
 
 \begin{figure}[!htbp]
   \centering
@@ -73,7 +73,7 @@ Because each minute value is itself an average (Section~\ref{sec:measures}), the
 
 \subsection{Stratified sampling}
 
-The multivariate overview plots household-days against five variables: daily mean load, daily minute peak, peak-to-mean ratio, temperature and humidity. Plotting all 18,781 usable days would obscure dense clusters, and a simple random sample would follow each city's day count, which ranges from 2,822 (Lahore) to 3,602 (Karachi). The scatterplot matrix therefore draws 300 days from each of the five cities with usable weather, with a fixed seed (366) so the figure can be reproduced. One near-zero day is left off the logarithmic axes and the figure says so, which leaves 1,499 days (Figure~\ref{fig:splom}).
+The multivariate overview plots household-days against five variables: daily mean load, daily minute peak, peak-to-mean ratio, temperature and humidity. Plotting all 18,781 usable days would obscure dense clusters, and a simple random sample would follow each city's day count, which ranges from 2,822 (Lahore) to 3,602 (Karachi). The scatterplot matrix therefore draws 300 days from each of the five cities with usable weather, with a fixed seed (366) so the figure can be reproduced. The logarithmic plot omits one near-zero day, leaving 1,499 days (Figure~\ref{fig:splom}).
 
 \begin{figure}[!htbp]
   \centering
@@ -87,4 +87,4 @@ Daily minute peak rises with daily mean load (Spearman $\rho = 0.81$), while the
 \clearpage
 \subsection{Choosing a resolution}
 
-Hourly aggregation cuts the data about sixty-fold and suits questions about daily routines, seasons and weather, which is how Sections~\ref{sec:design} and~\ref{sec:insights} use it. It smooths short peaks, so any view about peaks needs minute detail or must say that hourly values understate them; the daily profile view (Section~\ref{sec:design}) shows both. Fifteen-minute blocks are a middle option: they keep 85.6\% of the typical peak with a fifteenth of the minute rows. We did not use principal component analysis: aggregation and sampling met the analytical need, and each of their costs can be measured, as above.
+Hourly aggregation reduces the row count about sixty-fold. We use it for routines, seasons and weather (Sections~\ref{sec:design} and~\ref{sec:insights}). For short peaks, the daily profile lets readers inspect the minutes behind an hourly bar. Fifteen-minute blocks retain a median 85.6\% of the peak with a fifteenth of the minute rows. Aggregation and sampling preserve familiar units and let us measure what we lose, so we did not use principal component analysis.

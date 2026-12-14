@@ -3,7 +3,7 @@
 
 \subsection{The portfolio}
 
-Table~\ref{tab:portfolio} lists the views. Each answers one question, and together they use quantitative, categorical and temporal variables, with city as a coarse spatial grouping. Five are interactive. Static figures are drawn with matplotlib and seaborn and interactive ones with Plotly, using the locked versions in the project environment. A portfolio page (\texttt{figures/index.html}) presents the views in walk-through order, each with its question, a checked finding, a caveat on its sample, and links to the available versions.
+The views in Table~\ref{tab:portfolio} combine quantitative, categorical and temporal variables. City gives a broad spatial grouping. We used matplotlib and seaborn for static figures and Plotly for the five interactive views. The portfolio (\texttt{figures/index.html}) gives each main chart a question, a finding and a note about its sample.
 
 \begin{table}[!htbp]
   \centering
@@ -33,9 +33,11 @@ The scripts share analysis rules and chart styles through \texttt{scripts/analys
 
 \subsection{Design choices for each view}
 
-\paragraph{Coverage} A household-by-day grid shows \emph{when} data is missing, not only how much, so differing monitoring periods and long gaps are visible at a glance. Each day's colour is the rule the analyses apply to it (usable, partial, long zero run, gap), so the chart shows exactly which days enter later comparisons. Hover gives each day's state and its usable hours.
+\paragraph{Coverage} A percentage cannot show whether a home missed a season or a few hours each week. The grid puts households in rows and dates in columns. Colour separates usable days, partial days, long zero runs and gaps. Hover reveals the state and usable hours for a day.
 
-\paragraph{Daily load profile with peak drill-down} Three linked panels show a home's typical 24-hour profile for a calendar month, one real day, and the 60 minutes of a selected hour (Figure~\ref{fig:profile}). A line suits the typical profile because hours are ordered and continuous. The real day draws hourly bars with the minute line over them, so the gap between the summary and the spikes it averages sits in one place. The hourly mean is a solid blue line, the hourly peak a dashed orange line, and the area between them is labelled as what hourly averaging hides; likely supply cuts are shaded grey, so readers can see which zeros fall in a suspected interruption. Selectors switch household and month, a switch moves between a typical day and the month's peak day, and clicking an hour opens its minutes. To limit what minute traces reveal about a home, the page carries minute detail only for two days per household-month, picked by rule: 1,350 days. On those days, the hourly mean hides a median 33.9\% of each hour's highest minute, close to the 33.4\% over all usable hours with a positive peak.
+\paragraph{Daily load profile with peak drill-down} Choose a home and calendar month to see its typical 24-hour profile (Figure~\ref{fig:profile}). A solid blue line tracks mean load and a dashed orange line tracks the mean of the hourly peaks. The shaded area between them shows what averaging hides.
+
+Switch between a typical day and the month's peak day. The minute trace over the hourly bars shows how long each spike lasted. Grey shading marks suspected interruptions. Click a bar to inspect all 60 minutes. To limit exposure of household routines, we include only those two examples per household-month, or 1,350 selections. The median peak loss in their 31,302 usable hours with positive peaks was 33.9\%, close to 33.4\% across the full comparison.
 
 \begin{figure}[!htbp]
   \centering
@@ -55,6 +57,7 @@ The scripts share analysis rules and chart styles through \texttt{scripts/analys
   \label{fig:households}
 \end{figure}
 
-\paragraph{Weather association} One panel per city shares a temperature axis, and each panel shows the median day in each 2~°C bin with a band for the middle 50\% of days (Figure~\ref{fig:weather}). A scatter of 16,357 household-days would overplot, and a fitted curve would imply a form the data cannot support; bins with fewer than 30 days are left as gaps. Load is shown relative to each home's own median day, so homes that differ about 45-fold share one scale and the chart compares days relative to each home’s baseline. One dropdown switches between temperature and dew point and between relative load and kW. Weather is joined by day, never by hour, because the weather hour labels most likely mark the end of each interval.
+\newpage
+\paragraph{Weather association} One panel per city shares a temperature axis, and each panel shows the median day in each 2~°C bin with a band for the middle 50\% of days (Figure~\ref{fig:weather}). A scatter of 16,357 household-days would overplot, and a fitted curve would imply a form the data cannot support; bins with fewer than 30 days are left as gaps. Dividing by each home's median day puts homes whose typical loads differ about 45-fold on one scale. One dropdown switches between temperature and dew point and between relative load and kW. Weather is joined by day, never by hour, because the weather hour labels most likely mark the end of each interval.
 
-\paragraph{Daily timing, overview and copied days} The daily timing chart divides each home's hourly load by its mean daily load for the period and takes the median home, so large and small homes count equally, and pairs winter with summer and the week before Ramadan with its first week on the same axes (Figure~\ref{fig:timing}). The overview draws one line per home over its monitoring period, and the copied-days chart overlays two months so the identical stretch is plain.
+\paragraph{Daily timing, overview and copied days} We divide each home's hourly load by its mean daily load for the period and take the median across homes. This gives each home equal weight. Shared axes make it easier to compare winter with summer and the week before Ramadan with its first week (Figure~\ref{fig:timing}). The overview draws one line per home over its monitoring period, and the copied-days chart overlays two months so the identical stretch is plain.

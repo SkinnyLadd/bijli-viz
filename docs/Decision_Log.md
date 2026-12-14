@@ -1,12 +1,12 @@
 # Decision log
 
-Every methodological choice in the project, with the alternative not taken and the reason. Use it to prepare the presentation and the report: each row should be explainable by any team member. The linked document holds the full rule and its evidence; this log only indexes it.
+Each row records a choice, the alternative we considered and the evidence behind our decision. Follow the link for the full method.
 
 ## Dataset and scope
 
 | Decision | Instead of | Reason | Details |
 |---|---|---|---|
-| Use REWD-P | Five other candidate datasets | Local relevance, minute-level depth, real preparation problems, and a natural reduction question. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#4-why-rewd-p-was-selected), [alternatives](Unselected_Datasets_Legacy.md) |
+| Use REWD-P | Five other candidate datasets | Minute readings let us measure what averaging hides in Pakistani homes. The raw files also needed cleaning. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#4-why-rewd-p-was-selected), [alternatives](Unselected_Datasets_Legacy.md) |
 | Analyse 59 households | The 60 the publisher advertises | Only 59 distinct households exist in both the electricity files and the metadata. | [Selection report](REWD_P_Dataset_and_Selection_Report.md#32-geographic-coverage) |
 | Describe associations, not causes | Causal claims about weather or outages | 59 monitored homes and observational data cannot separate weather from season, household, and schedule. | [Project context](PROJECT_CONTEXT.md#scope) |
 | Use the PRECON paper (Nadeem and Arshad, 2019) as supporting evidence for meter behaviour and metadata definitions | Treating it as REWD-P documentation, or ignoring it | Same LUMS group, same metadata fields and whole-house column name, but the REWD-P pages do not cite it and REWD-P recruitment is undocumented; claims based on it say "consistent with", not "confirmed". | [Sources, S3](REWD_P_Dataset_and_Selection_Report.md#sources) |

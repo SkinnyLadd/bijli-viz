@@ -1,7 +1,5 @@
 # Repository workflow
 
-This guide is for contributors working in an editor, Codex, or Claude Code.
-
 ## Read the repository
 
 Start with [README.md](../README.md), [CONVENTIONS.md](../CONVENTIONS.md), and [project context](PROJECT_CONTEXT.md). Consult the [dataset report](REWD_P_Dataset_and_Selection_Report.md) for measurement meaning and the [project statement](../references/Project_Statement.pdf) for assessment requirements.
@@ -22,7 +20,7 @@ Inspect local files before a data-dependent task. Use the [data access instructi
 4. Run appropriate checks and report their actual results.
 5. Update affected documentation and PDF exports, check links, and review the diff.
 
-If an input is missing or a feature cannot be finished, state the specific blocker and leave the unfinished behavior out of the interface and the documentation, as the complete-feature and no-overengineering rules in CONVENTIONS.md require.
+If a missing input or another blocker prevents completion, explain what stopped the work. Keep unfinished features out of the interface and documentation.
 
 ## Starting instruction for a coding agent
 
