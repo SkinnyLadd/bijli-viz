@@ -29,4 +29,4 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Project statement](references/Project_Statement.pdf) | Official assessment requirements and rubric. |
 | [Course outline](references/Course_Outline_DS366.docx) | Course scope and learning context. |
 
-For coding agents, [AGENTS.md](AGENTS.md) provides the reading order. [CLAUDE.md](CLAUDE.md) imports that same guidance. Begin at the repository root and follow [CONVENTIONS.md](CONVENTIONS.md).
+Coding agents start at the repository root with [AGENTS.md](AGENTS.md), which [CLAUDE.md](CLAUDE.md) imports, and follow [CONVENTIONS.md](CONVENTIONS.md).

@@ -9,7 +9,7 @@
 
 The project concerns electricity demand, household differences, daily patterns, weather relationships, and peaks in monitored Pakistani homes. The [dataset report](REWD_P_Dataset_and_Selection_Report.md) describes the collection and explains its selection. The [alternatives document](Unselected_Datasets_Legacy.md) records why five other directions were not chosen.
 
-The aim is an explainable visualization project with substantive analysis and a coherent narrative. The sample does not support national household estimates or causal claims about weather, outages, or bill savings without additional evidence.
+The sample does not support national household estimates or causal claims about weather, outages, or bill savings without additional evidence.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ The [project statement](../references/Project_Statement.pdf) is authoritative. T
 | Team and presentation | 10%; meaningful participation and confident explanation by all three members. |
 | Assessed outputs | A 15–20-page technical report and a presentation. The statement sets 12–15 minutes; the instructor has since limited it to 5–6 core slides and 5–6 minutes of speaking. |
 
-These are assessment requirements, not claims of implemented functionality. The selected collection combines electricity, metadata, and weather; an individual two-column meter file is not the whole dataset. Aggregation is allowed, and every reduced chart table need not contain 10,000 rows.
+The 10,000-record minimum applies to the whole collection (electricity, metadata, and weather), not to one two-column meter file. Aggregation is allowed, so a reduced chart table may have fewer rows.
 
 ## Team responsibilities
 
@@ -36,13 +36,21 @@ These are assessment requirements, not claims of implemented functionality. The 
 | Jawad Alam — Data reduction and peak analysis | Compare minute peaks and hourly means over the same eligible household-hours. Measure the row-count reduction and quantify how much hourly averaging lowers visible peaks. Deliver a runnable analysis, one comparison visualization, and the report’s reduction section. |
 | Maryam Riaz — Visualization and presentation | Integrate the six-view portfolio and own the interactive daily load profile and peak drill-down, a household comparison, and a weather association view at daily resolution under the [analysis decisions](#analysis-decisions). Lead visual design, accessibility, and the presentation walkthrough. |
 
-Ahsan validates the preprocessing on one household before building the full release. Jawad and Maryam use the same verified release to work in parallel. Jawad compares minutes and hourly summaries over the same eligible hours. Maryam uses the hourly profile and matching minute detail for the local demo. The [preprocessing guide](REWD_P_Preprocessing.md) defines the handoff tables and their coverage rules.
+Ahsan validates the preprocessing on one household before building the full release. Jawad and Maryam then work in parallel from the same verified release; Maryam uses the hourly profile and matching minute detail for the local demo. The [preprocessing guide](REWD_P_Preprocessing.md) defines the handoff tables and their coverage rules.
 
-All three members select two or three verified findings, write the narrative together, and present their own contributions. Deliver six distinct views, at least two meaningfully interactive, and document the cleaning changes and the trade-off introduced by aggregation in the report.
+All three members pick two or three verified findings, write the narrative together, and present their own work.
 
 ## Repository contents
 
-The repository contains documentation, recorded dataset findings, official course references, and commands to acquire and preprocess the pinned REWD-P release, the [data reduction analysis](REWD_P_Reduction_Analysis.md) and [coverage view](REWD_P_Preprocessing.md#coverage) with their figures, zero-run tags from `scripts/classify_zero_runs.py`, shared analysis rules in `scripts/analysis_common.py`, and a [visualization handoff](Visualization_Handoff.md). The raw files, inventory, and cleaned Parquet tables live in the local data directory. [Data access](../data/DATA_ACCESS.md) documents acquisition and verification.
+The repository holds:
+
+- documentation, recorded dataset findings, and official course references;
+- commands to acquire and preprocess the pinned REWD-P release;
+- the [data reduction analysis](REWD_P_Reduction_Analysis.md) and [coverage view](REWD_P_Preprocessing.md#coverage), with their figures;
+- zero-run tags from `scripts/classify_zero_runs.py` and shared analysis rules in `scripts/analysis_common.py`;
+- a [visualization handoff](Visualization_Handoff.md).
+
+The raw files, inventory, and cleaned Parquet tables stay in the local data directory; [data access](../data/DATA_ACCESS.md) documents acquisition and verification.
 
 ## Analysis decisions
 
@@ -150,7 +158,7 @@ The weather association view compares household-days with city-days. A household
 
 ### Skardu weather
 
-The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,357 household-days across 50 households.
+The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). Published January climate averages for Skardu are also far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,357 household-days across 50 households.
 
 ### Uneven coverage
 
@@ -167,8 +175,8 @@ The evidence for this choice compares city means of daily load under three optio
 - Comparable appliance channels and combined circuits. Household metadata definitions are not published for REWD-P; the PRECON survey defines the same fields (see [household metadata](REWD_P_Preprocessing.md#household-metadata)).
 - The effect of conflicting timestamps and unequal coverage on particular comparisons.
 
-These are limits on interpreting the data. Record a resolution only when supporting evidence exists. Maintain the distinction between power and energy, missing and zero values, and monitored and unmonitored appliances.
+Record a resolution only when evidence supports it. Keep power and energy, missing and zero values, and monitored and unmonitored appliances distinct.
 
 ## Working rules
 
-[CONVENTIONS.md](../CONVENTIONS.md) governs documentation, development, verification, and visualization. Team members share responsibility for interpreting findings and understanding the implementation. Use source attribution and follow the instructor's applicable academic-integrity requirements.
+[CONVENTIONS.md](../CONVENTIONS.md) governs documentation, development, verification, and visualization. The whole team owns the interpretation of findings and must understand the implementation. Attribute sources and follow the instructor's academic-integrity requirements.

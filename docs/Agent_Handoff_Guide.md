@@ -1,6 +1,6 @@
 # Repository workflow
 
-This guide applies to contributors using an editor, Codex, or Claude Code. The repository files provide the shared project context.
+This guide is for contributors working in an editor, Codex, or Claude Code.
 
 ## Read the repository
 
@@ -10,9 +10,9 @@ Start with [README.md](../README.md), [CONVENTIONS.md](../CONVENTIONS.md), and [
 
 ## Open the project
 
-Open the repository root in your editor. For an installed and authenticated terminal client, run either `codex` or `claude` from that directory. Keep the root instruction files alongside README.md.
+Open the repository root in your editor, or run `codex` or `claude` there once the client is installed and signed in. Keep the root instruction files beside README.md.
 
-Inspect local files before a data-dependent task. Use the [data access instructions](../data/DATA_ACCESS.md) to acquire and verify the pinned inputs. Local ignored data do not travel with a Git clone or automatically appear in another execution environment.
+Inspect local files before a data-dependent task. Use the [data access instructions](../data/DATA_ACCESS.md) to acquire and verify the pinned inputs. Git-ignored data does not travel with a clone or appear in another environment.
 
 ## Perform a scoped change
 
@@ -22,7 +22,7 @@ Inspect local files before a data-dependent task. Use the [data access instructi
 4. Run appropriate checks and report their actual results.
 5. Update affected documentation and PDF exports, check links, and review the diff.
 
-If required inputs are missing or a feature cannot be completed, describe the specific limitation. Keep unavailable behavior out of the delivered interface and capability descriptions. Follow the complete-feature and no-overengineering rules in CONVENTIONS.md.
+If an input is missing or a feature cannot be finished, state the specific blocker and leave the unfinished behavior out of the interface and the documentation, as the complete-feature and no-overengineering rules in CONVENTIONS.md require.
 
 ## Starting instruction for a coding agent
 
@@ -39,6 +39,6 @@ where the change affects it. Do not invent data, execution results, or features.
 
 ## Keep changes understandable
 
-Use focused commits and Git history for change tracking. When changing tools or contributors, use the intended branch and review its current files. If work is concurrent, separate changes through branches or worktrees and review them before combining them.
+Track changes through focused commits. When switching tools or contributors, check out the intended branch and review its current files. Keep concurrent work on separate branches or worktrees, and review it before combining.
 
 Keep shared rules in CONVENTIONS.md, current scope in PROJECT_CONTEXT.md, and dataset detail in the dataset report. Explain methods clearly enough that each team member can defend the observations, comparisons, and limitations.
