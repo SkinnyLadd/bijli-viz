@@ -1,0 +1,54 @@
+\section{Reproducing the analysis}
+\label{app:reproduce}
+
+Run these commands from the repository root with uv installed \citep{software}. Setup verifies the publisher's files. Preprocessing needs a new destination. If the verified v4 folder already exists, skip the preprocessing line. The audit and manifest are in \texttt{data/processed/v4/}.
+
+\begin{lstlisting}
+uv python install 3.14
+uv sync --locked
+uv run --locked python scripts/setup_rewdp.py
+uv run --locked python -m scripts.preprocess_rewdp
+uv run --locked python -m unittest discover -s tests
+uv run --locked python -m scripts.print_cleaning_examples
+uv run --locked python -m scripts.check_measurement_definitions
+uv run --locked python -m scripts.check_minute_readings
+uv run --locked python -m scripts.classify_zero_runs
+uv run --locked python -m scripts.analyze_reduction
+uv run --locked python -m scripts.analyze_daily_timing
+uv run --locked python -m scripts.plot_dataset_overview
+uv run --locked python -m scripts.plot_copied_days
+uv run --locked python -m scripts.plot_coverage
+uv run --locked python -m scripts.plot_reduction
+uv run --locked python -m scripts.plot_daily_profile
+uv run --locked python -m scripts.plot_household_comparison
+uv run --locked python -m scripts.plot_daily_timing
+uv run --locked python -m scripts.plot_weather_association
+\end{lstlisting}
+
+\section{Opening the interactive figures}
+\label{app:interactive}
+
+Create the archive from the repository root with \texttt{python -m zipfile -c figures.zip figures}. Extract it, open a terminal in the folder containing \texttt{figures/} and run the command below. Visit \url{http://localhost:8000/} with internet access for Plotly. Open the daily profile, select a home and month, then click an hour to see its minutes. Press Ctrl+C in the terminal to stop the server.
+
+\begin{lstlisting}
+python -m http.server --bind 127.0.0.1 -d figures 8000
+\end{lstlisting}
+
+\section{Main decisions}
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Decision & Reason \\
+\midrule
+Require complete hours & A missing minute could contain the peak. \\
+Allow four missing hours per day & Retain homes with gaps while covering most of the day. \\
+Exclude extended zero runs & Their cause is unknown and they can dominate a home's median. \\
+Join weather by date & The two sources may label opposite ends of an hour. \\
+\bottomrule
+\end{tabularx}
+
+\section{Assigned responsibilities}
+
+\textbf{Ahsan Adil} was responsible for acquisition, preparation, the coverage grid and cleaning audit.
+\textbf{Jawad Alam} was responsible for aggregation, peak comparisons and the reduction section.
+\textbf{Maryam Riaz} was assigned visual design, interactive profiles, household and weather comparisons, accessibility and the presentation walkthrough. All three shared responsibility for the interpretation and presentation.

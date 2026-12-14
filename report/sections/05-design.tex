@@ -1,0 +1,60 @@
+\section{Visualization design}
+\label{sec:design}
+
+\subsection{The portfolio}
+
+Table~\ref{tab:portfolio} lists the views. Each answers one question, and together they use quantitative, categorical and temporal variables, with city as a coarse spatial grouping. Five are interactive. Static figures are drawn with matplotlib and seaborn and interactive ones with Plotly, using the locked versions in the project environment. A portfolio page (\texttt{figures/index.html}) presents the views in walk-through order, each with its question, a checked finding, a caveat on its sample, and links to the available versions.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{The visualization portfolio. Interactive views are HTML files in \texttt{figures/} (Appendix~\ref{app:interactive}).}
+  \label{tab:portfolio}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}LL c@{}}
+    \toprule
+    View & Question & Chart & Interactive \\
+    \midrule
+    Coverage & Which household-days can the analyses use? & Household-by-day state grid (Fig.~\ref{fig:coverage}) & Yes \\
+    Daily load profile with peak drill-down & What does a typical day look like, and what does the hourly view hide? & Linked line, bar-and-line and minute line charts (Fig.~\ref{fig:profile}) & Yes \\
+    Minute versus hourly peaks & How much of the peak does hourly averaging hide? & Example day; peak kept by window (Fig.~\ref{fig:reduction}) & Yes \\
+    Peak loss by hour and month & When does averaging hide the most? & Heatmap (Fig.~\ref{fig:heatmap}) & No \\
+    Household comparison & How much do homes differ, and what goes with higher demand? & Dot-and-range rows with a coverage strip; scatter against air conditioners (Fig.~\ref{fig:households}) & Yes \\
+    Weather association & How does daily use move with temperature and dew point? & Small multiples of binned medians with bands (Fig.~\ref{fig:weather}) & Yes \\
+    Daily timing & When in the day do homes peak, by season and in Ramadan? & Paired 24-hour profiles (Fig.~\ref{fig:timing}) & No \\
+    Dataset overview; copied days & What was monitored; what the copies look like & Interval lines (Fig.~\ref{fig:overview}); overlaid months (Fig.~\ref{fig:copied}) & No \\
+    Supporting views & Peak loss by city; relationships between variables & Strip chart; two scatterplot matrices (Fig.~\ref{fig:splom}) & No \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Rules shared by every view}
+
+The scripts share analysis rules and chart styles through \texttt{scripts/analysis\_common.py}, and the copied-days view reads the original file because the release masks both copies. Blue (\#257DE0) is the main series and orange (\#F47230) the comparison; six fixed city colours, checked for colour-vision deficiency, are used only on lines and adjacent rows. Load bars start at zero. Gaps mark missing values. Captions and source notes identify the data behind each comparison.
+
+\subsection{Design choices for each view}
+
+\paragraph{Coverage} A household-by-day grid shows \emph{when} data is missing, not only how much, so differing monitoring periods and long gaps are visible at a glance. Each day's colour is the rule the analyses apply to it (usable, partial, long zero run, gap), so the chart shows exactly which days enter later comparisons. Hover gives each day's state and its usable hours.
+
+\paragraph{Daily load profile with peak drill-down} Three linked panels show a home's typical 24-hour profile for a calendar month, one real day, and the 60 minutes of a selected hour (Figure~\ref{fig:profile}). A line suits the typical profile because hours are ordered and continuous. The real day draws hourly bars with the minute line over them, so the gap between the summary and the spikes it averages sits in one place. The hourly mean is a solid blue line, the hourly peak a dashed orange line, and the area between them is labelled as what hourly averaging hides; likely supply cuts are shaded grey, so readers can see which zeros fall in a suspected interruption. Selectors switch household and month, a switch moves between a typical day and the month's peak day, and clicking an hour opens its minutes. To limit what minute traces reveal about a home, the page carries minute detail only for two days per household-month, picked by rule: 1,350 days. On those days, the hourly mean hides a median 33.9\% of each hour's highest minute, close to the 33.4\% over all usable hours with a positive peak.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{daily_profile/daily_profile.png}
+  \caption{Daily load profile view for H002: typical January and June days, and a June day at minute resolution.}
+  \label{fig:profile}
+\end{figure}
+
+\paragraph{Minute versus hourly peaks; peak-loss heatmap} Figure~\ref{fig:reduction} pairs a complete day with the distribution across homes. The interactive version adds one line per city: clicking a city in the legend shows or hides it, and hover gives the value and the number of household-hours behind it. The heatmap puts hour of day against month because the loss depends on both, and a sequential single-hue scale reads as ``more'' without implying a midpoint.
+
+\paragraph{Household comparison} Each home has one row: a dot for its median daily load and a bar for its spread, grouped by city and sorted within it (Figure~\ref{fig:households}). The range shows variation that a single bar would hide. An adjacent strip counts usable days. Diamonds identify solar homes and hollow markers indicate low coverage. The monthly filter includes homes with at least seven usable days (50 to 56 homes). The full-period view ranks homes by the median of their monthly medians.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{household_comparison/household_comparison.png}
+  \caption{Household comparison: each home's median daily load with its monthly range and usable days, and median load against air conditioners.}
+  \label{fig:households}
+\end{figure}
+
+\paragraph{Weather association} One panel per city shares a temperature axis, and each panel shows the median day in each 2~°C bin with a band for the middle 50\% of days (Figure~\ref{fig:weather}). A scatter of 16,357 household-days would overplot, and a fitted curve would imply a form the data cannot support; bins with fewer than 30 days are left as gaps. Load is shown relative to each home's own median day, so homes that differ about 45-fold share one scale and the chart compares days relative to each home’s baseline. One dropdown switches between temperature and dew point and between relative load and kW. Weather is joined by day, never by hour, because the weather hour labels most likely mark the end of each interval.
+
+\paragraph{Daily timing, overview and copied days} The daily timing chart divides each home's hourly load by its mean daily load for the period and takes the median home, so large and small homes count equally, and pairs winter with summer and the week before Ramadan with its first week on the same axes (Figure~\ref{fig:timing}). The overview draws one line per home over its monitoring period, and the copied-days chart overlays two months so the identical stretch is plain.

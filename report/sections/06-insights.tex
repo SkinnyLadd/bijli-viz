@@ -1,0 +1,35 @@
+\clearpage
+\section{Insights}
+\label{sec:insights}
+
+\subsection{Summer nights and the pre-dawn rise in Ramadan}
+
+For each home, we divide the mean at each hour by the mean daily load over the same period. Taking the median of those ratios gives every home equal weight. For the 52 homes with at least 30 usable days in both winter (December to February) and summer (June to August), the typical home's highest hour moves from 21:00 in winter (1.22 times its average hour) to 01:00 in summer (1.20). Between 00:00 and 04:59 the median home runs at 0.73 of its daily mean in winter and 1.14 in summer; relative night load is higher in summer in 49 of 52 homes, by a median of 43.9 percentage points of the daily mean. In summer every city except Skardu peaks between 22:00 and 01:00.
+
+Ramadan 2024 began in Pakistan on 12 March \citep{app-ramadan} and Eid al-Fitr on 10 April \citep{app-eid}. Comparing the first week of fasting (12--18 March) with the week before (5--11 March), we required four usable days per week. Relative load at 04:00 rose in 47 of 51 homes, by a median of 34.8 percentage points of their daily mean (Figure~\ref{fig:timing}). That is the hour of sehri, the meal before the fast. Over the whole month against the four weeks before, with eight usable days required in each period, 45 of 53 homes showed a rise at 04:00. Evening hours change inconsistently, so we claim nothing about iftar.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{daily_timing/daily_timing.png}
+  \caption{The typical home's day, noon to noon: winter against summer, and the week before Ramadan against its first week.}
+  \label{fig:timing}
+\end{figure}
+
+\emph{Limits.} These are associations: school terms, holidays and weather change with the calendar. Profiles use hourly means, so each peak identifies an hour and can hide a sharper rise within it. Skardu's profiles rest on six homes and frequent likely supply cuts. \emph{For planners:} test peak-hour windows and load-shedding schedules against midnight in summer and 03:00--05:00 in Ramadan.
+
+\subsection{Higher loads on hot days}
+
+Across 16,357 household-days in 50 homes (Skardu excluded, Section~\ref{sec:cleaning}), a home's load relative to its own median day rises with daily mean temperature in every city (Figure~\ref{fig:weather}). Spearman rank correlations run from 0.52 (Lahore) to 0.83 (Karachi), and with dew point from 0.40 to 0.74. In the hottest bin with at least 30 days, the median relative load ranges from 1.55 (Islamabad) to 2.37 (Peshawar) times the household baseline.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{weather_association/weather_association.png}
+  \caption{Load relative to each home's median day against daily mean temperature and dew point, five cities. Line: median day in each 2~°C bin; band: middle 50\% of days.}
+  \label{fig:weather}
+\end{figure}
+
+Homes also differ in level. The median of monthly medians ranges from 0.05~kW (H059) to 2.09~kW (H012), about 45-fold. Air conditioners have the strongest rank correlation with it (0.62), followed by ceiling fans (0.56), LED bulbs (0.49) and covered area (0.47). These attributes rise together, so no single one is shown to cause demand. \emph{Limits.} Season, holidays and day length move with temperature. \emph{For planners:} test whether local temperature forecasts improve demand forecasts.
+
+\subsection{Hourly averages hide a third of the typical peak}
+
+Section~\ref{sec:reduction} showed that an hourly mean keeps a median 66.6\% of the hour's minute peak, and fifteen-minute blocks keep 85.6\%. Across usable days, the highest hourly mean is a median 43.7\% below the day’s highest minute. Since each minute is already an average, instantaneous peaks may be higher. \emph{For planners:} store smart-meter data at intervals of 15 minutes or less.

@@ -38,8 +38,8 @@ The [analysis script](../scripts/analyze_reduction.py) writes its tables and `su
 | Parquet file size | 260.7 MB | 11.4 MB | 23× |
 | One household-year (H001): rows | 525,600 | 8,760 | 60× |
 | One household-year: in-memory frame | 8.02 MB | 0.13 MB | 62× |
-| One household-year: load time | 0.050 s | 0.007 s | ~7× |
-| One household-year: line-plot draw time | 0.40 s | 0.16 s | ~3× |
+| One household-year: load time | 0.0717 s | 0.0158 s | ~4.5× |
+| One household-year: line-plot draw time | 0.5645 s | 0.1894 s | ~3× |
 
 Times are medians of five runs on one Windows 11 laptop with Python 3.14 and vary between runs and machines. The row and memory ratios do not. The practical gain is that a year of every household fits comfortably in memory and on screen at hourly resolution; at minute resolution, a single year-long line holds 525,600 points, far more than a chart can show distinctly.
 

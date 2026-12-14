@@ -1,0 +1,214 @@
+\section{Data preparation and cleaning}
+\label{sec:cleaning}
+
+\subsection{Pipeline}
+
+One script, \texttt{scripts/preprocess\_rewdp.py}, turns the downloaded files into a cleaned release of five Parquet tables: household-minute readings (30,376,153 rows), household-hour summaries (515,786 rows), households, household metadata, and city weather (74,736 rows). The source files are pinned by size and SHA-256 checksum, so every build reads the same bytes, and the Python environment is locked. Each build writes to a new folder with a manifest of its inputs and code and an audit of every count, and it stops rather than guess when the input changes: a new category, a changed set of columns, or two different files claiming the same home. The rules below are those of release v4, and Table~\ref{tab:audit} follows the rows through it.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{From the original files to the cleaned release (v4).}
+  \label{tab:audit}
+  \small
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Stage & Count \\
+    \midrule
+    Rows across 69 original electricity files & 35,734,531 \\
+    Rows after removing 10 byte-identical copies & 30,707,062 \\
+    Rows excluded for timestamps off the minute boundary & 9 \\
+    Excess rows combined within repeated household-minute keys & 330,900 \\
+    Published household-minute rows & 30,376,153 \\
+    \quad of which have a valid load & 29,227,756 \\
+    \quad stored as \texttt{no\_read} (0~kW with every sub-circuit blank) & 427,291 \\
+    \quad stored as \texttt{repeated} (copied days) & 34,560 \\
+    Published household-hour bins & 515,786 \\
+    \quad eligible for comparison (all 60 minutes valid) & 474,388 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Missing values}
+
+Filling a missing minute with zero would lower the estimated load whenever the home was using electricity. Each minute in the release carries a quality flag: \texttt{valid}, \texttt{missing}, \texttt{conflict}, \texttt{no\_read} or \texttt{repeated}.
+
+\begin{itemize}
+  \item \textbf{Absent minutes} stay as gaps. Every hour in a home's monitored span is still published, with counts of expected, observed and valid minutes, so gaps stay visible to every analysis.
+  \item \textbf{Disagreeing readings.} When one minute appears more than once with the same value, the copies are merged. When the values disagree (7,771 minutes), we store the load as missing and flag it \texttt{conflict}.
+  \item \textbf{Readings never taken.} A whole-house 0 whose sub-circuits are all blank gives us no evidence that the meter took a reading. We store these 427,291 minutes as missing (\texttt{no\_read}). The rule reclassified a run of 102,176 such minutes in H050, 70.96 days from 16 March to 25 May 2024, which an earlier release had counted as zero use (Table~\ref{tab:snap-noread}).
+  \item \textbf{Hours stamped at minute 00.} In 5,338 hours across three homes the export lost the minutes of some hours, so 38 to 60 readings share one minute key: 389 hours in H018, 2,921 in H053 and 2,028 in H058. We cannot recover the minute order. The conflicting values stay missing (Table~\ref{tab:snap-hour}).
+  \item \textbf{Copied days.} We check complete days with at least 100 distinct values so that flat days cannot trigger the rule. Twelve days of H039 appear twice, as 15--26 May and 15--26 August 2024, identical in all 17,280 minutes, while none of the 4,320 minutes after the copies match (Figure~\ref{fig:copied}). Nothing in the data shows which date is real, so both copies, 34,560 minutes, are stored as missing (\texttt{repeated}). Only H039 has such days.
+  \item \textbf{Eligible hours.} An hour enters comparisons only when all 60 of its minutes are valid, so minute and hourly values always describe the same minutes: 474,388 of 515,786 hours qualify.
+\end{itemize}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Before and after: H050’s longest no-read run begins. Sub-circuit values are rounded.}
+  \label{tab:snap-noread}
+  \small
+  \footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrlrll@{}}
+    \toprule
+    \multicolumn{3}{@{}l}{Original file} & \multicolumn{3}{l@{}}{Release} \\
+    \cmidrule(r){1-3}\cmidrule(l){4-6}
+    Time & Usage (kW) & Four sub-circuits & \texttt{load\_kw} & \texttt{quality} & \texttt{circuit\_state} \\
+    \midrule
+    2024-03-16 01:02 & 0.774149999 & 0.0044, 0.4706, 0.0008, 0.0030 & 0.77415 & valid & some\_load \\
+    2024-03-16 01:03 & 0.7736 & 0.0047, 0.4697, 0.0009, 0.0036 & 0.77360 & valid & some\_load \\
+    2024-03-16 01:04 & 0 & NA, NA, NA, NA & missing & no\_read & blank \\
+    2024-03-16 01:05 & 0 & NA, NA, NA, NA & missing & no\_read & blank \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Before and after: H018, 31 July 2024, 01:00 to 01:59.}
+  \label{tab:snap-hour}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lL@{}}
+    \toprule
+    Original file & 60 rows stamped 01:00, with 60 different readings from 0.319 to 0.332~kW and live sub-circuits; then 59 rows stamped 01:01 to 01:59, each reading 0 with all five sub-circuits NA. \\
+    Release & 01:00 is one \texttt{conflict} minute built from 60 source rows, with its load missing; 01:01 to 01:59 are 59 \texttt{no\_read} minutes. The hour has no valid minute and is not eligible. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{data_issues/copied_days.png}
+  \caption{H039's load in May and August 2024 drawn on one axis. From the 15th to the 26th the two months coincide minute for minute; afterwards they split.}
+  \label{fig:copied}
+\end{figure}
+
+The following line in \texttt{clean\_minutes()} in \texttt{scripts/preprocess\_rewdp.py} flags these minutes.
+
+\begin{lstlisting}[language=Python]
+no_read = load.eq(0) & states.eq("blank")
+\end{lstlisting}
+
+\subsection{Redundant and derivable attributes}
+
+\begin{itemize}
+  \item \textbf{Duplicate files.} Ten electricity files are byte-identical copies of others (5,027,469 rows). One copy of each is kept, and the build stops if two different files claim the same home.
+  \item \textbf{Repeated keys.} 330,900 excess rows repeat a household-minute key already present; they are combined into one minute each, as described above.
+  \item \textbf{Columns not released.} The electricity files use 96 distinct column labels besides the timestamp, most of them sub-circuit and appliance channels that differ from home to home. The charts compare whole-house load, so the release keeps only the channels’ state in each minute (\texttt{circuit\_state}), which is what separates a no-read from a real zero. The solar generation channels of H028 and H029 and the metadata's free-text \texttt{Room Dimensions} are also left out.
+  \item \textbf{Derivable columns.} The weather field \texttt{solar\_energy} approximates \texttt{solar\_radiation} multiplied by $3{,}600/10^6$ (the median ratio is 1.000). It is kept as published, and no view uses it. Total residents should equal permanent plus temporary residents, but the two differ in two homes, so neither is derived from the other.
+\end{itemize}
+
+\subsection{Outliers}
+
+We found no basis for trimming high readings. The highest valid reading is 18.90~kW (H026), only 53 minutes exceed 15~kW, and no reading is negative. No home's maximum is more than 6.37 times its own 99.9th percentile (H059: 3.71~kW against 0.58~kW). Short spikes of that kind are exactly what Section~\ref{sec:reduction} measures, so trimming them would remove the subject of the analysis. We flag prolonged zero runs separately (Section~\ref{sec:zeros}).
+
+\subsection{Inconsistent categories}
+
+The three whole-house column names in the source files (\texttt{Usage (kW)}, \texttt{Usage..kW.}, \texttt{Usage\_kW}) all become \texttt{load\_kw}, and city names are trimmed and title-cased. The metadata workbook's free text has 55 distinct values across ten text fields (nine categories and one device count), which map to 41 labels through an explicit table; Table~\ref{tab:snap-meta} shows the labels written more than one way. An unmapped value stops the build, so a new spelling is never silently guessed. Values that conflict with each other are kept as published and documented, because the workbook gives no basis for correcting them: H012 is missing 30 of its 43 fields, the age groups add up to permanent residents in only 52 of 58 homes, and \texttt{covered\_area} has no stated unit.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Metadata labels written more than one way in the workbook, with the number of homes using each spelling.}
+  \label{tab:snap-meta}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}Ll@{}}
+    \toprule
+    Field & Workbook spellings (homes) & Label \\
+    \midrule
+    ceiling & Fall Ceiling (10), Fall Celling (4), Fal Ceiling (1) & \texttt{false\_ceiling} \\
+    roof & Cemented (45), Cemeted (3) & \texttt{cemented} \\
+    roof & Solar Covered (3), solar Panel (1) & \texttt{solar\_panels} \\
+    grid connection & 3 phase (11), 3 Phase (11) & \texttt{three\_phase} \\
+    tenure & Rented (7), Residing as tenant (1) & \texttt{rented} \\
+    exterior wall & Cement (2), White Cement (1), Cemented (1), Plaster (1) & \texttt{cement\_plaster} \\
+    exterior wall & Painted (44), ``Cemented, Light blue paint'' (1), ``Cemented, grey paint'' (1) & \texttt{painted} \\
+    doors, flooring, interior wall & differences of capital letters only & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Zero readings and supply cuts}
+\label{sec:zeros}
+
+A whole-house reading of 0 can mean several things, and the sub-circuit state tells most of them apart (Table~\ref{tab:zeros}). Supply cuts matter here because they were frequent (Table~\ref{tab:nepra}), and a meter that loses power records no reading at all.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Kinds of zero reading and how each is treated.}
+  \label{tab:zeros}
+  \small
+  \begin{tabular}{@{}llrl@{}}
+    \toprule
+    Kind & Sub-circuits & Minutes & Treated as \\
+    \midrule
+    Blank & every one empty & 427,291 & missing (\texttt{no\_read}) \\
+    Flat & every one exactly 0 & 525,247 & a recorded 0, possible supply cut \\
+    Unverifiable & none recorded (H001, H030) & 250,656 & a valid 0, cause unknown \\
+    Mixed & some show load & 6,912 & a valid 0, cause unknown \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Likely supply cuts} Homes on one supply line lose power together. A flat run of at least 15 minutes that starts within two minutes of another home's flat run in the same city is tagged a \emph{likely supply cut}. We tested the rule against chance by shifting the other homes' runs three and six hours. Among runs of at least 15 minutes, 7.1\% start with a same-city neighbour against 1.4\% by chance, and flat runs do not coincide across cities beyond chance. The tags cover 174 runs and 121,997 minutes. Blank runs remain missing even when simultaneous starts suggest an outage within a city or a collection gap across cities. Skardu holds 482,321 of the 525,247 flat minutes, peaking in February 2024 (89,450 minutes), which matches the winter supply crisis there \citep{dawn2024gb}. Outside Skardu flat zeros are rare, and a meter that loses power may leave a gap indistinguishable from a collection failure. Likely-cut zeros stay as zero use, because they measure recorded consumption, and each home's share of recorded minutes inside likely cuts is reported beside it. The share is under 1\% everywhere except H055 (13.8\%), H053 (12.8\%) and H043 (2.2\%).
+
+\paragraph{Long zero-load runs} A multi-day run could reflect vacancy, meter failure or interrupted supply. Comparisons therefore exclude hours that touch a zero run of 24 hours or more: 16,323 of 474,388 eligible hours (3.44\%) in 17 homes. A zero run counts every reading at or below 0.5~W, not only exact zeros. The 404,005 readings in the 1 to 2~J/min band show why an exact-zero rule can split a long spell of negligible use. We chose an EU standby threshold for a single appliance \citep{eu2008standby}. The number of affected household-days is especially sensitive to this choice in Skardu.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cutoff & Exact zero & 1 J/min & 0.25 W & \textbf{0.5 W} & 1 W & 5 W \\
+\midrule
+Skardu & 104 & 176 & 574 & \textbf{662} & 732 & 809 \\
+Other cities & 83 & 83 & 134 & \textbf{137} & 140 & 142 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What the data hid}
+
+Three problems first looked like findings. Table~\ref{tab:hid} lists them with the evidence that exposed each.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Problems that looked like findings.}
+  \label{tab:hid}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+    Problem & What it looked like & Evidence and fix \\
+    \midrule
+    H039's copied days & Twelve ordinary days in each of May and August & Identical in all 17,280 minutes, then no match (Figure~\ref{fig:copied}). Both copies stored as missing. \\
+    H018's minute-00 hours & In Karachi the share of blank runs (15 minutes to a day) starting in rain was 4.9 times the share of rainy hours & 389 of Karachi's 391 such runs came from H018, and 388 of them fill hours whose readings were all stamped at minute 00, from 31 July to 17 August 2024. Rain is not used as evidence of outages. \\
+    Skardu's weather file & Mild winters: January 2024 daily lows averaged −1.2~°C and highs 15.7~°C & The Pakistan Meteorological Department named Skardu the coolest station that month, with a mean minimum of −7.8~°C \citep{pmd2024jan}; long-run January highs are about 3~°C \citep{climatestotravel}. The file also records 1,467~mm of rain in a year, close to Islamabad's 1,444~mm. Skardu is left out of the weather analysis only. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Coverage}
+\label{sec:coverage}
+
+A household-day is usable when at least 20 of its 24 hours are eligible and outside a long zero run. Requiring all 24 hours would lose H027, H054 and H059 entirely. The 20-hour rule keeps 18,781 of 21,500 monitored household-days (87.4\%) and all 59 homes. Figure~\ref{fig:coverage} shows the state of every day, and Table~\ref{tab:days} counts them.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Household-days by state, 16 July 2023 to 28 November 2024.}
+  \label{tab:days}
+  \small
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Day state & Household-days \\
+    \midrule
+    Usable (at least 20 usable hours) & 18,781 \\
+    Partial & 1,036 \\
+    Long zero-load run & 766 \\
+    No readings (gap) & 917 \\
+    Outside the home's monitoring period & 8,118 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{coverage/coverage.png}
+  \caption{Which household-days the analyses can use: one row per home, one column per day.}
+  \label{fig:coverage}
+\end{figure}
+
+Four homes have under half their monitored days usable: H005 (25.8\%), H025 (26.6\%), H027 (11.2\%) and H053 (18.9\%). They are kept and marked as low-coverage rather than dropped. Dropping them would move only three city means, by at most 7\% (Lahore, 1.029 to 1.098~kW), while restricting every home to a common window of November 2023 to June 2024 would lower every city's mean by 6--22\% because it removes most of summer. Differing monitoring periods therefore matter more than the four homes, which is why comparisons match calendar months.

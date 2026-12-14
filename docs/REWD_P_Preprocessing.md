@@ -16,15 +16,28 @@ uv run --locked python -m scripts.classify_zero_runs
 
 The preprocessing command checks the original files against the [source lock](../data/rewdp_sources.json) and publishes the complete output to `data/processed/v4/`. Release v2 stored blank-circuit zeros as missing; v3 also counts near-zero readings (at or below 0.5 W) in zero runs; v4 also stores days that exactly repeat another day as missing. Delete older local releases once v4 is built. The output is local and Git-ignored. To reproduce the release alongside an existing copy, use `--output-dir data/processed/verification`. To exercise one household, use `--household H001`, which writes `data/processed/pilot-H001/`. Each build uses a new directory so a failed or repeated run preserves a verified release.
 
+Run `uv run --locked python -m scripts.print_cleaning_examples` after preprocessing to compare source and release rows for H050, H018 and the metadata spelling variants. The script only reads files.
+
 ## Table definitions
 
 | File | Key | Columns and interpretation |
 |---|---|---|
 | `households.parquet` | `household_id` | Project ID assigned by sorting normalized city and source house number, and `city`. The lookup uses only the metadata needed to link households and cities. |
-| `household_metadata.parquet` | `household_id` | 44 household attributes from the metadata workbook with standardized names and types: 10 categorical fields (for example `tenure`, `grid_connection`, `roof`), resident counts, plot and covered area, building details, and appliance counts. Missing values stay null. See [Household metadata](#household-metadata). |
+| `household_metadata.parquet` | `household_id` | 43 household attributes from the metadata workbook with standardized names and types: 9 categorical fields (for example `tenure`, `grid_connection`, `roof`), resident counts, plot and covered area, building details, and appliance counts. Missing values stay null. See [Household metadata](#household-metadata). |
 | `household_minute.parquet` | `household_id`, `timestamp` | Whole-house `load_kw`, `quality` (`valid`, `missing`, `conflict`, `no_read`, or `repeated`), `source_rows` contributing to the minute, and `circuit_state`: the raw sub-circuit channels in that minute, `none` (the home records no sub-circuits), `blank` (all empty), `all_zero`, or `some_load`. Generation channels are not counted as sub-circuits. Absent minute keys remain gaps. |
 | `household_hour.parquet` | `household_id`, `hour_start` | `expected_minutes`, `observed_minutes`, `valid_minutes`, `conflicting_minutes`, and `eligible`. `mean_load_kw` and `peak_load_kw` are populated for eligible hours. `zero_minutes` counts valid readings of exactly 0 kW, `near_zero_minutes` counts valid readings at or below 0.5 W (including exact zeros), and `zero_run_minutes` gives the length of the longest zero run that overlaps the hour, measured across hour boundaries. All bins within the household's observed span appear, including gaps. |
 | `weather_hour.parquet` | `city`, `hour_start` | `temperature`, `humidity`, `dew`, `precipitation`, `wind_speed`, `wind_direction`, `pressure`, `solar_radiation`, `solar_energy`, and `uv_index`. Values retain their source units. The hour keys use the recorded clock; the [analysis decisions](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) treat it as the electricity clock and note that the labels most likely mark interval ends. |
+
+### Source columns not released
+
+| Source columns | Why | What the release keeps |
+|---|---|---|
+| Sub-circuit and appliance channels: most of the 96 distinct column labels the electricity files use besides the timestamp | They differ from home to home, and no view needs them | Their state in each minute, `circuit_state`, which tells a no-read from a real zero |
+| Solar generation channels (H028, H029) | Only two homes record generation, and `load_kw` measures consumption whether or not the panels generate | The `solar` flag that `load_metadata()` adds for the eight homes with panels or a net meter |
+| `Room Dimensions` in the metadata | It lists one or two rooms in mixed formats, with no consistent meaning | — |
+| `House` and `City` in the metadata | They are replaced by the project keys | `household_id` and `city` |
+
+Two pairs of fields overlap. `solar_energy` approximately equals `solar_radiation` × 3,600 / 10⁶ ([weather source](PROJECT_CONTEXT.md#weather-source)); it is kept as published and no view uses it. Total residents should equal permanent plus temporary residents, but the two differ in two homes ([household metadata](#household-metadata)), so neither is derived from the others.
 
 `manifest.json` records the scope, input checksums, code and lockfile checksums, timestamp convention, and table row counts. `audit.json` records the household and release totals, including source rows, removed duplicate files, duplicate minute keys, rejected or missing values, absent minutes, weather coverage, eligible hours, and eligible hours whose 60 readings are all zero. Use the manifest and audit to compare two builds before using their tables together.
 
@@ -75,7 +88,7 @@ REWD-P publishes no field definitions. The same group's PRECON survey ([Nadeem a
 
 Values are released as published, including these inconsistencies, which `scripts/check_measurement_definitions.py` prints:
 
-- H012 is missing 30 of the 44 fields; 34 values are missing in total.
+- H012 is missing 30 of the 43 fields; 34 values are missing in total.
 - The three age groups add up to permanent residents in 52 of 58 households and to all residents in 37, so they most likely count permanent residents. Permanent plus temporary residents should equal the total, but differ in two homes: H033 records 0 total residents against 7 permanent and 1 temporary, and H031 records 4 against 5 and 1.
 - `covered_area` has no stated unit. It equals the plot area in marla for 29 households and is smaller for 28; for H022 it is 120 against a 65-marla plot.
 - Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). Their `load_kw` is total consumption, not grid import (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)), but their grid bills and demand differ from other homes. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them. The release does not include the generation channel recorded for H028 and H029.

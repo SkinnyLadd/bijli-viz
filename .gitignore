@@ -22,3 +22,8 @@ Thumbs.db
 
 # Deck builder dependencies
 /presentation/node_modules/
+
+# Local report builds and submission archive
+/report/main.*
+!/report/main.tex
+/figures.zip

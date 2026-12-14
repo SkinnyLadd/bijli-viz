@@ -1,8 +1,8 @@
 # Visualization design, ethics, and accessibility
 
-Draft report sections on the visualization portfolio, the reasons behind each chart and encoding, and the ethical and accessibility treatment. They cover the project statement's "explanation of visualization choices", "how your visualization avoids misleading representations", "accessibility features", and "ethical concerns" ([project statement](../references/Project_Statement.pdf)). Cleaning and reduction are covered in the [preprocessing guide](REWD_P_Preprocessing.md) and the [reduction analysis](REWD_P_Reduction_Analysis.md). The overall narrative is written by the team.
+Notes for the [technical report](../report/bijli-viz-report.pdf) on the visualization portfolio, the reasons behind each chart and encoding, and the ethical and accessibility treatment. They cover the project statement's "explanation of visualization choices", "how your visualization avoids misleading representations", "accessibility features", and "ethical concerns" ([project statement](../references/Project_Statement.pdf)). Cleaning and reduction are covered in the [preprocessing guide](REWD_P_Preprocessing.md) and the [reduction analysis](REWD_P_Reduction_Analysis.md). The overall narrative is written by the team.
 
-The [decision log](Decision_Log.md) indexes every rule mentioned here, with the alternative not taken. The [portfolio page](../figures/index.html) presents the views in walk-through order.
+The [decision log](Decision_Log.md) indexes every rule mentioned here, with the alternative not taken. The [portfolio page](../figures/index.html) presents the six main views and supporting charts.
 
 ## 1. The portfolio
 
@@ -14,9 +14,12 @@ The [decision log](Decision_Log.md) indexes every rule mentioned here, with the 
 | 4 | Peak loss by hour and month | When does averaging hide the most? | Heatmap | Peak loss (quantitative); hour, month (temporal) | No | Jawad Alam |
 | 5 | Household comparison | How much does demand differ between homes, and what goes with higher demand? | Dot-and-range rows with a coverage strip; scatter against air conditioners | Load (quantitative); city, solar, coverage class (categorical); month (temporal); appliance count (discrete) | Yes | Maryam Riaz |
 | 6 | Weather association | How does daily use move with temperature and dew point? | Small multiples of binned medians with bands | Load, relative load, temperature, dew point (quantitative); city (categorical and spatial) | Yes | Maryam Riaz |
+| 7 | [Dataset overview](../figures/dataset/overview.png) | Which homes overlap in time? | Monitoring intervals by city | Household and city (categorical), date (temporal) | No | Team |
+| 8 | [Daily timing](../figures/daily_timing/daily_timing.png) | When does relative demand rise in summer and Ramadan? | Paired profiles | Relative load (quantitative), hour and period (temporal) | No | Team |
+| 9 | [Copied days](../figures/data_issues/copied_days.png) | Where do H039’s two traces match? | Overlaid minute traces | Load (quantitative), date and minute (temporal) | No | Team |
 | — | Peak loss by city; two scatterplot matrices | Supporting views | Strip chart; scatterplot matrices | Load, peak, load factor, night share, temperature, humidity | No | Jawad Alam |
 
-The portfolio holds six main views, five interactive, and three supporting views. Together they use quantitative, categorical, and temporal variables, and city as a spatial grouping. Which six views to present is a team decision.
+The portfolio holds six main views, five interactive, three narrative views and three supporting views. Together they use quantitative, categorical, and temporal variables, and city as a spatial grouping.
 
 ## 2. Design choices
 
@@ -46,9 +49,9 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **Encoding.** Position carries the median and the spread. City colour appears only on rows that sit together, where the six colours can be told apart. Solar homes are drawn as diamonds and low-coverage homes as hollow markers; a dagger marks homes whose recorded minutes include at least 1% likely supply cuts. The scatter against air conditioners uses one colour, with solar homes outlined.
 
-**Interaction.** Homes were monitored over different periods, so a dropdown matches calendar months. "All months" ranks each home by the median of its monthly medians, with a bar from its lowest to highest month. Each single month shows homes with at least 7 usable days in it, 52 to 57 of the 59, and states the count. Hover gives the median, the spread, the days, the coverage, the supply-cut share, the solar status, and the number of air conditioners.
+**Interaction.** Homes were monitored over different periods, so a dropdown matches calendar months. "All months" ranks each home by the median of its monthly medians, with a bar from its lowest to highest month. Each single month shows homes with at least 7 usable days in it, 50 to 56 of the 59, and states the count. Hover gives the median, the spread, the days, the coverage, the supply-cut share, the solar status, and the number of air conditioners.
 
-**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.49), and covered area (0.47). Because these rise together, the view states an association, not a cause.
+**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.49), and covered area (0.47). Because these rise together, the view states an relationship within the sample.
 
 ### 2.3 Weather association
 
@@ -56,9 +59,9 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **Question.** How does a home's daily electricity use change with outdoor temperature and humidity, city by city?
 
-**Why this chart.** The view uses small multiples, one panel per city on a shared temperature scale. Each panel shows the median day in each 2 °C bin and a band for the middle 50% of days. We rejected two alternatives. A scatter of all 16,432 household-days overplots. A fitted curve would imply a functional form the data cannot support. Bins with fewer than 30 days are left as gaps.
+**Why this chart.** The view uses small multiples, one panel per city on a shared temperature scale. Each panel shows the median day in each 2 °C bin and a band for the middle 50% of days. We rejected two alternatives. A scatter of all 16,357 household-days overplots. A fitted curve would imply a functional form the data cannot support. Bins with fewer than 30 days are left as gaps.
 
-**Encoding.** By default, load is each day's value divided by that home's median day. A value of 1.0 is a typical day for the home, marked with a dashed line. This lets homes whose loads differ about 45-fold share one scale and shows how the same home responds to the weather. The absolute kW version is one click away. Cities are compared by position across panels; each panel's colour only repeats its title.
+**Encoding.** By default, load is each day's value divided by that home's median day. A value of 1.0 is a typical day for the home, marked with a dashed line. This lets homes whose loads differ about 45-fold share one scale and compares relative use across weather conditions. The absolute kW version is one click away. Cities are compared by position across panels; each panel's colour only repeats its title.
 
 **Interaction.** A single dropdown switches between temperature and dew point and between relative and absolute load. Hover gives each bin's range, median, middle 50%, and the number of days and homes behind it.
 
@@ -66,9 +69,17 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **What it shows.** Relative load rises with temperature in every city (Spearman 0.52 in Lahore to 0.83 in Karachi). In the hottest bin with enough days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day. Dew point shows the same direction, slightly weaker (0.40 to 0.74). Season, holidays, and day length move with temperature, so the view describes an association.
 
-### 2.4 Portfolio page
+### 2.4 Overview, timing and copied days
 
-The [portfolio page](../figures/index.html) puts the views in walk-through order, from what data exists to what drives demand. Each card gives the view's question, one checked finding with its source, a caveat on its sample, and links to the interactive and report versions. It is plain HTML with relative links, so the `figures` folder can be hosted as it is.
+The overview aligns monitoring intervals on a shared calendar so readers can see how much of each season overlaps. An interval shows first and last observations. The coverage grid shows the gaps inside it.
+
+The timing chart pairs winter with summer and the week before Ramadan with its first week. Dividing each home’s mean at each hour by its mean daily load for the same period gives small and large homes equal weight in the median profile. The [timing analysis](Daily_Timing_Analysis.md) gives the paired samples.
+
+The copied-days chart aligns May and August by day of month. H039’s traces coincide on days 15–26 and separate afterwards. The three preceding days have no August readings. The chart uses the original readings because the [cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) mask both copies.
+
+### 2.5 Portfolio page
+
+The [portfolio page](../figures/index.html) puts the six main views in walk-through order, from what data exists to what drives demand. Each card gives the view's question, one checked finding with its source, a caveat on its sample, and links to the interactive and report versions. It is plain HTML with relative links, so the `figures` folder can be hosted as it is.
 
 ## 3. Avoiding misleading representations
 
@@ -107,6 +118,6 @@ The [portfolio page](../figures/index.html) puts the views in walk-through order
 ## 6. Limitations
 
 - Unresolved measurement definitions remain: units of the other weather fields, the meter model, the timestamp convention, and which zeros are confirmed outages ([unresolved definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions)).
-- Minute readings are one-minute averages, so true instantaneous peaks are higher still.
+- Minute readings are one-minute averages, so instantaneous peaks can be higher.
 - Months from July to November pool two years and the others one.
 - The weather view compares days within each city, but season and weather cannot be separated with this sample.

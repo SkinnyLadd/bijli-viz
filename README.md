@@ -21,7 +21,8 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Daily timing analysis](docs/Daily_Timing_Analysis.md) | How load shifts by hour in Ramadan and in summer. |
 | [Decision log](docs/Decision_Log.md) | Every methodological choice, the alternative not taken, and the reason. |
 | [Visualization handoff](docs/Visualization_Handoff.md) | Tables, shared rules, and findings for each planned view. |
-| [Visualization design and ethics](docs/Report_Visualization_and_Ethics.md) | Draft report sections: why each chart and encoding, avoiding misleading representations, accessibility, ethics, and limits. |
+| [Visualization design and ethics](docs/Report_Visualization_and_Ethics.md) | Design notes on why each chart and encoding, avoiding misleading representations, accessibility, ethics, and limits. |
+| [Technical report](report/bijli-viz-report.pdf) | When Pakistan’s homes peak. [LaTeX source](report/main.tex) and [build instructions](docs/Report_Outline.md#format). |
 | [Report outline](docs/Report_Outline.md) | Sections, page budget, owners, and source documents for the technical report. |
 | [Presentation outline](docs/Presentation_Outline.md) | Slide plan, speakers and timing, spoken script, questions to give other groups, backup slides, and likely questions for the final presentation. |
 | [Presentation deck](presentation/bijli-viz.pptx) | The slides, with the script as speaker notes; [PDF copy](presentation/bijli-viz.pdf). |
