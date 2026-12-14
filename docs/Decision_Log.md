@@ -74,7 +74,7 @@ Every methodological choice in the project, with the alternative not taken and t
 | Compute peak-loss ratios only for hours with a positive peak | Including all-zero hours | An all-zero hour has no peak to lose; 4,119 such hours are counted separately. | [Method](REWD_P_Reduction_Analysis.md#method) |
 | Report results with and without the zero-run exclusion | Reporting one version | Shows the exclusion does not drive the result (medians differ by at most 0.21 percentage points, quartiles by at most 0.84). | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | Stratified sample of 300 days per city (seed 366) for the household-day scatterplot matrix | Plotting all 18,781 days, or a simple random sample | Prevents overplotting and gives each city equal weight; it is also the second reduction technique. | [Method](REWD_P_Reduction_Analysis.md#method) |
-| Skip PCA for now | PCA on 24-hour profiles | Aggregation and sampling meet the reduction requirement; PCA remains an option for more depth. | — |
+| Skip PCA | PCA on 24-hour profiles | Aggregation and sampling meet the reduction requirement. | — |
 | Pick the example day by rule (closest to the median loss) | Choosing a striking day by eye | Avoids cherry-picking; the example is typical by construction. | [Results](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | Report timings as machine-specific and rely on row and memory ratios | Quoting timings as fixed facts | Timings vary between runs; row and memory counts do not. | [Size and speed](REWD_P_Reduction_Analysis.md#size-and-speed) |
 
@@ -84,7 +84,7 @@ Every methodological choice in the project, with the alternative not taken and t
 |---|---|---|---|
 | matplotlib and seaborn for static figures, Plotly for interactive ones | One library for everything | These are the course lab libraries; Plotly's static export would need a Chrome install. | [Run it](REWD_P_Reduction_Analysis.md#run-it) |
 | Colourblind-validated colours; scatterplot matrices in one hue | Colouring scatter points by six cities | Six city colours cannot be told apart in a scatter plot by readers with colour-vision deficiency; cities are compared by position in the boxplot instead. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
-| Logarithmic load axes in the household-day matrix, with near-zero days omitted and counted on the figure | Linear axes | A few near-zero days otherwise flatten the main cloud; the omission is stated, not hidden. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
+| Logarithmic load axes in the household-day matrix, with near-zero days omitted and counted on the figure | Linear axes | A few near-zero days otherwise flatten the main cloud; the figure states how many it omits. | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
 | Coverage as a household-by-day state grid | A bar of coverage percentages per household | Shows when data is missing, not only how much, so differing monitoring periods and long outages are visible. | [Coverage](REWD_P_Preprocessing.md#coverage) |
 | Coverage day states ranked usable, long zero-load run, partial, gap | Showing raw eligible-hour counts | Each state maps to a rule the analyses apply, so the chart shows exactly which days enter comparisons. | [Coverage](REWD_P_Preprocessing.md#coverage) |
 | Fix random seeds for sampling and plot jitter | Unseeded randomness | Re-running a script reproduces the same figure file. | [Reduction method](REWD_P_Reduction_Analysis.md#method) |
