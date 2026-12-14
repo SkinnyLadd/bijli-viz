@@ -11,7 +11,8 @@ from zipfile import ZipFile
 import matplotlib
 import pandas as pd
 
-from scripts.analysis_common import FIGURE_ROOT, PRIMARY, SECONDARY, SECONDARY_INK, chart_style
+from scripts.analysis_common import (FIGURE_ROOT, PRIMARY, SECONDARY, SECONDARY_INK, SLIDE_DIR, SLIDE_SIZE, SOURCE,
+                                     chart_style, slide_style)
 from scripts.preprocess_rewdp import (electricity_members, household_lookup, numeric_values, pinned_inputs,
                                       read_electricity, recorded_timestamps)
 from scripts.setup_rewdp import DATA_DIR
@@ -67,10 +68,14 @@ def evidence(series):
           f"{ {month: int(values.iloc[:MARGIN_DAYS * 1440].notna().sum()) for month, values in series.items()} }")
 
 
-def figure(series, path):
-    chart_style()
-    plt.rcParams.update({"font.size": 11, "axes.titlesize": 13})
-    figure, axis = plt.subplots(figsize=(13, 4.8))
+def figure(series, path, slide=False):
+    """The report figure, or with slide=True a larger-text version without the title and method note."""
+    if slide:
+        slide_style()
+    else:
+        chart_style()
+        plt.rcParams.update({"font.size": 11, "axes.titlesize": 13})
+    figure, axis = plt.subplots(figsize=(SLIDE_SIZE[0], 4.1) if slide else (13, 4.8))
     hours = {month: values.groupby(values.index // 60).mean() for month, values in series.items()}
     axis.axvspan(MARGIN_DAYS * 24, (MARGIN_DAYS + COPY_DAYS) * 24, color=SECONDARY_INK, alpha=0.08, linewidth=0)
     axis.plot(hours["May"].index, hours["May"], color=PRIMARY, linewidth=2.4, label="May 2024")
@@ -78,7 +83,7 @@ def figure(series, path):
               label="August 2024")
     top = max(hours["May"].max(), hours["August"].max())
     axis.text((MARGIN_DAYS + COPY_DAYS / 2) * 24, top * 1.12, "15–26 May and 15–26 August: identical, minute for minute",
-              ha="center", va="bottom", color="#191919", fontsize=11, fontweight="bold")
+              ha="center", va="bottom", color="#191919", fontsize=15 if slide else 11, fontweight="bold")
     first_day = COPIES["May"].day - MARGIN_DAYS
     ticks = range(0, (COPY_DAYS + 2 * MARGIN_DAYS) * 24 + 1, 72)
     axis.set_xticks(list(ticks), [str(first_day + tick // 24) for tick in ticks])
@@ -86,13 +91,16 @@ def figure(series, path):
     axis.set_ylim(0, top * 1.3)
     axis.set_xlabel("Day of the month")
     axis.set_ylabel("Hourly mean load (kW)")
-    axis.set_title(f"The same 12 days, twice: {HOUSEHOLD} (Multan)", loc="left")
+    if not slide:
+        axis.set_title(f"The same 12 days, twice: {HOUSEHOLD} (Multan)", loc="left")
     axis.legend(loc="upper left", frameon=False)
     note = ("Hourly means of the minute readings in the original file; gaps have no reading. August has no readings "
             "from 12 to 14, and from the 27th the two months differ. "
             "The cleaned release stores both copies as missing, because nothing shows which dates are genuine. "
             "Source: REWD-P (LUMS Energy Institute).")
-    figure.text(0.01, 0.01, textwrap.fill(note, 190), color=SECONDARY_INK, fontsize=8.5)
+    if slide:
+        note = f"{HOUSEHOLD} (Multan), hourly means of the original minute readings. {SOURCE}"
+    figure.text(0.01, 0.01, textwrap.fill(note, 190), color=SECONDARY_INK, fontsize=11 if slide else 8.5)
     figure.tight_layout(rect=(0, 0.06, 1, 1))
     figure.savefig(path, dpi=200)
     plt.close(figure)
@@ -105,7 +113,9 @@ def main():
     evidence(series)
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
     figure(series, FIGURE_DIR / "copied_days.png")
-    print(f"Wrote {FIGURE_DIR / 'copied_days.png'}")
+    SLIDE_DIR.mkdir(parents=True, exist_ok=True)
+    figure(series, SLIDE_DIR / "copied_days.png", slide=True)
+    print(f"Wrote {FIGURE_DIR / 'copied_days.png'} and {SLIDE_DIR / 'copied_days.png'}")
 
 
 if __name__ == "__main__":

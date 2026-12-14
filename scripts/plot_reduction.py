@@ -14,8 +14,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import seaborn as sns
 
-from scripts.analysis_common import (CITY_COLORS, FIGURE_ROOT, INK, PRIMARY, SECONDARY, SECONDARY_INK,
-                                     RELEASE_DIR, SEQUENTIAL_BLUES, chart_style)
+from scripts.analysis_common import (CITY_COLORS, FIGURE_ROOT, INK, PRIMARY, SECONDARY, SECONDARY_INK, SLIDE_DIR,
+                                     SLIDE_SIZE, SOURCE, RELEASE_DIR, SEQUENTIAL_BLUES, chart_style, slide_style)
 from scripts.analyze_reduction import WINDOWS
 from scripts.setup_rewdp import DATA_DIR
 
@@ -46,16 +46,22 @@ def example_day(days, release):
     return chosen, minutes, hours
 
 
-def comparison_figure(peaks, days, release, path):
+def comparison_figure(peaks, days, release, path, slide=False):
+    """The report figure, or with slide=True a larger-text version (call last: it changes the style)."""
     chosen, minutes, hours = example_day(days, release)
     shares = retained_shares(peaks)
-    figure, (left, right) = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw={"width_ratios": [1.6, 1]})
+    if slide:
+        slide_style()
+    figure, (left, right) = plt.subplots(1, 2, figsize=SLIDE_SIZE if slide else (13, 4.6),
+                                         gridspec_kw={"width_ratios": [1.6, 1]})
 
-    left.plot(minutes["timestamp"], minutes["load_kw"], color=MINUTE_COLOR, linewidth=1, label="Minute readings")
+    left.plot(minutes["timestamp"], minutes["load_kw"], color=MINUTE_COLOR, linewidth=1.4 if slide else 1,
+              label="Minute readings")
     step_x = list(hours.index) + [hours.index[-1] + pd.Timedelta(hours=1)]
-    left.stairs(hours.values, step_x, baseline=None, color=HOURLY_COLOR, linewidth=2, label="Hourly mean")
-    left.set_title(f"A. One typical day: {chosen['household_id']} ({chosen['city']}), {chosen['date']:%d %b %Y}",
-                   loc="left")
+    left.stairs(hours.values, step_x, baseline=None, color=HOURLY_COLOR, linewidth=2.6 if slide else 2,
+                label="Hourly mean")
+    left.set_title(f"A. One {'ordinary' if slide else 'typical'} day: {chosen['household_id']} ({chosen['city']}), "
+                   f"{chosen['date']:%d %b %Y}", loc="left")
     left.set_ylabel("Whole-house load (kW)")
     left.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M"))
     left.set_ylim(bottom=0)
@@ -65,19 +71,20 @@ def comparison_figure(peaks, days, release, path):
     q25, q75 = shares[list(WINDOWS)].quantile(0.25) * 100, shares[list(WINDOWS)].quantile(0.75) * 100
     right.fill_between(WINDOWS, q25, q75, color=MINUTE_COLOR, alpha=0.18, linewidth=0, label="Middle 50% of hours")
     right.plot(WINDOWS, median, color=MINUTE_COLOR, linewidth=2, marker="o", markersize=6, label="Median hour")
-    for window, value in median.items():
-        right.annotate(f"{value:.0f}%", (window, value), textcoords="offset points", xytext=(0, 8),
-                       ha="center", color=INK, fontsize=9)
-    right.set_title("B. Peak kept as the averaging window grows", loc="left")
+    # On a slide, label only the two windows the talk quotes, so the labels have room.
+    for window, value in median.items() if not slide else median[[15, 60]].items():
+        right.annotate(f"{value:.0f}%", (window, value), textcoords="offset points", xytext=(0, 10 if slide else 8),
+                       ha="right" if slide and window == 60 else "center", color=INK,
+                       fontsize=14 if slide else 9, fontweight="bold" if slide else "normal")
+    right.set_title("B. Peak kept, all homes" if slide else "B. Peak kept as the averaging window grows", loc="left")
     right.set_xlabel("Averaging window (minutes)")
-    right.set_ylabel("Highest block mean as % of minute peak")
+    right.set_ylabel("% of the minute peak" if slide else "Highest block mean as % of minute peak")
     right.set_xticks(WINDOWS)
     right.set_ylim(0, 110)
     right.legend(loc="lower left", frameon=False)
     figure.text(0.01, 0.01, f"Panel B: {len(shares):,} complete household-hours with a positive peak; "
-                "long zero-load runs excluded. Source: REWD-P (LUMS Energy Institute).",
-                color=SECONDARY_INK, fontsize=8)
-    figure.tight_layout(rect=(0, 0.04, 1, 1))
+                f"long zero-load runs excluded. {SOURCE}", color=SECONDARY_INK, fontsize=11 if slide else 8)
+    figure.tight_layout(rect=(0, 0.05 if slide else 0.04, 1, 1))
     figure.savefig(path, dpi=200)
     plt.close(figure)
     return chosen
@@ -218,6 +225,9 @@ def main():
           "One point per household. Load factor = mean / minute peak; night share = share of load 22:00-05:59; "
           "zero share = share of valid minutes at 0 kW; coverage = share of hours eligible.",
           FIGURE_DIR / "splom_households.png")
+
+    SLIDE_DIR.mkdir(parents=True, exist_ok=True)
+    comparison_figure(peaks, days, args.release, SLIDE_DIR / "reduction_comparison.png", slide=True)
 
     print(f"Example day: {chosen['household_id']} {chosen['city']} {chosen['date']:%Y-%m-%d}, "
           f"daily max loss {1 - chosen['daily_max_hourly_mean_kw'] / chosen['daily_peak_kw']:.1%}")

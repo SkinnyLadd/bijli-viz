@@ -25,6 +25,7 @@ Import from `scripts/analysis_common.py` instead of re-coding a rule:
 | `CITY_ORDER`, `CITY_COLORS` | Fixed city order and colours, checked for colour-vision deficiency. Use the colours for lines and adjacent bars; in scatter plots, separate cities by position or small multiples, not colour. |
 | `PRIMARY`, `SECONDARY`, `SEQUENTIAL_BLUES`, `INK`, `SECONDARY_INK`, `GRID` | Single-series colour, comparison colour, sequential scale, and text and grid colours. |
 | `chart_style()` | Seaborn and matplotlib defaults used by the existing figures. |
+| `slide_style()`, `SLIDE_SIZE`, `SLIDE_DIR`, `SOURCE` | The same defaults at presentation size, the chart area of a slide (12.3 × 5 in), the folder for slide versions, and the data credit every chart carries. |
 
 Static figures use matplotlib and seaborn and are saved as PNG under `figures/<view>/`; interactive figures use Plotly and are saved as HTML with `include_plotlyjs="cdn"`. Plotly's PNG export needs Chrome, so the project does not use it. `scripts/plot_coverage.py` and `scripts/plot_reduction.py` are working examples of both.
 
@@ -76,6 +77,8 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 | Dataset overview (monitoring period of each home) | `figures/dataset/overview.png` | No |
 | Daily timing (summer nights, Ramadan) | `figures/daily_timing/daily_timing.png` | No |
 | Copied days (H039) | `figures/data_issues/copied_days.png` | No |
+
+The scripts that draw the five presentation charts also write a slide version of each to `figures/slides/`: larger text, shorter titles, and the headline left to the slide. The [presentation outline](Presentation_Outline.md#slides) lists which slide uses which.
 
 The [portfolio page](../figures/index.html) presents these views in a proposed walk-through order, each with its question, a checked finding, and links to the interactive and report versions, followed by the misleading-encoding, accessibility, privacy, and limits statements. Serve the `figures` folder so the daily profile can load its data: `python -m http.server -d figures 8000`, then open http://localhost:8000/. `tests/test_portfolio_links.py` checks that every link and image on the page exists and has a text description. The [visualization design and ethics](Report_Visualization_and_Ethics.md) draft explains each chart and encoding for the report.
 

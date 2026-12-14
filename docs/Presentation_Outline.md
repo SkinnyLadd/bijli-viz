@@ -6,6 +6,8 @@ Six core slides, plus a title and a closing slide, in about 5 minutes 15 seconds
 
 **Message.** Plan for the minute, not the hour: home demand peaks at midnight in summer and before dawn in Ramadan, and hourly data hides a third of each peak.
 
+**Deck.** [`presentation/bijli-viz.pptx`](../presentation/bijli-viz.pptx), with a [PDF copy](../presentation/bijli-viz.pdf) for machines without the Bahnschrift font. The speaker notes are the script below. `presentation/build_deck.js` drew the first version from `figures/slides/` and this outline (`npm install`, then `npm run build`, in `presentation/`); a rebuild overwrites edits made in PowerPoint, so once the deck is edited by hand, edit it there.
+
 ## Requirements covered
 
 | Requirement ([project statement](../references/Project_Statement.pdf)) | Where |
@@ -23,15 +25,15 @@ Six core slides, plus a title and a closing slide, in about 5 minutes 15 seconds
 | # | Headline | Chart | Speaker | Time |
 |---|---|---|---|---|
 | Title | When Pakistan's homes peak | — | Maryam | 0:15 |
-| 1 | 59 homes, 6 cities, a reading every minute | `figures/dataset/overview.png` | Ahsan | 0:45 |
-| 2 | Three times the data misled us | `figures/data_issues/copied_days.png` | Ahsan | 1:15 |
-| 3 | Peaks move: past midnight in summer, before dawn in Ramadan | `figures/daily_timing/daily_timing.png` | Maryam | 1:00 |
-| 4 | Hot days push homes to 1.6–2.4 times their normal day | `figures/weather_association/weather_association.png` | Maryam | 0:35 |
-| 5 | Hourly data hides a third of every peak | `figures/reduction/reduction_comparison.png` | Jawad | 0:30 |
-| 6 | What planners should check | Three actions, no chart | Jawad | 0:45 |
+| 1 | 59 homes, 6 cities, a reading every minute | `figures/slides/overview.png` | Ahsan | 0:45 |
+| 2 | Three times the data misled us | `figures/slides/copied_days.png` | Ahsan | 1:15 |
+| 3 | Peaks move: past midnight in summer, before dawn in Ramadan | `figures/slides/daily_timing.png` | Maryam | 1:00 |
+| 4 | Hot days push homes to 1.6–2.4 times their normal day | `figures/slides/weather_association.png` (temperature row only) | Maryam | 0:35 |
+| 5 | Hourly data hides a third of every peak | `figures/slides/reduction_comparison.png` | Jawad | 0:30 |
+| 6 | What planners should check | Three actions; a small clock marks 01:00 and 03:00–05:00 | Jawad | 0:45 |
 | Closing | Plan for the minute, not the hour | — | All | 0:10 |
 
-Slide text: the headline and at most three short labels. The script carries the rest. Leave numbers off the slide unless the chart shows them.
+Slide text: the headline and at most three short labels; the script carries the rest. A number on a slide is one the chart shows or the script says.
 
 ## Script
 
