@@ -46,7 +46,7 @@ The repository contains documentation, recorded dataset findings, official cours
 
 ## Analysis decisions
 
-These decisions apply to the v3 release. Run `uv run --locked python -m scripts.check_measurement_definitions` after preprocessing to reproduce the evidence.
+These decisions apply to the v4 release. Run `uv run --locked python -m scripts.check_measurement_definitions` after preprocessing to reproduce the evidence.
 
 ### Zero readings and outages
 
@@ -76,17 +76,17 @@ Load shedding follows feeder losses, and low-loss feeders are exempt, so a house
 **Tags.** `scripts/classify_zero_runs.py` groups consecutive minutes of the same kind into runs and tags each run where the data support a cause:
 
 - **Likely supply cut:** a flat run of at least 15 minutes that starts within 2 minutes of another home's such run in the same city. Homes on one supply line lose power together.
-- **Likely outage:** a blank run of at least 15 minutes that starts with another home's in the same city, or that starts in a rainy hour in a city whose blank runs are linked to rain.
+- **Likely outage:** a blank run of at least 15 minutes that starts with another home's in the same city.
 - **Likely collection gap:** a blank run that starts with a home's in another city, which a local power cut cannot explain.
 - **No-read** (other blanks) and **zero, cause unknown** (the rest) carry no cause.
 
-Each rule is checked against chance by moving the other homes' runs 3 and 6 hours either way. For flat runs of 15 minutes or more, 7.1% start with a same-city neighbour against 1.4% by chance, and the share beyond chance rises with run length (80% at 15 minutes, 87% at 30, 100% at 60). Flat runs do not coincide across cities beyond chance. Blank runs coincide within a city rarely (0.6% of runs) but almost never by chance, and across cities at 15.2% against 5.8%. Karachi is the only rain-linked city: 33.2% of its blank runs of 15 minutes to a day start in a rainy hour, 4.9 times its share of rainy hours. Lahore's ratio is 1.3. No other city has enough runs to judge.
+Each rule is checked against chance by moving the other homes' runs 3 and 6 hours either way. For flat runs of 15 minutes or more, 7.1% start with a same-city neighbour against 1.4% by chance, and the share beyond chance rises with run length (80% at 15 minutes, 87% at 30, 100% at 60). Flat runs do not coincide across cities beyond chance. Blank runs coincide within a city rarely (0.6% of runs) but almost never by chance, and across cities at 15.2% against 5.8%. Rain is not used as evidence. Karachi's blank runs of 15 minutes to a day start in a rainy hour 4.9 times as often as its hours are rainy, but 389 of its 391 such runs come from one home, H018, and 388 of them fill hours whose readings were all stamped at minute 00, from 31 July to 17 August 2024 during the monsoon (see the [cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules)). None of the other 3 runs starts in a rainy hour. Lahore's ratio is 1.3, and all 397 of its runs come from H026.
 
 | Kind | Tag | Runs | Minutes |
 |---|---|---:|---:|
-| Blank | likely outage | 127 | 77,972 |
+| Blank | likely outage | 5 | 70,774 |
 | Blank | likely collection gap | 126 | 27,220 |
-| Blank | no-read | 1,995 | 322,099 |
+| Blank | no-read | 2,117 | 329,297 |
 | Flat | likely supply cut | 174 | 121,997 |
 | Flat | zero, cause unknown | 74,296 | 403,250 |
 | Mixed and unverifiable | zero, cause unknown | 13,570 | 257,568 |
@@ -114,7 +114,7 @@ Household comparisons, city comparisons, daily load profiles, and the weather as
 
 Outside Skardu the count barely changes between 0.25 W and 5 W, so the rule picks out the same spells whatever the exact cutoff. In Skardu it keeps rising with the cutoff, because some homes (H051, H057) run for days at a few watts, which may be real small loads; 0.5 W is the lowest cutoff at which the other cities settle, and it keeps those uncertain Skardu days. `scripts/check_minute_readings.py` prints this table. The [zero-run tags](#zero-readings-and-outages) still use exact zeros, because they rely on the sub-circuits all reading exactly 0.
 
-The cutoff excludes 16,323 of 474,964 eligible hours (3.44%) across 17 households. The largest shares are in Skardu: H053 (65.8%), H051 (31.9%), H058 (22.9%), H055 (20.1%), and H052 (19.1%); outside Skardu, H001 (16.7%). Among city means of household mean load, Skardu changes most, from 0.362 to 0.416 kW, and stays the lowest city: the low Skardu demand is partly long near-zero spells, but not only that.
+The cutoff excludes 16,323 of 474,388 eligible hours (3.44%) across 17 households. The largest shares are in Skardu: H053 (65.8%), H051 (31.9%), H058 (22.9%), H055 (20.1%), and H052 (19.1%); outside Skardu, H001 (16.7%). Among city means of household mean load, Skardu changes most, from 0.362 to 0.416 kW, and stays the lowest city: the low Skardu demand is partly long near-zero spells, but not only that.
 
 ### What a minute reading measures
 
@@ -140,23 +140,23 @@ The project uses degrees Celsius for `temperature` and `dew`, and Pakistan Stand
 
 - **Units:** city ranges run from −11.0 (Skardu) to 48.0 (Multan), monthly means follow each city's seasonal cycle, and dew point exceeds temperature in under 0.01% of rows.
 - **Weather clock:** mean solar radiation peaks at recorded hour 13 in Islamabad, Karachi, Multan, and Peshawar and at hour 12 in Lahore and Skardu. Local solar noon falls near 12:00–12:30 PKT, whereas a UTC clock would place the peak near 07:00.
-- **Electricity clock:** the steepest evening rise in household load comes at 17:00 in November and December, 18:00 from January to March, and 19:00 in April, tracking sunset. From May to October it comes at 20:00–22:00, consistent with night-time cooling rather than sunset. A UTC clock would place the winter rise near midday.
+- **Electricity clock:** the steepest evening rise in household load comes at 17:00 in November and December, 18:00 from January to March, and 19:00 in April, tracking sunset. From May to October it comes at 20:00–22:00, consistent with night-time cooling rather than sunset. A UTC clock would place the winter rise near midday. In Ramadan, load rises at 03:00–05:00, before the dawn meal ([daily timing](Daily_Timing_Analysis.md#ramadan)), where a UTC clock would place it near midnight.
 
 Weather hour labels most likely mark the end of each interval. Visual Crossing defines hourly solar radiation as the average over the preceding hour, so the hour labelled 13 covers 12:00–13:00, which contains solar noon in four of the six cities. The release column `hour_start` keeps the recorded label. Do not rely on hour-level alignment between weather and electricity.
 
 ### Daily weather comparison
 
-The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 18,805 of 21,500 household-days (87.5%) and all 59 households.
+The weather association view compares household-days with city-days. A household-day is used when at least 20 of its 24 hours are eligible and not excluded by the zero-run cutoff. Its daily load is the mean `mean_load_kw` of those hours. Daily weather is the mean of the city's hourly values for the same date. The rule keeps 18,781 of 21,500 household-days (87.4%) and all 59 households.
 
 ### Skardu weather
 
-The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,381 household-days across 50 households.
+The weather association view excludes Skardu. Its weather file does not match observations for Skardu town. For January 2024 the file gives a mean daily minimum of −1.2 °C and a mean daily maximum of 15.7 °C. The Pakistan Meteorological Department reported Skardu as the coolest station that month, with a mean monthly minimum of −7.8 °C ([PMD monthly climate summary, January 2024](https://cdpc.pmd.gov.pk/Pakistan_Monthly_Climate_Summary_Jan_2024.pdf); the document was unavailable when checked, and the figure comes from its indexed text). We also reviewed published January climate averages for Skardu; these are likewise far below the file's values, for example a mean maximum of about 3 °C over 1961–2009 ([Climates to Travel](https://climatestotravel.com/climate/pakistan/skardu)). The file also records 1,467 mm of precipitation from December 2023 to November 2024, close to Islamabad's 1,444 mm. The location the values represent is unknown. Skardu electricity remains in every other view. Without Skardu, the weather view uses 16,357 household-days across 50 households.
 
 ### Uneven coverage
 
 Household and city comparisons keep every household and show each one's coverage beside the comparison. Households were monitored over different periods: most from 1 November 2023 to 30 October 2024, most Skardu homes from July 2023 to July 2024. Comparing whole periods would mix seasons into city differences, so comparisons across cities or households match calendar months. Households with under half their monitored days usable (H005, H025, H027, and H053) are marked as low-coverage rather than dropped. The [coverage view](REWD_P_Preprocessing.md#coverage) gives the counts.
 
-The evidence for this choice compares city means of daily load under three options. Dropping the four low-coverage homes moves only Islamabad (0.616 to 0.633 kW), Lahore (1.029 to 1.098 kW), and Skardu (0.409 to 0.426 kW). Restricting every home to November 2023 to June 2024 lowers every city by 6–22% and keeps 12,225 of 18,805 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the four homes.
+The evidence for this choice compares city means of daily load under three options. Dropping the four low-coverage homes moves only Islamabad (0.616 to 0.633 kW), Lahore (1.029 to 1.098 kW), and Skardu (0.409 to 0.426 kW). Restricting every home to November 2023 to June 2024 lowers every city by 6–22% and keeps 12,213 of 18,781 usable days, because it removes most of summer. The difference between periods is larger than the difference made by the four homes.
 
 ## Unresolved measurement definitions
 

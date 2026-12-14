@@ -48,7 +48,7 @@ The portfolio holds six main views, five interactive, and three supporting views
 
 **Interaction.** Homes were monitored over different periods, so a dropdown matches calendar months. "All months" ranks each home by the median of its monthly medians, with a bar from its lowest to highest month. Each single month shows homes with at least 7 usable days in it, 52 to 57 of the 59, and states the count. Hover gives the median, the spread, the days, the coverage, the supply-cut share, the solar status, and the number of air conditioners.
 
-**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.55), LED bulbs (0.49), and covered area (0.47). Because these rise together, the view states an association, not a cause.
+**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.49), and covered area (0.47). Because these rise together, the view states an association, not a cause.
 
 ### 2.3 Weather association
 

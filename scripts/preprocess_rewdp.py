@@ -1,4 +1,4 @@
-"""Build the analysis-ready REWD-P v3 release from the pinned source files."""
+"""Build the analysis-ready REWD-P v4 release from the pinned source files."""
 
 import argparse
 from collections import Counter
@@ -18,11 +18,17 @@ import pyarrow.parquet as pq
 from scripts.setup_rewdp import DATA_DIR, sha256
 
 
-RELEASE = "v3"
+RELEASE = "v4"
 # Readings at or below this load count as near zero for zero runs: below the 0.5 W standby limit of a
 # single modern appliance, so nothing measurable is drawing power. The meter reports whole joules per
 # minute, so 1 J/min (0.0000167 kW) is its smallest step above zero.
 NEAR_ZERO_KW = 0.0005
+# A day repeats when all 1,440 of its valid readings equal another day's of the same home, in order.
+# Real days with this many distinct values never repeat by chance; flat or nearly flat days could.
+REPEATED_DAY_MIN_DISTINCT = 100
+# A minute-00 conflict combining at least this many rows holds a whole hour of readings stamped
+# with one minute: the export lost the minutes of that hour.
+HOUR_STAMPED_ROWS = 30
 LOAD_COLUMNS = {"Usage (kW)", "Usage..kW.", "Usage_kW"}
 MISSING_VALUES = {"", "na", "n/a", "nan", "null"}
 WEATHER_COLUMNS = {
@@ -280,6 +286,9 @@ def clean_minutes(frame, household_id):
     minutes.loc[minutes["load_kw"].isna() & minutes["no_read"], "quality"] = "no_read"
     minutes.loc[conflict, "quality"] = "conflict"
     minutes.loc[conflict, "load_kw"] = float("nan")
+    repeated = repeated_days(minutes)
+    minutes.loc[repeated, "quality"] = "repeated"
+    minutes.loc[repeated, "load_kw"] = float("nan")
     minutes["household_id"] = household_id
 
     audit = {
@@ -296,11 +305,30 @@ def clean_minutes(frame, household_id):
         "zero_minutes_without_circuits": int((minutes["load_kw"].eq(0) & minutes["circuit_state"].eq("none")).sum()),
         "zero_minutes_with_circuit_load": int((minutes["load_kw"].eq(0) & minutes["circuit_state"].eq("some_load")).sum()),
         "conflicting_minutes": int(conflict.sum()),
+        "hour_stamped_minutes": int((conflict & minutes["timestamp"].dt.minute.eq(0)
+                                     & minutes["source_rows"].ge(HOUR_STAMPED_ROWS)).sum()),
+        "repeated_day_minutes": int(repeated.sum()),
         "zero_load_minutes": int(minutes["load_kw"].eq(0).sum()),
         "near_zero_positive_minutes": int((minutes["load_kw"].gt(0) & minutes["load_kw"].le(NEAR_ZERO_KW)).sum()),
         "negative_load_minutes": int(minutes["load_kw"].lt(0).sum()),
     }
     return minutes[MINUTE_SCHEMA.names], audit
+
+
+def repeated_days(minutes):
+    """Minutes on complete days whose readings exactly repeat another day's in the same home.
+
+    Every copy is marked, because the data cannot show which one was recorded on its own date.
+    """
+    valid = minutes[minutes["load_kw"].notna()]
+    dates = valid["timestamp"].dt.normalize()
+    signatures = {}
+    for date, day in valid.groupby(dates):
+        values = day["load_kw"].to_numpy()
+        if len(values) == 1440 and len(set(values)) >= REPEATED_DAY_MIN_DISTINCT:
+            signatures.setdefault(values.tobytes(), []).append(date)
+    repeated = [date for group in signatures.values() if len(group) > 1 for date in group]
+    return minutes["timestamp"].dt.normalize().isin(repeated)
 
 
 def zero_run_lengths(minutes):
@@ -450,6 +478,8 @@ def preprocess(data_dir, output, pilot_id):
             "timestamp_convention": "Recorded clock, date-only values at midnight, timezone unspecified",
             "zero_convention": "A whole-house 0 while every sub-circuit is blank is a no-read (quality no_read, load null)",
             "zero_run_convention": f"Zero runs are consecutive valid readings at or below {NEAR_ZERO_KW} kW",
+            "repeated_day_convention": "Complete days whose readings exactly repeat another day of the same home "
+                                       "are quality repeated, load null, on every copy",
             "row_counts": row_counts,
         }
         audit = {"electricity": electricity, "weather": weather}

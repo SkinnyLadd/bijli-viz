@@ -53,7 +53,7 @@
     <div>
       <p class="number">1 · Data coverage · Ahsan Adil</p>
       <h3 id="v1">Which household-days can the analyses use?</h3>
-      <p class="finding">18,805 household-days have at least 20 usable hours. Most homes are monitored from November 2023 to October 2024,
+      <p class="finding">18,781 household-days have at least 20 usable hours. Most homes are monitored from November 2023 to October 2024,
         most Skardu homes from July 2023 to July 2024, so comparisons match calendar months. H005, H025, H027 and H053 have under half their days usable.</p>
       <p class="muted">A usable hour has all 60 minutes valid and is outside a run of 24 hours or more at or below 0.5 W (effectively zero load).
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/REWD_P_Preprocessing.md#coverage">preprocessing guide, Coverage</a>.</p>
@@ -81,7 +81,7 @@
       <h3 id="v3">How much of the peak does hourly averaging hide?</h3>
       <p class="finding">Hourly data is 59 times smaller than minute data, but in the median hour the hourly mean is 33.4% below the minute peak;
         daily maxima lose 43.7%. A 15-minute window keeps a median 85.6% of the peak.</p>
-      <p class="muted">Over 458,641 eligible hours outside long zero-load runs.
+      <p class="muted">Over 458,065 eligible hours outside long zero-load runs.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/REWD_P_Reduction_Analysis.md#what-averaging-hides">reduction analysis</a>.</p>
       <p class="links"><a href="reduction/peak_retention_interactive.html">Open the interactive peak-retention view</a><a href="reduction/reduction_comparison.png">Report figure</a></p>
     </div>
@@ -120,7 +120,7 @@
       <h3 id="v6">How does daily electricity use move with the weather?</h3>
       <p class="finding">Relative to their own typical day, homes use more on hotter days in every city (rank correlation 0.52 in Lahore to 0.83 in Karachi).
         On the hottest days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day.</p>
-      <p class="muted">16,381 household-days from 50 homes; Skardu is excluded because its weather file does not match Skardu.
+      <p class="muted">16,357 household-days from 50 homes; Skardu is excluded because its weather file does not match Skardu.
         Season, holidays and day length move with temperature, so this is association only.
         Source: <a href="https://github.com/SkinnyLadd/bijli-viz/blob/main/docs/Visualization_Handoff.md#weather-association-view">visualization handoff</a>.</p>
       <p class="links"><a href="weather_association/weather_association_interactive.html">Open the interactive weather view</a><a href="weather_association/weather_association.png">Report figure</a></p>
@@ -135,7 +135,7 @@
     </figure>
     <figure>
       <a href="reduction/splom_household_days.png"><img src="reduction/splom_household_days.png" alt="Scatterplot matrix of household-days: daily mean, daily minute peak, peak-to-mean ratio, temperature and humidity."></a>
-      <figcaption>Household-days: warmer days have higher mean load (rank correlation 0.50) and a lower peak-to-mean ratio (−0.58).</figcaption>
+      <figcaption>Household-days: warmer days have higher mean load (rank correlation 0.47) and a lower peak-to-mean ratio (−0.58).</figcaption>
     </figure>
     <figure>
       <a href="reduction/splom_households.png"><img src="reduction/splom_households.png" alt="Scatterplot matrix of the 59 households: mean load, minute peak, load factor, night share and zero share."></a>

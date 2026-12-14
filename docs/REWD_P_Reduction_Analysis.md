@@ -11,22 +11,22 @@ The cleaned release stores whole-house load at one-minute resolution (30,376,153
 
 ## Run it
 
-Build the [v3 release](REWD_P_Preprocessing.md#build-a-local-release) first, then run:
+Build the [v4 release](REWD_P_Preprocessing.md#build-a-local-release) first, then run:
 
 ```sh
 uv run --locked python -m scripts.analyze_reduction
 uv run --locked python -m scripts.plot_reduction
 ```
 
-The [analysis script](../scripts/analyze_reduction.py) writes its tables and `summary.json` to the Git-ignored `data/processed/reduction/` and prints the figures for the size, loss, and household sections. The [plotting script](../scripts/plot_reduction.py) writes the figures to [figures/reduction/](../figures/reduction/) and prints the heatmap, correlation, and household-range figures quoted below. Add `--household H001` to the analysis for a one-household pilot, with `--output-dir` pointing elsewhere so the full results stay intact. The figures below come from the `v3` release built by preprocessing script SHA-256 `17939b41…`, in which no-read zeros are missing and zero runs include readings at or below 0.5 W.
+The [analysis script](../scripts/analyze_reduction.py) writes its tables and `summary.json` to the Git-ignored `data/processed/reduction/` and prints the figures for the size, loss, and household sections. The [plotting script](../scripts/plot_reduction.py) writes the figures to [figures/reduction/](../figures/reduction/) and prints the heatmap, correlation, and household-range figures quoted below. Add `--household H001` to the analysis for a one-household pilot, with `--output-dir` pointing elsewhere so the full results stay intact. The figures below come from the `v4` release built by preprocessing script SHA-256 `9d19df30…`, in which no-read zeros and copied days are missing and zero runs include readings at or below 0.5 W.
 
 ## Method
 
-**Aggregation (the reduction technique).** Hours count only when all 60 minutes have valid readings (`eligible` in the release), so minute and hourly values describe exactly the same minutes. Following the [analysis decisions](PROJECT_CONTEXT.md#long-zero-load-runs), hours that overlap a zero-load run of 24 hours or more are excluded. That leaves 458,641 of 474,964 eligible hours. Each kept hour is split into clock-aligned blocks of 1, 5, 15, 30, and 60 minutes, and the highest block mean is what the hour would show if the data were stored at that resolution. The 1-minute value equals the release's `peak_load_kw` and the 60-minute value equals its `mean_load_kw`; the script stops if either disagrees.
+**Aggregation (the reduction technique).** Hours count only when all 60 minutes have valid readings (`eligible` in the release), so minute and hourly values describe exactly the same minutes. Following the [analysis decisions](PROJECT_CONTEXT.md#long-zero-load-runs), hours that overlap a zero-load run of 24 hours or more are excluded. That leaves 458,065 of 474,388 eligible hours. Each kept hour is split into clock-aligned blocks of 1, 5, 15, 30, and 60 minutes, and the highest block mean is what the hour would show if the data were stored at that resolution. The 1-minute value equals the release's `peak_load_kw` and the 60-minute value equals its `mean_load_kw`; the script stops if either disagrees.
 
 **Peak loss** is `1 − block peak / minute peak`. Ratios use only hours with a positive minute peak; 4,119 kept hours are all-zero and have no peak to lose.
 
-**Stratified sampling (second technique, for the household-day scatterplot matrix).** A household-day is usable when at least 20 of its 24 hours are kept, as set out in the [analysis decisions](PROJECT_CONTEXT.md#daily-weather-comparison). That gives 18,805 days. Plotting all of them overplots; a simple random sample would follow each city's day count. The matrix therefore draws 300 days from each of the five cities with usable weather (seed 366). Skardu is left out because its [weather file is unreliable](PROJECT_CONTEXT.md#skardu-weather).
+**Stratified sampling (second technique, for the household-day scatterplot matrix).** A household-day is usable when at least 20 of its 24 hours are kept, as set out in the [analysis decisions](PROJECT_CONTEXT.md#daily-weather-comparison). That gives 18,781 days. Plotting all of them overplots; a simple random sample would follow each city's day count. The matrix therefore draws 300 days from each of the five cities with usable weather (seed 366). Skardu is left out because its [weather file is unreliable](PROJECT_CONTEXT.md#skardu-weather).
 
 ## Results
 
@@ -35,11 +35,11 @@ The [analysis script](../scripts/analyze_reduction.py) writes its tables and `su
 | Measure | Minute | Hourly | Ratio |
 |---|---:|---:|---:|
 | Rows in the release | 30,376,153 | 515,786 | 59× |
-| Parquet file size | 260.8 MB | 11.4 MB | 23× |
+| Parquet file size | 260.7 MB | 11.4 MB | 23× |
 | One household-year (H001): rows | 525,600 | 8,760 | 60× |
 | One household-year: in-memory frame | 8.02 MB | 0.13 MB | 62× |
-| One household-year: load time | 0.042 s | 0.009 s | ~5× |
-| One household-year: line-plot draw time | 0.32 s | 0.15 s | ~2× |
+| One household-year: load time | 0.050 s | 0.007 s | ~7× |
+| One household-year: line-plot draw time | 0.40 s | 0.16 s | ~3× |
 
 Times are medians of five runs on one Windows 11 laptop with Python 3.14 and vary between runs and machines. The row and memory ratios do not. The practical gain is that a year of every household fits comfortably in memory and on screen at hourly resolution; at minute resolution, a single year-long line holds 525,600 points, far more than a chart can show distinctly.
 
@@ -58,7 +58,7 @@ Times are medians of five runs on one Windows 11 laptop with Python 3.14 and var
 | 60 minutes | 66.6% | 45.1–83.9% |
 
 - In the median hour, the hourly mean is **33.4% below the minute peak** (0.221 kW). In a quarter of hours the loss exceeds 54.9%.
-- Over a whole day, the highest hourly mean is a median **43.7% (1.11 kW) below the day's highest minute**, across 18,805 usable household-days.
+- Over a whole day, the highest hourly mean is a median **43.7% (1.11 kW) below the day's highest minute**, across 18,781 usable household-days.
 - For each home's single highest reading, hourly averaging hides a median 33.7%, ranging from 8.7% to 87.2% across the 59 homes.
 - Including hours in long zero-load runs moves the medians by at most 0.21 percentage points and the quartiles by at most 0.84 (the 5-minute lower quartile). Most of those hours are at or near zero and either drop out of the ratios or add very low-load hours.
 
@@ -78,7 +78,7 @@ Median loss runs from 15% to 53% across hour-of-day and month cells. It is highe
 
 ![Scatterplot matrix of household-days: daily mean, daily minute peak, peak-to-mean ratio, temperature, humidity](../figures/reduction/splom_household_days.png)
 
-Across the 1,499 plotted household-days, daily minute peak rises with daily mean load (Spearman ρ = 0.81), while the peak-to-mean ratio falls (ρ = −0.68): low-use days are the spikiest relative to their average. Warmer days tend to have higher mean load (ρ = 0.46) and a lower peak-to-mean ratio (ρ = −0.58). These are associations within the sample, confounded by season, household, and city. One near-zero day (daily mean below 0.01 kW) is omitted from this figure so the logarithmic axes stay readable.
+Across the 1,499 plotted household-days, daily minute peak rises with daily mean load (Spearman ρ = 0.81), while the peak-to-mean ratio falls (ρ = −0.68): low-use days are the spikiest relative to their average. Warmer days tend to have higher mean load (ρ = 0.47) and a lower peak-to-mean ratio (ρ = −0.58). These are associations within the sample, confounded by season, household, and city. One near-zero day (daily mean below 0.01 kW) is omitted from this figure so the logarithmic axes stay readable.
 
 ![Scatterplot matrix of the 59 households](../figures/reduction/splom_households.png)
 

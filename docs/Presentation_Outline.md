@@ -46,7 +46,7 @@ Planned length: 13.5 minutes, which leaves a buffer inside the 12–15 minute wi
 
 ### 3. Cleaning before and after (Ahsan, 2 min)
 
-From the [full v3 audit](REWD_P_Preprocessing.md#full-v3-audit):
+From the [full v4 audit](REWD_P_Preprocessing.md#full-v4-audit):
 
 | Stage | Rows |
 |---|---:|
@@ -62,7 +62,7 @@ From the [full v3 audit](REWD_P_Preprocessing.md#full-v3-audit):
 
 ### 4. Coverage (Ahsan, 1 min)
 
-- 18,805 household-days have at least 20 usable hours ([coverage](REWD_P_Preprocessing.md#coverage)).
+- 18,781 household-days have at least 20 usable hours ([coverage](REWD_P_Preprocessing.md#coverage)).
 - Most homes are monitored from November 2023 to October 2024, and most Skardu homes from July 2023 to July 2024, so comparisons match calendar months.
 - H005, H025, H027 and H053 have under half their days usable; they are marked, not dropped.
 
@@ -149,7 +149,7 @@ Before the talk, run `python -m http.server -d figures 8000` from the repository
 | Why medians, not means? | Daily load is skewed; a few heavy days would pull a mean up. | [Design and ethics, §3](Report_Visualization_and_Ethics.md#3-avoiding-misleading-representations) |
 | Does heat cause the extra demand? | The data shows an association: season, holidays and day length move with temperature. | [Weather view](Visualization_Handoff.md#weather-association-view) |
 | How were the example days chosen? | By rule: the day closest to the month's median and the day with the month's highest minute. | [Decision log](Decision_Log.md#visualization-design) |
-| Why 20 usable hours for a day? | Requiring 24 would drop two households; 20 keeps 87.5% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
+| Why 20 usable hours for a day? | Requiring 24 would drop two households; 20 keeps 87.4% of days and all 59 homes. | [Daily comparison](PROJECT_CONTEXT.md#daily-weather-comparison) |
 | What about solar homes? | Their load is total consumption, not grid import; they are marked as diamonds. | [Decision log](Decision_Log.md#cleaning) |
 | Why 59 homes, not 60? | Only 59 appear in both the electricity files and the metadata. | [Decision log](Decision_Log.md#dataset-and-scope) |
 | Are zeros power cuts? | Some: flat zero runs shared by neighbouring homes are tagged as likely supply cuts, and they count as zero use. | [Zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages) |

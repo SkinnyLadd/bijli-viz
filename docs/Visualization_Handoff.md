@@ -4,7 +4,7 @@ What Maryam needs to build the daily load profile with peak drill-down, the hous
 
 ## Set up
 
-1. Follow [Build a local release](REWD_P_Preprocessing.md#build-a-local-release) to download the sources and build `data/processed/v3` (older builds are out of date: v1 treats 427,291 no-read minutes as zero load, and v2 splits near-zero spells into short zero runs). Run commands with `uv run --locked` so library versions match.
+1. Follow [Build a local release](REWD_P_Preprocessing.md#build-a-local-release) to download the sources and build `data/processed/v4` (older builds are out of date: v1 treats 427,291 no-read minutes as zero load, v2 splits near-zero spells into short zero runs, and v3 keeps H039's copied days). Run commands with `uv run --locked` so library versions match.
 2. Run `uv run --locked python -m unittest discover -s tests` to confirm the checkout works.
 3. Optional: `uv run --locked python -m scripts.analyze_reduction` writes the household-day and hourly peak tables under `data/processed/reduction/`, which the household comparison can reuse.
 4. Run `uv run --locked python -m scripts.classify_zero_runs` to write the zero-run tags under `data/processed/zero_runs/`, which `supply_cut_share` reads.
@@ -47,7 +47,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 
 ### Household comparison
 
-- **Unit:** household-days with at least 20 usable hours (18,805 days, all 59 households).
+- **Unit:** household-days with at least 20 usable hours (18,781 days, all 59 households).
 - **Coverage:** households were monitored over different periods, and H005, H025, H027, and H053 have under half their monitored days usable (see [Coverage](REWD_P_Preprocessing.md#coverage)). Keep every household, show its coverage beside the comparison, compare matching calendar months, and mark `low_coverage_households(hours)` (H005, H025, H027, H053) rather than dropping them; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
 - **Explaining differences:** `load_metadata()` gives each home's attributes. Among the released fields, air conditioners have the strongest rank correlation with a home's mean load (0.63), followed by covered area, ceiling fans, LED bulbs, and rooms (0.47–0.54); `scripts/check_measurement_definitions.py` prints these. Mark or separate the eight `solar` homes; their `load_kw` is still total consumption.
 - **Supply cuts:** zeros inside likely supply cuts stay as zero, because the home used no electricity. State each home's `supply_cut_share(hours)`: it is under 1% everywhere except H055 (13.8%), H053 (12.8%), and H043 (2.2%), and it helps explain Skardu's low demand. See [zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages).
@@ -58,7 +58,7 @@ Static figures use matplotlib and seaborn and are saved as PNG under `figures/<v
 
 - **Join by day:** weather hour labels most likely mark interval ends. Average hourly weather per city and date, and join it to household-day load on `city` and date. Do not join hour by hour.
 - **Units:** °C and Pakistan Standard Time (see [units and clock](PROJECT_CONTEXT.md#weather-units-and-clock-alignment)).
-- **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,381 household-days across 50 households.
+- **Leave out `WEATHER_EXCLUDED_CITIES`:** Skardu's weather file does not match Skardu's observed climate. This leaves 16,357 household-days across 50 households.
 - **Wording:** describe associations; temperature and season move together, so the view cannot show that heat causes demand.
 - **Built:** `uv run --locked python -m scripts.plot_weather_association` writes `figures/weather_association/weather_association_interactive.html` and `weather_association.png`. Each household-day is joined to its city's daily mean temperature and dew point, and its load is also expressed relative to that home's median day, so homes of different size share one scale. Days are grouped into 2 °C bins per city; the line is the median day and the band the middle 50%, and bins with under 30 days are left as gaps. A dropdown switches between temperature and dew point, and between relative load and kW. Relative load rises with temperature in every city (Spearman 0.52 in Lahore to 0.83 in Karachi); in the hottest bin with enough days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day. The script prints these figures.
 
@@ -84,5 +84,8 @@ With Maryam's three views, the portfolio needs six distinct views, at least two 
 |---|---|
 | Hourly means hide a median 33.4% of each hour's minute peak; daily maxima lose 43.7%. | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | Peak loss is highest on winter daytime hours (December–February, 09:00–16:00, about 50%) and lowest on summer nights (May–September, 00:00–04:00, about 19%). | [Reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
-| Pakistan had frequent outages in the study period; flat zero runs shared by neighbouring homes mark likely supply cuts, concentrated in Skardu's winter, and Karachi's no-reads cluster in rain. | [Zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages) |
-| Daily mean temperature and daily mean load rise together (Spearman 0.50) while peakiness falls (−0.58). | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
+| Pakistan had frequent outages in the study period; flat zero runs shared by neighbouring homes mark likely supply cuts, concentrated in Skardu's winter. | [Zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages) |
+| In the first week of Ramadan, load at 04:00 rises in 47 of 51 homes, by a median of 35% of the daily mean (sehri). | [Daily timing: Ramadan](Daily_Timing_Analysis.md#ramadan) |
+| In summer, night load (00:00–04:59) is higher in 49 of 52 homes, and the typical home's highest hour moves from 21:00 to 01:00. | [Daily timing: summer nights](Daily_Timing_Analysis.md#summer-nights) |
+| H039's 15–26 May and 15–26 August 2024 are exact copies and are stored as missing; three homes have hours stamped at minute 00, also missing. | [Cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) |
+| Daily mean temperature and daily mean load rise together (Spearman 0.47) while peakiness falls (−0.58). | [General comparison](REWD_P_Reduction_Analysis.md#general-comparison) |
