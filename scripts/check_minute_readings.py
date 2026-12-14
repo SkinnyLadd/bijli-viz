@@ -187,6 +187,26 @@ def near_zero_evidence(release):
     print(table.groupby("city").sum().T.assign(total=lambda frame: frame.sum(axis=1)).to_string())
 
 
+def copy_evidence(release):
+    """Copied days and hours stamped at minute 00, by household, from the release's quality flags."""
+    from scripts.preprocess_rewdp import HOUR_STAMPED_ROWS
+
+    flagged = pd.read_parquet(release / "household_minute.parquet",
+                              columns=["household_id", "timestamp", "quality", "source_rows"],
+                              filters=[("quality", "in", ["repeated", "conflict"])])
+    repeated = flagged[flagged["quality"].eq("repeated")]
+    print("\nDays stored as repeated (exact copies of another day of the same home):")
+    for household_id, group in repeated.groupby("household_id"):
+        days = sorted(group["timestamp"].dt.date.unique())
+        print(f"  {household_id}: {len(days)} days, {len(group):,} minutes: {[str(day) for day in days]}")
+    stamped = flagged[flagged["quality"].eq("conflict") & flagged["timestamp"].dt.minute.eq(0)
+                      & flagged["source_rows"].ge(HOUR_STAMPED_ROWS)]
+    print(f"\nHours whose readings are all stamped at minute 00 ({HOUR_STAMPED_ROWS}+ rows in one minute-00 conflict):")
+    print(stamped.groupby("household_id").agg(hours=("timestamp", "size"), first=("timestamp", "min"),
+                                              last=("timestamp", "max"), rows_min=("source_rows", "min"),
+                                              rows_max=("source_rows", "max")).to_string())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
@@ -195,6 +215,7 @@ def main():
     raw_evidence(args.archive)
     outage_evidence(args.release)
     near_zero_evidence(args.release)
+    copy_evidence(args.release)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 """Classify zero-load and no-read runs as likely supply cuts, likely outages, no-reads, or unknown.
 
 Reads the release's minute, household, and weather tables; writes run and household-hour
-tables and prints the evidence behind each tag. Run after preprocessing:
+tables and prints the evidence behind each tag, including why rain is not used as evidence.
+Run after preprocessing:
 uv run --locked python -m scripts.classify_zero_runs
 """
 
@@ -12,12 +13,11 @@ import numpy as np
 import pandas as pd
 
 from scripts.analysis_common import RELEASE_DIR, ZERO_RUNS_DIR, load_hours, supply_cut_share
+from scripts.preprocess_rewdp import HOUR_STAMPED_ROWS
 
 SYNC_MINUTES = 2  # starts this close in two homes count as the same event
 SHIFT = pd.Timedelta(hours=3)  # baseline: the same comparison with one side moved by this much
 MIN_EVENT_MINUTES = 15  # shorter runs coincide by chance too often to count as shared events
-RAIN_LINK = 2.0  # a city's no-read runs are rain-linked when rainy starts are at least this many times its rainy hours
-RAIN_MIN_RUNS = 20  # runs needed before a city's rain link is judged
 KINDS = {"all_zero": "flat", "none": "unverifiable", "some_load": "mixed"}
 
 
@@ -67,24 +67,22 @@ def shared_starts(runs, same_city=True):
     return synced(long_runs, long_runs, same_city=same_city).reindex(runs.index, fill_value=False)
 
 
-def rain_linked_cities(runs, weather):
-    """Cities whose no-read runs start in rainy hours at least RAIN_LINK times as often as hours are rainy."""
-    base = weather.assign(rain=weather["precipitation"].gt(0)).groupby("city")["rain"].mean()
-    blank = runs[runs["kind"].eq("blank") & runs["minutes"].between(MIN_EVENT_MINUTES, 1440)]
-    rates = blank.groupby("city")["rain_at_start"].agg(["mean", "size"])
-    rates["ratio"] = rates["mean"] / rates.index.map(base)
-    return sorted(rates.index[rates["size"].ge(RAIN_MIN_RUNS) & rates["ratio"].ge(RAIN_LINK)]), rates
+def hour_stamped_starts(minutes):
+    """Minute-01 keys of hours whose readings were all stamped at minute 00 (a conflict holding an hour of
+    rows). A run starting there fills the rest of an hour the export broke, so it is not an event."""
+    stamped = minutes["quality"].eq("conflict") & minutes["timestamp"].dt.minute.eq(0) & minutes[
+        "source_rows"].ge(HOUR_STAMPED_ROWS)
+    return set(minutes.loc[stamped, "timestamp"] + pd.Timedelta(minutes=1))
 
 
-def tag(runs, rain_cities):
+def tag(runs):
     """Likely supply cut: a flat run shared with a neighbour. Likely outage: a no-read run shared with a
-    neighbour or starting in rain in a rain-linked city. Likely collection gap: a no-read run shared with
-    a home in another city, which a local power cut cannot explain. Other no-reads and zeros keep no cause."""
+    neighbour. Likely collection gap: a no-read run shared with a home in another city, which a local
+    power cut cannot explain. Other no-reads and zeros keep no cause."""
     blank, flat = runs["kind"].eq("blank"), runs["kind"].eq("flat")
-    rain = runs["rain_at_start"] & runs["city"].isin(rain_cities) & runs["minutes"].ge(MIN_EVENT_MINUTES)
     tags = pd.Series("zero_unknown", index=runs.index)
     tags[blank] = "no_read"
-    tags[blank & (runs["shared_start"] | rain)] = "likely_outage"
+    tags[blank & runs["shared_start"]] = "likely_outage"
     tags[blank & runs["other_city_start"]] = "likely_collection_gap"
     tags[flat & runs["shared_start"]] = "likely_supply_cut"
     return tags
@@ -105,7 +103,24 @@ def tagged_hours(runs):
     return pd.concat(rows, axis=1).fillna(0).astype("int64").reset_index()
 
 
-def evidence(runs, weather, rain_rates, rain_cities):
+def rain_evidence(runs, weather):
+    """No-read runs starting in rain against the city's rainy hours, with and without broken export hours."""
+    base = weather.assign(rain=weather["precipitation"].gt(0)).groupby("city")["rain"].mean()
+    blank = runs[runs["kind"].eq("blank") & runs["minutes"].between(MIN_EVENT_MINUTES, 1440)]
+    rows = []
+    for city, group in blank.groupby("city"):
+        rest = group[~group["after_stamped_hour"]]
+        top = group["household_id"].value_counts()
+        rows.append({"city": city, "runs": len(group), "rainy_start_ratio": group["rain_at_start"].mean() / base[city],
+                     "top_home": f"{top.index[0]} ({top.iloc[0]})", "in_stamped_hours": len(group) - len(rest),
+                     "other_runs": len(rest),
+                     "other_rainy_start_ratio": rest["rain_at_start"].mean() / base[city] if len(rest) else None})
+    print(f"\nNo-read runs ({MIN_EVENT_MINUTES} min to 1 day) starting in a rainy hour, as a multiple of the city's "
+          f"share of rainy hours; runs filling an hour stamped at minute 00 (the export lost its minutes) apart:")
+    print(pd.DataFrame(rows).round(2).to_string(index=False))
+
+
+def evidence(runs, weather):
     print("Runs and minutes by kind and tag:")
     print(runs.groupby(["kind", "tag"]).agg(runs=("minutes", "size"), minutes=("minutes", "sum")).to_string())
     print("\nZero and no-read minutes by city and kind:")
@@ -133,9 +148,7 @@ def evidence(runs, weather, rain_rates, rain_cities):
     table["rainy_hours"] = table.index.get_level_values("city").map(base)
     print(table[table["runs"].ge(20)].round(3).to_string())
 
-    print(f"\nNo-read runs ({MIN_EVENT_MINUTES} min to 1 day) starting in rain, as a multiple of the city's rainy hours "
-          f"(rain-linked at {RAIN_LINK}x with {RAIN_MIN_RUNS}+ runs): {rain_cities}")
-    print(rain_rates.round(3).to_string())
+    rain_evidence(runs, weather)
 
     flat = runs[runs["kind"].eq("flat")]
     monthly = flat.groupby([flat["city"], flat["start"].dt.to_period("M")])["minutes"].sum().unstack(0, fill_value=0)
@@ -169,21 +182,22 @@ def main():
     frames = []
     for household_id, city in households.itertuples(index=False):
         minutes = pd.read_parquet(args.release / "household_minute.parquet",
-                                  columns=["timestamp", "load_kw", "quality", "circuit_state"],
+                                  columns=["timestamp", "load_kw", "quality", "source_rows", "circuit_state"],
                                   filters=[("household_id", "==", household_id)])
-        frames.append(household_runs(minutes.sort_values("timestamp")).assign(household_id=household_id, city=city))
+        runs = household_runs(minutes.sort_values("timestamp"))
+        frames.append(runs.assign(household_id=household_id, city=city,
+                                  after_stamped_hour=runs["start"].isin(hour_stamped_starts(minutes))))
     runs = pd.concat(frames, ignore_index=True)
     runs["shared_start"] = shared_starts(runs)
     runs["other_city_start"] = shared_starts(runs, same_city=False)
     runs["rain_at_start"] = rain_at_start(runs, weather)
-    rain_cities, rain_rates = rain_linked_cities(runs, weather)
-    runs["tag"] = tag(runs, rain_cities)
+    runs["tag"] = tag(runs)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     columns = ["household_id", "city", "start", "end", "minutes", "kind", "shared_start", "other_city_start", "rain_at_start", "tag"]
     runs[columns].to_parquet(args.output_dir / "zero_runs.parquet", index=False)
     tagged_hours(runs).to_parquet(args.output_dir / "supply_cut_hours.parquet", index=False)
-    evidence(runs, weather, rain_rates, rain_cities)
+    evidence(runs, weather)
     hours = load_hours(args.release, columns=["household_id", "hour_start", "observed_minutes"])
     share = supply_cut_share(hours, args.output_dir).rename("share")
     by_city = share.to_frame().join(households.set_index("household_id")).groupby("city")["share"]

@@ -46,7 +46,7 @@ The budget totals 18 pages, which leaves room inside the 20-page limit for figur
 
 ### 3. Data preparation and cleaning
 
-Structured by the rubric's cleaning items, each with its rule, its reason, and a before-and-after count from the [full audit](REWD_P_Preprocessing.md#full-v3-audit):
+Structured by the rubric's cleaning items, each with its rule, its reason, and a before-and-after count from the [full audit](REWD_P_Preprocessing.md#full-v4-audit):
 
 - **Missing values:** absent minutes, conflicting readings, and no-read zeros are kept as missing, never as zero.
 - **Redundant records and attributes:** byte-identical files and repeated household-minute keys. Also state which source columns the release does not carry and why (for example, the sub-circuit channels summarized as `circuit_state`). No document states this yet, so add it to the [preprocessing guide](REWD_P_Preprocessing.md) first and then cite it.

@@ -87,6 +87,21 @@ class PreprocessingTests(unittest.TestCase):
         self.assertEqual(hour["conflicting_minutes"], 1)
         self.assertFalse(hour["eligible"])
 
+    def test_exact_repeated_days_are_marked_on_every_copy(self):
+        day = [f"{value / 1000:.3f}" for value in range(1440)]
+        frame = pd.DataFrame({
+            "datetime": pd.date_range("2024-05-01", periods=5 * 1440, freq="min").strftime("%Y-%m-%d %H:%M:%S"),
+            # 1 May and 3 May repeat; 2 May differs in one minute; 4 and 5 May are identical but flat.
+            "load_kw": day + day[:-1] + ["9"] + day + ["0"] * 2880,
+        }, dtype="string")
+        minutes, audit = clean_minutes(frame, "H001")
+
+        quality = minutes.groupby(minutes["timestamp"].dt.day)["quality"].unique().map(list)
+        self.assertEqual(quality.tolist(), [["repeated"], ["valid"], ["repeated"], ["valid"], ["valid"]])
+        self.assertTrue(minutes.loc[minutes["quality"].eq("repeated"), "load_kw"].isna().all())
+        self.assertEqual(audit["repeated_day_minutes"], 2880)
+        self.assertFalse(summarize_hours(minutes).loc[0, "eligible"])
+
     def test_only_complete_hours_have_load_statistics(self):
         starts = pd.date_range("2024-07-01 00:58", periods=62, freq="min").append(
             pd.date_range("2024-07-01 03:00", periods=2, freq="min")

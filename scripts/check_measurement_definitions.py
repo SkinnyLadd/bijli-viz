@@ -127,6 +127,10 @@ def metadata_evidence(release, kept_hours):
           f"of {len(known)}; to all residents: {int(ages.eq(known['residents_total']).sum())}")
     print(f"  Total residents 0 while permanent residents > 0: "
           f"{known.loc[known['residents_total'].eq(0) & known['residents_permanent'].gt(0), 'household_id'].tolist()}")
+    parts = known["residents_permanent"] + known["residents_temporary"]
+    mismatch = known[parts.ne(known["residents_total"]).fillna(False)]
+    print("  Permanent plus temporary residents differ from the total: "
+          f"{mismatch[['household_id', 'residents_total', 'residents_permanent', 'residents_temporary']].to_dict('records')}")
     print(f"  Fewer than 2 residents in total: "
           f"{metadata.loc[metadata['residents_total'].lt(2).fillna(False), 'household_id'].tolist()}")
     ups = metadata["ups_units"].dropna()

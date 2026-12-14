@@ -14,7 +14,7 @@ uv run --locked python -m scripts.check_measurement_definitions
 uv run --locked python -m scripts.classify_zero_runs
 ```
 
-The preprocessing command checks the original files against the [source lock](../data/rewdp_sources.json) and publishes the complete output to `data/processed/v3/`. Release v2 stored blank-circuit zeros as missing; v3 also counts near-zero readings (at or below 0.5 W) in zero runs. Delete older local releases once v3 is built. The output is local and Git-ignored. To reproduce the release alongside an existing copy, use `--output-dir data/processed/verification`. To exercise one household, use `--household H001`, which writes `data/processed/pilot-H001/`. Each build uses a new directory so a failed or repeated run preserves a verified release.
+The preprocessing command checks the original files against the [source lock](../data/rewdp_sources.json) and publishes the complete output to `data/processed/v4/`. Release v2 stored blank-circuit zeros as missing; v3 also counts near-zero readings (at or below 0.5 W) in zero runs; v4 also stores days that exactly repeat another day as missing. Delete older local releases once v4 is built. The output is local and Git-ignored. To reproduce the release alongside an existing copy, use `--output-dir data/processed/verification`. To exercise one household, use `--household H001`, which writes `data/processed/pilot-H001/`. Each build uses a new directory so a failed or repeated run preserves a verified release.
 
 ## Table definitions
 
@@ -22,7 +22,7 @@ The preprocessing command checks the original files against the [source lock](..
 |---|---|---|
 | `households.parquet` | `household_id` | Project ID assigned by sorting normalized city and source house number, and `city`. The lookup uses only the metadata needed to link households and cities. |
 | `household_metadata.parquet` | `household_id` | 44 household attributes from the metadata workbook with standardized names and types: 10 categorical fields (for example `tenure`, `grid_connection`, `roof`), resident counts, plot and covered area, building details, and appliance counts. Missing values stay null. See [Household metadata](#household-metadata). |
-| `household_minute.parquet` | `household_id`, `timestamp` | Whole-house `load_kw`, `quality` (`valid`, `missing`, `conflict`, or `no_read`), `source_rows` contributing to the minute, and `circuit_state`: the raw sub-circuit channels in that minute, `none` (the home records no sub-circuits), `blank` (all empty), `all_zero`, or `some_load`. Generation channels are not counted as sub-circuits. Absent minute keys remain gaps. |
+| `household_minute.parquet` | `household_id`, `timestamp` | Whole-house `load_kw`, `quality` (`valid`, `missing`, `conflict`, `no_read`, or `repeated`), `source_rows` contributing to the minute, and `circuit_state`: the raw sub-circuit channels in that minute, `none` (the home records no sub-circuits), `blank` (all empty), `all_zero`, or `some_load`. Generation channels are not counted as sub-circuits. Absent minute keys remain gaps. |
 | `household_hour.parquet` | `household_id`, `hour_start` | `expected_minutes`, `observed_minutes`, `valid_minutes`, `conflicting_minutes`, and `eligible`. `mean_load_kw` and `peak_load_kw` are populated for eligible hours. `zero_minutes` counts valid readings of exactly 0 kW, `near_zero_minutes` counts valid readings at or below 0.5 W (including exact zeros), and `zero_run_minutes` gives the length of the longest zero run that overlaps the hour, measured across hour boundaries. All bins within the household's observed span appear, including gaps. |
 | `weather_hour.parquet` | `city`, `hour_start` | `temperature`, `humidity`, `dew`, `precipitation`, `wind_speed`, `wind_direction`, `pressure`, `solar_radiation`, `solar_energy`, and `uv_index`. Values retain their source units. The hour keys use the recorded clock; the [analysis decisions](PROJECT_CONTEXT.md#weather-units-and-clock-alignment) treat it as the electricity clock and note that the labels most likely mark interval ends. |
 
@@ -34,11 +34,13 @@ The preprocessing command checks the original files against the [source lock](..
 - Read household timestamps on the recorded clock with no timezone conversion. Date-only values represent midnight. Accept timestamps at exact minute boundaries. The minute table combines rows with the same household and minute. Agreeing finite readings yield one value. Conflicting readings or groups without a usable reading yield a null load with a quality flag. Preserve finite values, including zero and negative values. The audit distinguishes missing load values from invalid ones and counts rejected timestamp rows.
 - Expected coverage spans a household's first through last parseable minute. Clip the expected minute counts for the first and last hourly bins to that span. A bin qualifies for comparison when all 60 minutes have valid readings. Compute mean and peak power in kW from those same minutes. Missing readings and gaps remain visible in coverage counts.
 - A whole-house 0 whose sub-circuits are all blank is a reading that was never taken: its load is null and its quality `no_read`. Every other zero reading remains a valid value. The [analysis decisions](PROJECT_CONTEXT.md#zero-readings-and-outages) give the evidence and the tags `scripts/classify_zero_runs.py` adds to zero runs.
+- A complete day whose 1,440 readings exactly repeat, in order, another day of the same household is a copy, not a measurement: every copy's load is null and its quality `repeated`, because the data cannot show which date the readings belong to. Days with fewer than 100 distinct readings are not compared, since flat days, such as a vacant home reading 0, can repeat without being copies. Only H039 has repeated days: 15–26 May and 15–26 August 2024 are identical, 34,560 minutes in all.
+- Some hours hold all their readings at minute 00: the export lost the minutes, so 38 to 60 readings share one minute key. They disagree, so the minute is a `conflict`, and the rest of the hour is absent or has no reading; the hour is not eligible. The audit counts these minute-00 conflicts (`hour_stamped_minutes`). The readings cannot be placed within their hour, so they stay missing.
 - A zero run is a sequence of consecutive minute keys that all have a valid load at or below 0.5 W (`NEAR_ZERO_KW`, 0.0005 kW); a higher, missing, or conflicting reading or an absent minute ends it. Near-zero readings count because the meter records whole joules per minute, and spells of 0 kW broken by single 1 J readings are otherwise split into short runs; the [analysis decisions](PROJECT_CONTEXT.md#long-zero-load-runs) give the evidence for the cutoff. Long runs may reflect supply interruptions, vacancy, or meter faults, and the release does not decide which. Analyses that exclude or separate them should state the `zero_run_minutes` threshold they apply.
 - Metadata column names are trimmed and renamed to snake_case. Free-text values are trimmed, lower-cased, and mapped to standard labels through an explicit table in the script; numeric fields must parse as numbers, and counts must be whole. An unmapped value or a changed set of columns stops the build.
 - Weather is keyed separately by city and recorded hour. Require unique hourly keys and matching city names. The release preserves weather units as published. Weather-linked comparisons follow the units and clock convention in the [analysis decisions](PROJECT_CONTEXT.md#weather-units-and-clock-alignment).
 
-## Full v3 audit
+## Full v4 audit
 
 | Stage | Count |
 |---|---:|
@@ -47,13 +49,14 @@ The preprocessing command checks the original files against the [source lock](..
 | Rows excluded for timestamps off the minute boundary | 9 |
 | Excess rows combined within repeated household-minute keys | 330,900 |
 | Published household-minute rows | 30,376,153 |
-| Published minute rows with a valid load | 29,262,316 |
+| Published minute rows with a valid load | 29,227,756 |
 | Minute rows stored as `no_read` (0 kW with every sub-circuit blank) | 427,291 |
+| Minute rows stored as `repeated` (copied days) | 34,560 |
 | Published household-hour bins | 515,786 |
-| Household-hour bins eligible for peak comparison | 474,964 |
+| Household-hour bins eligible for peak comparison | 474,388 |
 | Eligible bins whose 60 readings are all 0 kW | 7,579 |
 
-The nine excluded rows were recorded 41 seconds into consecutive minutes. Their intended minute keys are unverified. Of the published minute rows, 678,775 had no usable source reading and 7,771 had disagreeing finite readings for the same household and minute. Of the 782,815 valid zero-load minutes, 525,247 have every sub-circuit at 0, 250,656 come from the two homes without sub-circuits (H001, H030), and 6,912 have load on some sub-circuit. Another 1,169,918 valid readings are positive but at or below 0.5 W. Among eligible bins, 32,264 overlap a zero run of at least 60 minutes and 16,323 overlap one of at least 24 hours. The weather table contains 74,736 city-hour rows. The local audit gives the corresponding breakdown by household and city.
+The nine excluded rows were recorded 41 seconds into consecutive minutes. Their intended minute keys are unverified. Of the published minute rows, 678,775 had no usable source reading and 7,771 had disagreeing finite readings for the same household and minute. 5,338 of those conflicts are hours stamped at minute 00: 389 in H018 (31 July to 17 August 2024), 2,921 in H053 and 2,028 in H058 (July to December 2023). Of the 782,815 valid zero-load minutes, 525,247 have every sub-circuit at 0, 250,656 come from the two homes without sub-circuits (H001, H030), and 6,912 have load on some sub-circuit. Another 1,169,918 valid readings are positive but at or below 0.5 W. Among eligible bins, 32,264 overlap a zero run of at least 60 minutes and 16,323 overlap one of at least 24 hours. The weather table contains 74,736 city-hour rows. The local audit gives the corresponding breakdown by household and city.
 
 ## Outliers
 
@@ -68,7 +71,7 @@ REWD-P publishes no field definitions. The same group's PRECON survey ([Nadeem a
 Values are released as published, including these inconsistencies, which `scripts/check_measurement_definitions.py` prints:
 
 - H012 is missing 30 of the 44 fields; 34 values are missing in total.
-- The three age groups add up to permanent residents in 52 of 58 households and to all residents in 37, so they most likely count permanent residents. H033 records 0 total residents but a non-zero number of permanent residents.
+- The three age groups add up to permanent residents in 52 of 58 households and to all residents in 37, so they most likely count permanent residents. Permanent plus temporary residents should equal the total, but differ in two homes: H033 records 0 total residents against 7 permanent and 1 temporary, and H031 records 4 against 5 and 1.
 - `covered_area` has no stated unit. It equals the plot area in marla for 29 households and is smaller for 28; for H022 it is 120 against a 65-marla plot.
 - Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). Their `load_kw` is total consumption, not grid import (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)), but their grid bills and demand differ from other homes. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them. The release does not include the generation channel recorded for H028 and H029.
 - H037's roof was concrete with reflective paint applied "in July"; the year is not stated.
@@ -79,10 +82,10 @@ Values are released as published, including these inconsistencies, which `script
 
 | Day state | Household-days |
 |---|---:|
-| Usable | 18,805 |
+| Usable | 18,781 |
 | Partial | 1,036 |
 | Long zero-load run | 766 |
-| No readings (gap) | 893 |
+| No readings (gap) | 917 |
 | Outside the household's monitoring period | 8,118 |
 
 Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. Four households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), H027 (11.2%), and H053 (18.9%). Comparisons keep them and mark them as low-coverage; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
