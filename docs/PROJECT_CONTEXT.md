@@ -24,7 +24,7 @@ The [project statement](../references/Project_Statement.pdf) is authoritative. T
 | Analytical depth | 20%; non-trivial, evidence-supported insights and a coherent narrative. |
 | Ethics and design | 10%; privacy, bias, accessibility, and honest visual encoding. |
 | Team and presentation | 10%; meaningful participation and confident explanation by all three members. |
-| Assessed outputs | A 15–20-page technical report and a 12–15-minute presentation. |
+| Assessed outputs | A 15–20-page technical report and a presentation. The statement sets 12–15 minutes; the instructor has since limited it to 5–6 core slides and 5–6 minutes of speaking. |
 
 These are assessment requirements, not claims of implemented functionality. The selected collection combines electricity, metadata, and weather; an individual two-column meter file is not the whole dataset. Aggregation is allowed, and every reduced chart table need not contain 10,000 rows.
 

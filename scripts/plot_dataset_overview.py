@@ -32,7 +32,7 @@ def spans(hours):
     return table
 
 
-def figure(table, minutes, path):
+def figure(table, readings, path):
     chart_style()
     plt.rcParams.update({"font.size": 11, "axes.titlesize": 13})
     figure, axis = plt.subplots(figsize=(13, 5.6))
@@ -48,7 +48,7 @@ def figure(table, minutes, path):
     axis.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     axis.grid(axis="y", visible=False)
     axis.set_title(f"{table['household_id'].nunique()} homes in {table['city'].nunique()} cities, "
-                   f"one reading a minute: {minutes / 1e6:.1f} million readings", loc="left")
+                   f"one reading a minute: {readings / 1e6:.1f} million valid readings", loc="left")
     note = ("Each line is one home, from its first to its last recorded minute; gaps inside a line are not shown "
             "(see the coverage view). Source: REWD-P (LUMS Energy Institute).")
     figure.text(0.01, 0.01, textwrap.fill(note, 190), color=SECONDARY_INK, fontsize=8.5)
@@ -61,11 +61,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--release", type=Path, default=RELEASE_DIR)
     args = parser.parse_args()
-    table = spans(load_hours(args.release, columns=["household_id", "hour_start", "observed_minutes"]))
+    hours = load_hours(args.release, columns=["household_id", "hour_start", "observed_minutes", "valid_minutes"])
+    table = spans(hours)
+    readings = int(hours["valid_minutes"].sum())
     minutes = pq.ParquetFile(args.release / "household_minute.parquet").metadata.num_rows
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
-    figure(table, minutes, FIGURE_DIR / "overview.png")
-    print(f"Households: {table['household_id'].nunique()}; minute rows: {minutes:,}")
+    figure(table, readings, FIGURE_DIR / "overview.png")
+    print(f"Households: {table['household_id'].nunique()}; minute rows: {minutes:,}; valid readings: {readings:,}")
     print(table.groupby("city", observed=True).agg(homes=("household_id", "size"), first=("min", "min"),
                                                    last=("max", "max")).to_string())
     print(f"Wrote {FIGURE_DIR / 'overview.png'}")

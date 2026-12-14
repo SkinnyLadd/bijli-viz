@@ -23,7 +23,7 @@ Run `python scripts/setup_rewdp.py` with Python 3.11 or newer to acquire and inv
 | [Visualization handoff](docs/Visualization_Handoff.md) | Tables, shared rules, and findings for each planned view. |
 | [Visualization design and ethics](docs/Report_Visualization_and_Ethics.md) | Draft report sections: why each chart and encoding, avoiding misleading representations, accessibility, ethics, and limits. |
 | [Report outline](docs/Report_Outline.md) | Sections, page budget, owners, and source documents for the technical report. |
-| [Presentation outline](docs/Presentation_Outline.md) | Slide plan, speakers and timing, live-demo script, fallbacks, and likely questions for the final presentation. |
+| [Presentation outline](docs/Presentation_Outline.md) | Slide plan, speakers and timing, spoken script, questions to give other groups, backup slides, and likely questions for the final presentation. |
 | [Portfolio page](figures/index.html) | All views in walk-through order with their questions and findings. Serve with `python -m http.server -d figures 8000` and open http://localhost:8000/. |
 | [Project statement](references/Project_Statement.pdf) | Official assessment requirements and rubric. |
 | [Course outline](references/Course_Outline_DS366.docx) | Course scope and learning context. |

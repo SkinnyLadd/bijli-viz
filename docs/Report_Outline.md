@@ -17,12 +17,12 @@ The technical report runs 15–20 pages ([project statement](../references/Proje
 
 | # | Section | Pages | Owner | Draws on |
 |---|---|---:|---|---|
-| 1 | Introduction and question | 1 | All | [Project context: scope](PROJECT_CONTEXT.md#scope), [presentation outline](Presentation_Outline.md#12-overall-message--proposal-team-to-confirm-all-05-min) |
+| 1 | Introduction and question | 1 | All | [Project context: scope](PROJECT_CONTEXT.md#scope), [presentation outline](Presentation_Outline.md) |
 | 2 | Dataset | 2 | Ahsan | [Dataset and selection report](REWD_P_Dataset_and_Selection_Report.md) |
 | 3 | Data preparation and cleaning | 3.5 | Ahsan | [Preprocessing](REWD_P_Preprocessing.md), [analysis decisions](PROJECT_CONTEXT.md#analysis-decisions), [decision log](Decision_Log.md) |
 | 4 | Data reduction | 2.5 | Jawad | [Data reduction analysis](REWD_P_Reduction_Analysis.md) |
 | 5 | Visualization design | 3.5 | Maryam | [Visualization design and ethics](Report_Visualization_and_Ethics.md), sections 1–4 |
-| 6 | Insights | 2 | All | [Presentation outline: key insights](Presentation_Outline.md#10-key-insights--proposal-team-to-confirm-all-15-min) |
+| 6 | Insights | 2 | All | [Daily timing](Daily_Timing_Analysis.md), [weather view](Visualization_Handoff.md#weather-association-view), [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) |
 | 7 | Ethics and limitations | 1.5 | Maryam | [Visualization design and ethics](Report_Visualization_and_Ethics.md), sections 5–6; [unresolved measurement definitions](PROJECT_CONTEXT.md#unresolved-measurement-definitions) |
 | 8 | Conclusion and overall message | 0.5 | All | Sections 1 and 6 |
 | — | References and appendix | 1.5 | Ahsan | [Dataset sources](REWD_P_Dataset_and_Selection_Report.md#sources), [decision log](Decision_Log.md) |
@@ -33,14 +33,14 @@ The budget totals 18 pages, which leaves room inside the 20-page limit for figur
 
 ### 1. Introduction and question
 
-- The question: what minute-level, per-home data shows about household electricity demand in Pakistan that hourly or averaged views hide.
-- Why it matters: utilities and planners usually see hourly or monthly data, and the [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides) shows what that hides; the study period also had frequent supply cuts ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)).
-- The overall message in one paragraph, once the team confirms it.
+- The question: when do Pakistan's homes peak, and why?
+- The audience: people who plan supply (distribution companies, the regulator, smart-meter programmes). They usually see hourly or monthly data, and the study period had frequent supply cuts ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)).
+- The message: plan for the minute, not the hour. Home demand peaks at midnight in summer and before dawn in Ramadan, and hourly data hides a third of each peak.
 
 ### 2. Dataset
 
 - Source and publisher: REWD-P from the LUMS Energy Institute, with the earlier PRECON dataset (S3) cited as related work by the same group.
-- Contents: 59 households in six cities, one-minute whole-house load, household metadata, and city weather.
+- Contents: 59 households in six cities, one-minute whole-house load, household metadata, and city weather. Figure: `figures/dataset/overview.png`.
 - How it meets the requirements: record count and variable types ([fit with the course requirements](REWD_P_Dataset_and_Selection_Report.md#7-fit-with-the-course-requirements)).
 - Why it was chosen over the alternatives, in brief ([unselected datasets](Unselected_Datasets_Legacy.md)).
 
@@ -54,6 +54,12 @@ Structured by the rubric's cleaning items, each with its rule, its reason, and a
 - **Inconsistent categories:** metadata spellings mapped to one label ([household metadata](REWD_P_Preprocessing.md#household-metadata)).
 - **Zero readings:** no-reads, likely supply cuts, and long zero-load runs, including the 0.5 W near-zero rule ([analysis decisions](PROJECT_CONTEXT.md#zero-readings-and-outages)).
 - **Coverage:** the coverage view and the low-coverage homes ([coverage](REWD_P_Preprocessing.md#coverage)).
+- **What the data hid:** a short table of the problems that looked like findings, each with its evidence and fix:
+  - H039's copied days, stored as `repeated` (figure: `figures/data_issues/copied_days.png`);
+  - hours stamped at minute 00 in H018, H053 and H058, and the false Karachi rain link they caused;
+  - Skardu's weather file, which does not match Skardu ([Skardu weather](PROJECT_CONTEXT.md#skardu-weather)).
+
+  Sources: [cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules), [zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages).
 - **Before and after:** the audit table, one code snippet of a cleaning rule, and the coverage figure.
 
 ### 4. Data reduction
@@ -71,7 +77,15 @@ Structured by the rubric's cleaning items, each with its rule, its reason, and a
 
 ### 6. Insights
 
-The two or three key insights the team confirms. Each insight cites the figure that supports it, states its population and limits, and links it to a real-world implication.
+Three insights, each with its figure, population, limits, and what a planner could do with it:
+
+| Insight | Figure | Action |
+|---|---|---|
+| Peaks move: past midnight in summer, before dawn (sehri) in Ramadan | `figures/daily_timing/daily_timing.png` | Check peak windows and load-shedding schedules against these hours |
+| Hot days push homes to 1.6–2.4 times their normal day | `figures/weather_association/weather_association.png` | Use temperature forecasts as demand forecasts |
+| Hourly averages hide a third of each hour's peak; 15 minutes keeps 85.6% | `figures/reduction/reduction_comparison.png` | Store smart-meter data at 15 minutes or finer |
+
+Supporting points: homes differ about 45-fold, and air conditioners have the strongest rank correlation with load ([household comparison](Report_Visualization_and_Ethics.md#22-household-comparison)). Supply cuts can be identified reliably only in Skardu, so they belong in limitations.
 
 ### 7. Ethics and limitations
 
@@ -80,7 +94,7 @@ The two or three key insights the team confirms. Each insight cites the figure t
 
 ### 8. Conclusion and overall message
 
-The overall message, restated against the insights, and what minute-level data would add for future work.
+The message from section 1, restated against the insights, and what wider minute-level metering would add.
 
 ### References and appendix
 
