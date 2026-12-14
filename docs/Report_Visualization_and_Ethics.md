@@ -91,7 +91,9 @@ The [portfolio page](../figures/index.html) puts the views in walk-through order
 
 ## 5. Ethical considerations
 
-**Privacy.** Households appear only as anonymous IDs (H001 to H059), with no address or person-level detail. Minute traces can reveal daily routines, such as when a home wakes, sleeps, or is empty. The daily profile therefore publishes minute detail only for two rule-picked days per household-month, not the full minute table. Household attributes are shown only as counts linked to anonymous IDs. Public download does not establish unrestricted reuse ([dataset report](REWD_P_Dataset_and_Selection_Report.md)), so the views are not hosted publicly until the reuse terms are confirmed.
+**Privacy.** Households appear only as anonymous IDs (H001 to H059), with no address or person-level detail. Minute traces can reveal daily routines, such as when a home wakes, sleeps, or is empty. The daily profile therefore publishes minute detail only for two rule-picked days per household-month, not the full minute table. Household attributes are shown only as counts linked to anonymous IDs.
+
+**Attribution.** The LUMS Energy Institute publishes REWD-P as open-source but names no licence ([dataset report](REWD_P_Dataset_and_Selection_Report.md#sources)). Every chart and the site therefore credit the source, the site links to the publisher's download page instead of re-hosting the original files, and it publishes only what the views need.
 
 **Bias and representativeness.**
 - **Sample.** The data comes from 59 monitored homes, 10 in each city and 9 in Skardu; 51 are owner-occupied and 8 rented. How the homes were recruited is not published, so the results describe these homes, not Pakistani households in general.

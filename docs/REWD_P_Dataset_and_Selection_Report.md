@@ -135,7 +135,7 @@ The sample contains 59 monitored homes, not millions of independent households. 
 
 The available channels do not provide a complete appliance decomposition. Weather relationships can be confounded by season, schedules, household characteristics, and observation choices. Actual tariff savings, outage detection, national demand estimates, and causal cultural explanations exceed the established evidence.
 
-Detailed traces can expose household routines. Public outputs require appropriate anonymization, necessary rather than excessive detail, and source attribution. Download availability does not establish unrestricted redistribution rights; blanket reuse terms remain unconfirmed. Repository-wide evidence and implementation rules are in [CONVENTIONS.md](../CONVENTIONS.md).
+Detailed traces can expose household routines. Public outputs require appropriate anonymization, necessary rather than excessive detail, and source attribution. The producer describes the data as open-source but names no licence [S1][S2]; the project credits the source and does not re-host the original files ([design and ethics](Report_Visualization_and_Ethics.md#5-ethical-considerations)). Repository-wide evidence and implementation rules are in [CONVENTIONS.md](../CONVENTIONS.md).
 
 ## Sources
 
