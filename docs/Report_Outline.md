@@ -33,7 +33,7 @@ The section budget totals 18 pages. The cover and contents bring the PDF to 20 p
 
 ### 1. Introduction and question
 
-- The question: when do Pakistan's homes peak, and why?
+- The question: when do the monitored homes peak, and what does hourly averaging hide?
 - The audience: people who plan supply (distribution companies, the regulator, smart-meter programmes). They usually see hourly or monthly data, and the study period had frequent supply cuts ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)).
 - The message: the typical profile peaks at 01:00 in summer and rises before dawn in Ramadan. Hourly averaging hides a median third of the minute peak.
 
@@ -71,9 +71,9 @@ Structured by the rubric's cleaning items, each with its rule, its reason, and a
 
 ### 5. Visualization design
 
-- The six-view portfolio and the question each view answers.
+- Six main views, three narrative charts and three supporting views.
 - For each view: why this chart, why this encoding, and what the interaction adds.
-- Figures: one per view, taken from `figures/`.
+- The report includes ten figures from `figures/`.
 
 ### 6. Insights
 

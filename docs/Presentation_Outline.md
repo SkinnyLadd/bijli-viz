@@ -1,12 +1,12 @@
 # Presentation outline
 
-Six core slides, plus a title and a closing slide, in about 5 minutes 15 seconds. Each slide has a headline that states the finding, one chart, and a short script. Every number comes from the document linked beside it.
+Six core slides plus the title and closing take about 5 minutes 15 seconds. Keep the five backup slides for questions.
 
 **Audience.** People who plan Pakistan's electricity supply: distribution companies, the regulator, and smart-meter programmes. Every finding ends in something they could check or change.
 
-**Message.** Plan for the minute, not the hour: home demand peaks at midnight in summer and before dawn in Ramadan, and hourly data hides a third of each peak.
+**Message.** The typical profile peaks at 01:00 in summer. Relative load rises at 04:00 in Ramadan. Hourly averaging hides a median 33.4% of the minute peak.
 
-**Deck.** [`presentation/bijli-viz.pptx`](../presentation/bijli-viz.pptx), with a [PDF copy](../presentation/bijli-viz.pdf) for machines without the Bahnschrift font. The speaker notes are the script below. `presentation/build_deck.js` drew the first version from `figures/slides/` and this outline (`npm install`, then `npm run build`, in `presentation/`); a rebuild overwrites edits made in PowerPoint, so once the deck is edited by hand, edit it there.
+**Deck.** [`presentation/bijli-viz.pptx`](../presentation/bijli-viz.pptx), with a [PDF copy](../presentation/bijli-viz.pdf) for machines without the Bahnschrift font. The speaker notes are the script below. In `presentation/`, run `npm ci` then `npm run build`. The [builder](../presentation/build_deck.js) reads the eight script sections below and the chart files. Check for manual PowerPoint edits before rebuilding, then export the updated deck as PDF.
 
 ## Requirements covered
 
@@ -18,7 +18,7 @@ Six core slides, plus a title and a closing slide, in about 5 minutes 15 seconds
 | 2–3 key insights with visuals | Slides 3, 4, 5, summed up on slide 6 |
 | Overall message | Closing slide |
 | Ethics and design awareness | Slide 6 (limits); questions 5–7 |
-| All members contribute | Ahsan 2:00, Maryam 1:50, Jawad 1:15, all 0:10; each answers planted questions |
+| All members contribute | Ahsan 2:00, Maryam 1:50, Jawad 1:15, all 0:10; each takes questions |
 
 ## Slides
 
@@ -26,74 +26,82 @@ Six core slides, plus a title and a closing slide, in about 5 minutes 15 seconds
 |---|---|---|---|---|
 | Title | When Pakistan's homes peak | — | Maryam | 0:15 |
 | 1 | 59 homes, 6 cities, a reading every minute | `figures/slides/overview.png` | Ahsan | 0:45 |
-| 2 | Three times the data misled us | `figures/slides/copied_days.png` | Ahsan | 1:15 |
-| 3 | Peaks move: past midnight in summer, before dawn in Ramadan | `figures/slides/daily_timing.png` | Maryam | 1:00 |
-| 4 | Hot days push homes to 1.6–2.4 times their normal day | `figures/slides/weather_association.png` (temperature row only) | Maryam | 0:35 |
-| 5 | Hourly data hides a third of every peak | `figures/slides/reduction_comparison.png` | Jawad | 0:30 |
+| 2 | How we caught three data problems | `figures/slides/copied_days.png` | Ahsan | 1:15 |
+| 3 | Summer peaks at 1 am. Demand rises at 4 am in Ramadan | `figures/slides/daily_timing.png` | Maryam | 1:00 |
+| 4 | On the hottest days, median load reaches 1.6–2.4× normal | `figures/slides/weather_association.png` (temperature row only) | Maryam | 0:35 |
+| 5 | Hourly averages hide a third of the typical peak | `figures/slides/reduction_comparison.png` | Jawad | 0:30 |
 | 6 | What planners should check | Three actions; a small clock marks 01:00 and 03:00–05:00 | Jawad | 0:45 |
-| Closing | Plan for the minute, not the hour | — | All | 0:10 |
+| Closing | When do short peaks matter? | — | All | 0:10 |
 
-Slide text: the headline and at most three short labels; the script carries the rest. A number on a slide is one the chart shows or the script says.
+The slide numbers above exclude the title. The speaker notes follow the eight script sections below.
 
 ## Script
 
-About 520 spoken words: about 5 minutes at a presenting pace, plus slide changes.
+About 580 words. Allow five minutes for speech at roughly 116 words per minute and 15 seconds for transitions.
 
 ### Title (Maryam)
 
-"We looked at one question: when do Pakistan's homes actually use electricity? And we're telling it to the people who plan the supply."
+"What time do homes in Pakistan use the most electricity? We studied minute readings to see what a planner might miss in an hourly average."
 
 ### 1. The dataset (Ahsan)
 
-"This is REWD-P, from the LUMS Energy Institute. Fifty-nine homes in Islamabad, Karachi, Lahore, Multan, Peshawar and Skardu. Each line here is one home, recording its electricity use every minute, from July 2023 to November 2024. That's over 29 million readings. We also have a survey of every home, covering people, rooms and appliances, and hourly weather for each city. Most Skardu homes started and stopped earlier, so we always compare homes month by month."
+"Each line here represents one home. The LUMS Energy Institute published these readings as REWD-P. They cover 59 homes across Islamabad, Karachi, Lahore, Multan, Peshawar and Skardu.
+
+The first readings are from July 2023 and the last from November 2024. Look at Skardu at the bottom. Most of those lines end earlier, so comparing entire records would give the cities different mixes of seasons.
+
+We have over 29 million valid minute readings, a household survey and hourly weather for each city."
 
 Sources: [coverage](REWD_P_Preprocessing.md#coverage), [table definitions](REWD_P_Preprocessing.md#table-definitions).
 
 ### 2. What the data hid (Ahsan)
 
-"Most of the cleaning was catching the data misleading us. Three times stand out.
+"Look at the blue and orange lines. They're May and August in the same Multan home. For twelve days you can only see one line. All 17,280 minutes match exactly. After that they split. We couldn't tell which dates were right, so we marked both copies as missing.
 
-Karachi looked like the one city where rain cuts the power: its blank readings started in rainy hours almost five times as often as it rains. All of that came from one house, H018, whose meter export broke for two and a half weeks in the monsoon.
+In Karachi, gaps seemed almost five times as likely to start in rain as we'd expect from the share of rainy hours. One home accounted for 389 of the 391 gaps we checked. Its export had put entire hours of readings under a single timestamp. That undermined the rain explanation.
 
-Another house, H039, lived the same twelve days twice. This is May and August drawn on top of each other. They match minute for minute, 17,280 minutes, then split apart.
+Skardu's weather file put average January highs near 16 degrees. Its lows also disagreed with the Met Office. We left Skardu out of the weather comparison and kept its electricity readings.
 
-And Skardu's weather file says January highs averaged almost 16 degrees. The Met Office named Skardu the coolest station in Pakistan that month.
-
-So we store copies and broken hours as missing, not zero, the same as the 427,291 readings that were never taken."
+We also treated a zero with every circuit blank as missing. That affected 427,291 minutes."
 
 Sources: [zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages), [cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules), [Skardu weather](PROJECT_CONTEXT.md#skardu-weather).
 
 ### 3. When homes peak (Maryam)
 
-"This is a typical home's day, from noon to noon. Each home is measured against its own average hour, so big and small homes count the same.
+"Read these charts from noon to noon. One on the vertical axis means the home's average load for that period. We put each home on its own scale, then took the median at each hour so that large homes wouldn't dominate.
 
-In winter, the peak comes at 9 pm. In summer it moves to 1 am, and night-time use rises in 49 of 52 homes.
+On the left, the winter peak is at nine in the evening. In summer it moves to one in the morning. Relative night use rose in 49 of 52 homes.
 
-On the right is Ramadan. A new bump appears at 4 am: sehri, the meal before the fast. In the first week, 47 of 51 homes used more at 4 am than the week before. The typical home went from two-thirds of an average hour to a full one."
+On the right, compare the first week of Ramadan with the week before. At four in the morning, around sehri, relative load rose in 47 of 51 homes. The typical profile went from about two thirds of its daily average to roughly the average."
 
 Source: [daily timing analysis](Daily_Timing_Analysis.md).
 
 ### 4. Heat (Maryam)
 
-"Then there's heat. On the hottest days, a home uses 1.6 to 2.4 times its normal day, in all five cities we could check. Skardu is left out because of that weather file. Homes also differ about 45-fold, and the number of air conditioners goes with that more closely than anything else we tested."
+"Here each dot groups days in a two-degree temperature range. One means a typical day for that home. In the hottest groups with enough observations, median load ranged from about 1.6 times normal in Islamabad to 2.4 in Peshawar.
+
+Homes themselves differed about 45-fold. Among the attributes we checked, air conditioner count had the strongest association with typical load."
 
 Sources: [weather association view](Visualization_Handoff.md#weather-association-view), [household comparison](Report_Visualization_and_Ethics.md#22-household-comparison).
 
 ### 5. What averages hide (Jawad)
 
-"This is one ordinary day in an Islamabad home. Blue is every minute; orange is the hourly average. Every one of those spikes disappears into its hour. On the right, across all homes: an hourly average keeps only two-thirds of each hour's peak. Fifteen-minute data keeps 86%."
+"On the left, blue shows one Islamabad home's minute readings. The orange steps show hourly means. Look at the spikes that disappear.
+
+On the right we repeat the comparison across all homes. The hourly mean keeps about two thirds of the highest minute in the median case. Fifteen-minute blocks keep about 86 percent."
 
 Source: [reduction analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides).
 
 ### 6. What planners should check (Jawad)
 
-"So what should planners check? In summer, test peak-hour windows and load-shedding schedules against midnight, and in Ramadan against 3 to 5 am. Treat a heat forecast as a demand forecast. And store smart-meter data every 15 minutes or finer, because hourly data hides a third of the peak.
+"Before changing peak tariffs or load-shedding schedules, check whether local feeders also see high demand around one in the morning in summer and before dawn in Ramadan.
 
-One caveat: these are 59 monitored homes, not a national sample, and the patterns we've shown are associations. They don't prove cause."
+Test whether adding temperature improves demand forecasts. And where short peaks matter, keep readings at least every fifteen minutes.
+
+We have 59 homes, so we can't generalise to Pakistan. Season and holidays also change with temperature. We can see that hotter days tend to have higher loads, but we can't isolate the effect of heat."
 
 ### Closing (all)
 
-"Plan for the minute, not the hour. Thank you, we're happy to take questions."
+"Our takeaway for planners is to check when homes peak and how much the averaging window hides. Thank you. Questions?"
 
 ## Questions to give other groups
 
@@ -102,12 +110,12 @@ Hand each group one question, word for word. Each answer takes about 20 seconds 
 | # | Question | Answers | Answer |
 |---|---|---|---|
 | 1 | "How do you know the Ramadan rise isn't just the season changing?" | Maryam | "We compared the first week of Ramadan with the week right before it, so the season barely moves. 47 of 51 homes rose at 4 am. Over the whole month against the four weeks before, it's 45 of 53." |
-| 2 | "Can you actually see load-shedding in the data?" | Ahsan | "In Skardu, yes. Neighbouring homes drop to zero within two minutes of each other, mostly in winter, with February 2024 the worst month. In the other cities a cut most likely switches the meter off, so it shows up as a blank reading, and we can't tell it apart from other gaps." (B2) |
-| 3 | "How did you catch the copied days?" | Ahsan | "We compared every complete day of each home with its other days. Only H039 matched: twelve days, all 17,280 minutes identical, while the days after them don't match at all. We can't tell which copy is real, so both are stored as missing." |
+| 2 | "Can you actually see load-shedding in the data?" | Ahsan | "We see likely cuts, especially in Skardu. We look for two homes in a city going flat within two minutes of each other for at least 15 minutes each. The backup chart counts all flat zeros. Confirming a cut would take feeder records." (B2) |
+| 3 | "How did you catch the copied days?" | Ahsan | "We compared each complete day with at least 100 distinct readings with its other days. Only H039 matched: twelve days, all 17,280 minutes identical, while the days after them don't match at all. We can't tell which copy is real, so both are stored as missing." |
 | 4 | "Who would use these findings?" | Jawad | "People who plan supply: distribution companies, the regulator, and anyone rolling out smart meters. And anyone reusing this dataset, because now they know its traps." |
-| 5 | "Does heat cause the extra use?" | Maryam | "We can't prove that. Each home is compared with its own normal day, which removes home size, but season and holidays move with temperature too, so we call it an association." |
+| 5 | "Does heat cause the extra use?" | Maryam | "We can't prove that. Each home is compared with its own normal day, which accounts for differences in baseline use, but season and holidays move with temperature too, so we call it an association." |
 | 6 | "Are 59 homes enough to say anything about Pakistan?" | Jawad | "Not for the whole country. These are monitored homes in six cities. That's why our recommendations say 'check', not 'change'." |
-| 7 | "How did you make sure the charts don't mislead?" | Maryam | "Load axes start at zero, and missing data is drawn as a gap, not as zero. We checked the colours for colour blindness, and every series also differs by line style or marker, so nothing depends on colour alone." |
+| 7 | "How did you make sure the charts don't mislead?" | Maryam | "Load bars start at zero. Gaps show missing observations. The profile uses different line styles, the household chart uses marker shapes and the weather view labels each city separately." |
 
 ### Backup slides
 
@@ -116,7 +124,7 @@ After the closing slide, for questions only.
 | # | Slide | Chart | Supports |
 |---|---|---|---|
 | B1 | Cleaning before and after | Audit table from [Full v4 audit](REWD_P_Preprocessing.md#full-v4-audit) | Cleaning questions |
-| B2 | Supply cuts in Skardu | Flat-zero minutes by month ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)) | Question 2 |
+| B2 | Flat zeros in Skardu | Flat-zero minutes by month ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)) | Question 2 |
 | B3 | When peaks are hidden | `figures/reduction/peak_loss_heatmap.png` | Follow-ups on slide 5 |
 | B4 | Homes compared | `figures/household_comparison/household_comparison.png` | Follow-ups on slide 4 |
 | B5 | Coverage | `figures/coverage/coverage.png` | Questions on gaps and missing data |
@@ -134,4 +142,4 @@ After the closing slide, for questions only.
 ## Logistics
 
 - No live demo. All charts are static images, so the talk does not depend on the room's network.
-- Rehearse to time. If over, cut the 45-fold sentence on slide 4 first, then the survey sentence on slide 1.
+- Rehearse to time. If over, cut the 45-fold sentence on slide 4 first, then the survey reference on slide 1.

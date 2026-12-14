@@ -12,7 +12,7 @@ The project asks how weather, daily schedules, household differences, and availa
 
 Two homes with the same average demand can differ: one draws steadily, the other in short peaks. Household comparisons also depend on which periods and appliances were observed.
 
-The audience is students, household-energy researchers, and people interested in residential energy efficiency. Results describe the monitored homes only; they do not establish national household behavior, actual bill savings, or the causal effect of temperature.
+The presentation addresses electricity planners. Students and household-energy researchers can use the same comparisons to study residential demand. Results describe the monitored homes only; they do not establish national household behavior, actual bill savings, or the causal effect of temperature.
 
 ## 2. Evidence basis
 
@@ -30,7 +30,7 @@ REWD-P is a collection of related files rather than a uniform table.
 | Household metadata | One workbook with 59 rows and 46 columns, matching the electricity household IDs. | A household; provides identifiers, city linkage, and contextual housing information. |
 | Weather | Six city files, together 74,736 rows and 11 columns. Each contains 12,456 unique consecutive hourly timestamps. | A city-hour; provides weather context for household time summaries. |
 
-The 30,707,062 electricity rows are counted after removing duplicate files, not after full cleaning, so they include repeated household-minute keys. The recorded number of distinct household-minute keys is 30,376,162.
+The 30,707,062 electricity rows are counted after removing duplicate files, not after full cleaning, so they include repeated household-minute keys. The initial profile counted 30,376,162 distinct household timestamps. Nine were 41 seconds past a minute boundary. Excluding them leaves [30,376,153 household-minute keys in v4](REWD_P_Preprocessing.md#full-v4-audit).
 
 Each home has many electricity readings and one metadata record, and one city-hour weather record applies to every home in that city. All 59 household-city keys match the metadata.
 
@@ -90,13 +90,15 @@ The project catalogue lists temperature, pressure, humidity, dew, precipitation,
 
 **One subject, several views.** Time profiles, distributions, household comparisons, and detailed episodes each look at a different side of the same question.
 
-**Understandable units.** The data volume is large, but the units are homes, timestamps, channels, and city weather. The recorded hourly analysis shows a workable linked subset; no runtime, memory, or performance benchmark is claimed.
+**Understandable units.** The data volume is large, but the units are homes, timestamps, channels, and city weather. The [reduction benchmark](REWD_P_Reduction_Analysis.md#size-and-speed) measures the cost of loading and plotting one home at two resolutions.
 
 REWD-P balanced these qualities best. The [alternative-dataset record](Unselected_Datasets_Legacy.md) gives the trade-offs for the five other candidates, none of which was found unusable.
 
 ## 5. Recorded exploratory findings
 
-An hourly comparison kept an hour only when it had 60 nonmissing whole-house readings and no duplicated minute. 482,515 of 509,630 observed household-hours met that rule and matched a city-weather hour. This is coverage among observed hours, not a complete common calendar for every home. The match assumed that the timezone-naive electricity and weather files share one local clock, which matching keys alone does not confirm.
+These early selection checks used different filters from v4. They are historical observations. For the presentation, use the [daily weather comparison](Visualization_Handoff.md#weather-association-view) and the [matched peak analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides).
+
+The initial hourly comparison kept an hour only when it had 60 nonmissing whole-house readings and no duplicated minute. 482,515 of 509,630 observed household-hours met that rule and matched a city-weather hour. This is coverage among observed hours, not a complete common calendar for every home. The match assumed that the timezone-naive electricity and weather files share one local clock, which matching keys alone does not confirm.
 
 Comparing reported temperatures of at least 30 with those below 25, 56 of 59 homes had higher mean load in the warmer group, by a median of 0.423 kW within each home; every home had observations in both groups. The temperature unit remains unconfirmed, and the comparison mixes season and time of day, so it describes an association, not a heat effect.
 
@@ -106,7 +108,9 @@ That home’s highest minute was 3.901 kW and its highest qualifying hourly mean
 
 ## 6. Data quality overview
 
-The recorded inventory contains ten duplicated files, 330,900 excess household-minute key rows, and 570,459 absent minute slots within household-specific observed spans. Of the excess key rows, 130,056 remain conflicting after exact repeats are removed. Whole-house readings include 685,975 missing values and 1,244,047 zeros.
+The initial inventory counted ten duplicated files, 330,900 excess household-minute key rows, and 570,459 absent minute slots within household-specific observed spans. Of the excess key rows, 130,056 remain conflicting after exact repeats are removed. Raw whole-house readings included 685,975 missing values and 1,244,047 zeros.
+
+The [v4 audit](REWD_P_Preprocessing.md#full-v4-audit) counts missing minute slots after excluding the nine off-boundary timestamps, giving 570,468 absent slots. It counts conflicts by minute after grouping source rows, giving 7,771 conflicting minutes. Use the v4 counts when explaining cleaning.
 
 Each needs different handling: a missing observation must not become zero demand, a zero does not prove load shedding, and a conflicting reading needs evidence before it is resolved. Channel definitions, weather units, clock alignment, and unequal coverage also affect which comparisons are valid. The [preprocessing guide](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) gives the cleaning rules.
 
@@ -123,7 +127,7 @@ The [official project statement](../references/Project_Statement.pdf) requires a
 | Ethics and design | 10% | Household privacy, unequal coverage, and representativeness require explicit treatment. |
 | Team collaboration and presentation | 10% | The observation units and comparisons are explainable across three members. |
 
-The required six high-quality visualizations, including two interactive views, are assessment requirements rather than implemented repository features. The same distinction applies to the final 15–20-page technical report and 12–15-minute presentation. The [course outline](../references/Course_Outline_DS366.docx) supplies the related learning context.
+The [portfolio](../figures/index.html) contains six main views, five interactive. The [technical report](../report/bijli-viz-report.pdf) has 20 pages. The [talk](Presentation_Outline.md) follows the instructor’s shorter 5–6 minute format documented in [project context](PROJECT_CONTEXT.md#requirements). The [course outline](../references/Course_Outline_DS366.docx) supplies the related learning context.
 
 ## 8. Scope and limitations
 
