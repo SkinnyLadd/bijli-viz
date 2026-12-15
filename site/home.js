@@ -98,7 +98,7 @@ function averaging({minutes, kept}) {
 function heatmap(loss) {
   const chart = $("#loss"), w = chart.clientWidth;
   chart.replaceChildren();
-  const left = 48, top = 38, dx = (w-left)/12, dy = Math.max(16, Math.min(26, innerHeight*.027));
+  const left = 48, top = 38, dx = (w-left)/12, dy = Math.max(14, Math.min(26, innerHeight*.027));
   chart.style.height = top + dy*24 + 32 + "px";
   const months = "January February March April May June July August September October November December".split(" ");
   const color = v => {
@@ -192,7 +192,7 @@ function households(homes) {
       placed.push({...d,offset});
     }
     const min = Math.min(...placed.map(p => p.offset)), max = Math.max(...placed.map(p => p.offset));
-    const space = Math.max(ac ? 34 : 50, max-min+26);
+    const space = Math.max(Math.min(1,innerHeight/900)*(ac ? 34 : 50), max-min+(innerHeight < 860 && innerWidth > 820 ? 18 : 26));
     const mid = top + (space-min-max)/2;
     axis(axes,left-12,mid+5,row,"end");
     line(axes,left,mid,w-6,mid,"#d5dce8");
