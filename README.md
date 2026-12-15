@@ -28,7 +28,7 @@ Open the daily profile, choose H002 and June, then select an hour to see the min
 
 ## Website
 
-[bijli-viz.pages.dev](https://bijli-viz.pages.dev) shows the findings one at a time, opens any home hour by hour, and explains what we left out of the data. Its pages are in `site/`. The build script adds the daily profile data, the report and the slides.
+[bijli-viz.pages.dev](https://bijli-viz.pages.dev) shows the findings one at a time, opens any home hour by hour, and explains what we left out of the data. Its pages are in `site/`. The build script adds the daily profile data, the report and the slides. Every push to `main` runs the tests, then rebuilds and publishes the site through [a GitHub workflow](.github/workflows/website.yml).
 
 To preview the site, run these from the repository root, then visit [the local copy](http://localhost:8001/):
 
