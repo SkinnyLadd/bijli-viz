@@ -7,13 +7,13 @@
 **Team:** three students  
 **Dataset:** REWD-P, LUMS Energy Institute
 
-We compare electricity demand across homes, hours, seasons and weather conditions. We also measure how much hourly averaging hides short peaks. The [dataset report](REWD_P_Dataset_and_Selection_Report.md) describes the collection and explains its selection. The [alternatives document](Unselected_Datasets_Legacy.md) records why five other directions were not chosen.
+We compare electricity demand across homes, hours, seasons and weather conditions. We also measure how much hourly averaging hides short peaks. The [dataset report](REWD_P_Dataset_and_Selection_Report.md) describes the collection and explains its selection. It also records why we passed over five [other datasets](REWD_P_Dataset_and_Selection_Report.md#alternatives-considered).
 
 The sample does not support national household estimates or causal claims about weather, outages, or bill savings without additional evidence.
 
 ## Requirements
 
-The [project statement](../references/Project_Statement.pdf) is authoritative. The [course outline](../references/Course_Outline_DS366.docx) supplies course context.
+The [project statement](../references/Project_Statement.pdf) is authoritative.
 
 | Requirement | Target |
 |---|---|
@@ -48,7 +48,7 @@ The repository holds:
 - commands to acquire and preprocess the pinned REWD-P release;
 - the [data reduction analysis](REWD_P_Reduction_Analysis.md) and [coverage view](REWD_P_Preprocessing.md#coverage), with their figures;
 - zero-run tags from `scripts/classify_zero_runs.py` and shared analysis rules in `scripts/analysis_common.py`;
-- the [visualization handoff](Visualization_Handoff.md), [technical report](../report/bijli-viz-report.pdf), [presentation](Presentation_Outline.md) and [viva guide](Project_Catch_Up_and_Viva.md).
+- the [design notes](Report_Visualization_and_Ethics.md), [technical report](../report/bijli-viz-report.pdf) and [presentation](Presentation_Outline.md).
 
 The raw files, inventory, and cleaned Parquet tables stay in the local data directory; [data access](../data/DATA_ACCESS.md) documents acquisition and verification.
 

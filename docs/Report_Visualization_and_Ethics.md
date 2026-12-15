@@ -37,6 +37,8 @@ The portfolio holds six main views, five interactive, three narrative views and 
 
 **Data rules.** The view uses usable hours on days with at least 20 usable hours. Hours and minutes without valid readings are gaps, not zeros. Likely supply-cut zeros are kept as zero use. Real days are chosen by rule, giving 1,350 days, two for each of 675 household-months.
 
+**Build.** `uv run --locked python -m scripts.plot_daily_profile` writes the page's data to `figures/daily_profile/data/` and the report figure. The page loads that data with `fetch`, so it needs a [local server](../README.md#explore-the-charts).
+
 **What it shows.** Across the 31,302 usable hours with positive peaks on the picked days, the hourly mean hides a median 33.9% of each hour's highest minute, close to the 33.4% measured over the 453,946 usable hours with a positive peak in the reduction analysis.
 
 ### 2.2 Household comparison
@@ -51,7 +53,11 @@ The portfolio holds six main views, five interactive, three narrative views and 
 
 **Interaction.** Homes were monitored over different periods, so a dropdown matches calendar months. "All months" ranks each home by the median of its monthly medians, with a bar from its lowest to highest month. Each single month shows homes with at least 7 usable days in it, 50 to 56 of the 59, and states the count. Hover gives the median, the spread, the days, the coverage, the supply-cut share, the solar status, and the number of air conditioners.
 
-**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.49), and covered area (0.47). Because these rise together, the view states an relationship within the sample.
+**What it shows.** A home's typical daily mean load runs from 0.05 kW (H059) to 2.09 kW (H012). Skardu homes use least (city median 0.29 kW), and Karachi and Lahore most (0.82 kW each). Air conditioners have the strongest rank correlation with load (0.62), followed by ceiling fans (0.56), LED bulbs (0.49), and covered area (0.47). These attributes rise together, so the chart shows a relationship within this sample only.
+
+**Data rules.** The view uses the 18,781 household-days with at least 20 usable hours. Likely supply-cut zeros stay as zero because the meter recorded zero, and each home's share is shown ([zero readings and outages](PROJECT_CONTEXT.md#zero-readings-and-outages)). The air-conditioner correlation is 0.62 on the median of monthly medians and 0.63 on the mean over all usable hours.
+
+**Build.** Run `uv run --locked python -m scripts.plot_household_comparison` after the [reduction analysis](REWD_P_Reduction_Analysis.md#run-it), which writes the household-day table it reads, and `scripts.classify_zero_runs`, which writes the supply-cut tags.
 
 ### 2.3 Weather association
 
@@ -69,6 +75,8 @@ The portfolio holds six main views, five interactive, three narrative views and 
 
 **What it shows.** Relative load rises with temperature in every city (Spearman 0.52 in Lahore to 0.83 in Karachi). In the hottest bin with enough days, the median home uses 1.6 (Islamabad) to 2.4 (Peshawar) times its typical day. Dew point shows the same direction, slightly weaker (0.40 to 0.74). Season, holidays, and day length move with temperature, so the view describes an association.
 
+**Build.** `uv run --locked python -m scripts.plot_weather_association` writes both versions of the chart and prints these figures.
+
 ### 2.4 Overview, timing and copied days
 
 The overview aligns monitoring intervals on a shared calendar so readers can see how much of each season overlaps. An interval shows first and last observations. The coverage grid shows the gaps inside it.
@@ -80,6 +88,12 @@ The copied-days chart aligns May and August by day of month. H039’s traces coi
 ### 2.5 Portfolio page
 
 The [portfolio page](../figures/index.html) puts the six main views in walk-through order, from what data exists to what drives demand. Each card gives the view's question, one checked finding with its source, a caveat on its sample, and links to the interactive and report versions. It is plain HTML with relative links, so the `figures` folder can be hosted as it is.
+
+### 2.6 Shared rules and slide versions
+
+Every chart takes its cutoffs, city order, colours and text styles from `scripts/analysis_common.py`, so a rule changes in one place. Static figures use matplotlib and seaborn. Interactive ones use Plotly, which loads over the internet.
+
+The scripts behind the five presentation charts also write a slide version to `figures/slides/`, with larger text and no headline.
 
 ## 3. Avoiding misleading representations
 
