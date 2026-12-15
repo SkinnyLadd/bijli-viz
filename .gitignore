@@ -27,3 +27,5 @@ Thumbs.db
 /report/main.*
 !/report/main.tex
 /figures.zip
+/dist/
+.wrangler/
