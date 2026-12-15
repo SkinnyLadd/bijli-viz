@@ -1,8 +1,6 @@
 # Visualization design, ethics, and accessibility
 
-The [technical report](../report/bijli-viz-report.pdf) draws on these design notes. The notes address the course requirements for "explanation of visualization choices", "how your visualization avoids misleading representations", "accessibility features", and "ethical concerns" ([project statement](../references/Project_Statement.pdf)). Cleaning and reduction are covered in the [preprocessing guide](REWD_P_Preprocessing.md) and the [reduction analysis](REWD_P_Reduction_Analysis.md).
-
-The [decision log](Decision_Log.md) explains the alternatives we considered. The [portfolio page](../figures/index.html) presents the six main views and supporting charts.
+These notes explain why each chart looks the way it does, how we avoided misleading readers, and what the data cannot show. The [technical report](../report/bijli-viz-report.pdf) draws on them. The [decision log](Decision_Log.md) lists the alternatives we considered, and the [portfolio page](../figures/index.html) shows the charts.
 
 ## 1. The portfolio
 
