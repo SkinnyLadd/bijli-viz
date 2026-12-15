@@ -2,7 +2,7 @@
 
 When do homes use the most electricity, and how much of a peak does an hourly average hide? We studied minute readings from 59 homes in six Pakistani cities using REWD-P from the LUMS Energy Institute. This is a DS-366 Data Visualization project at NUST SEECS.
 
-[Technical report](report/bijli-viz-report.pdf) · [Slides](presentation/bijli-viz.pdf) · [PowerPoint with speaker notes](presentation/bijli-viz.pptx) · [Team catch-up and viva guide](docs/Project_Catch_Up_and_Viva.md)
+[Website](https://bijli-viz.pages.dev) · [Technical report](report/bijli-viz-report.pdf) · [Slides](presentation/bijli-viz.pdf) · [PowerPoint with speaker notes](presentation/bijli-viz.pptx) · [Team catch-up and viva guide](docs/Project_Catch_Up_and_Viva.md)
 
 ## Findings
 
@@ -25,6 +25,19 @@ python -m http.server --bind 127.0.0.1 -d figures 8000
 ```
 
 Open the daily profile, choose H002 and June, then select an hour to see the minute readings. Press Ctrl+C to stop the server. Use the [slide PDF](presentation/bijli-viz.pdf) offline.
+
+## Website
+
+[bijli-viz.pages.dev](https://bijli-viz.pages.dev) shows the findings one at a time, opens any home hour by hour, and explains what we left out of the data. Its pages are in `site/`. The build script adds the daily profile data, the report and the slides.
+
+To preview the site, run these from the repository root, then visit [the local copy](http://localhost:8001/):
+
+```sh
+uv run scripts/build_site.py
+python -m http.server --bind 127.0.0.1 -d dist 8001
+```
+
+After a change to the cleaned tables, run `uv run --locked python -m scripts.export_site_data` to refresh `site/data/`.
 
 ## Reproduce the analysis
 
