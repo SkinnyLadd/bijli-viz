@@ -90,11 +90,21 @@ The project catalogue lists temperature, pressure, humidity, dew, precipitation,
 
 **Understandable units.** The data volume is large, but the units are homes, timestamps, channels, and city weather. The [reduction benchmark](REWD_P_Reduction_Analysis.md#size-and-speed) measures the cost of loading and plotting one home at two resolutions.
 
-The [alternative-dataset record](Unselected_Datasets_Legacy.md) compares the five other candidates.
+### Alternatives considered
+
+We profiled the first two alternatives. For the other three we reviewed documentation and access routes only. All five were usable; REWD-P fit the project better.
+
+| Alternative | Question considered | Why we chose REWD-P instead |
+|---|---|---|
+| [Labour Force Survey 2024–25](https://www.pbs.gov.pk/labour-force-statistics/) (325,445 people) | How does wage work coexist with unpaid household tasks and care? | Sound estimates need survey weights and population definitions that all three of us would have had to master. |
+| [Punjab fires](https://firms.modaps.eosdis.nasa.gov/country/) and [Lahore PM2.5](https://explore.openaq.org/locations/8664) (2023) | When do fire detections and pollution coincide? | Only 290 days had enough data from both, and one monitor cannot describe all of Lahore. |
+| [Household Integrated Economic Survey](https://www.pbs.gov.pk/hies/) | How much household spending goes to necessities? | Expense definitions and links between survey modules were still unresolved. |
+| [OONI Pakistan](https://docs.ooni.org/data/) | How does the reachability of online services vary across networks and time? | It needs networking expertise, and changes in volunteer measurement can look like trends. |
+| [Cricsheet PSL](https://cricsheet.org/downloads/) | How does match context relate to pressure, collapse and recovery? | It showed less need for real data preparation, and sports analysis is a common project topic. |
 
 ## 5. Recorded exploratory findings
 
-These early selection checks used different filters from v4. They are historical observations. For the presentation, use the [daily weather comparison](Visualization_Handoff.md#weather-association-view) and the [matched peak analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides).
+These early selection checks used different filters from v4. They are historical observations. For the presentation, use the [daily weather comparison](Report_Visualization_and_Ethics.md#23-weather-association) and the [matched peak analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides).
 
 The initial hourly comparison kept an hour only when it had 60 nonmissing whole-house readings and no duplicated minute. 482,515 of 509,630 observed household-hours met that rule and matched a city-weather hour. This is coverage among observed hours, not a complete common calendar for every home. The match assumed that the timezone-naive electricity and weather files share one local clock, which matching keys alone does not confirm.
 
@@ -125,7 +135,7 @@ The [official project statement](../references/Project_Statement.pdf) requires a
 | Ethics and design | 10% | Household privacy, unequal coverage, and representativeness require explicit treatment. |
 | Team collaboration and presentation | 10% | The observation units and comparisons are explainable across three members. |
 
-The [portfolio](../figures/index.html) contains six main views, five interactive. The [technical report](../report/bijli-viz-report.pdf) has 20 pages. The [talk](Presentation_Outline.md) follows the instructor’s shorter 5–6 minute format documented in [project context](PROJECT_CONTEXT.md#requirements). The [course outline](../references/Course_Outline_DS366.docx) supplies the related learning context.
+The [portfolio](../figures/index.html) contains six main views, five interactive. The [technical report](../report/bijli-viz-report.pdf) has 20 pages. The [talk](Presentation_Outline.md) follows the instructor’s shorter 5–6 minute format documented in [project context](PROJECT_CONTEXT.md#requirements).
 
 ## 8. Scope and limitations
 
@@ -141,4 +151,3 @@ Detailed traces can expose household routines, so public outputs need anonymous 
 - **[S2]** [FAIR Forward: Residential Energy and Weather Data](https://fair-forward.github.io/datasets/projects/ui_54-promoting_energy_conservation_and_market_analysis/). Project purpose and component descriptions.
 - **[S3]** Nadeem, A., and Arshad, N. (2019). [PRECON: Pakistan Residential Electricity Consumption Dataset](https://doi.org/10.1145/3307772.3328317). *Proceedings of the Tenth ACM International Conference on Future Energy Systems (e-Energy '19)*, 6 pages ([PDF](https://web.lums.edu.pk/~eig/pdf/PRECON.pdf)). An earlier minute-level dataset from the same LUMS group: its senior author is the contact listed for REWD-P [S2], and REWD-P's metadata fields and the `Usage_kW` column name follow its survey and export format. The REWD-P pages do not cite it, and its homes were selected differently (owner-occupied, Lahore only, whereas REWD-P includes 8 rented homes in six cities). The project uses it as supporting evidence about the group's methods, not as documentation of REWD-P.
 - [Project Statement](../references/Project_Statement.pdf). Official dataset requirements, deliverables, and assessment rubric.
-- [Course Outline DS-366](../references/Course_Outline_DS366.docx). Course content and learning context.

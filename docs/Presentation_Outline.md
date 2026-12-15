@@ -81,7 +81,7 @@ Source: [daily timing analysis](Daily_Timing_Analysis.md).
 
 Homes themselves differed about 45-fold. Among the attributes we checked, air conditioner count had the strongest association with typical load."
 
-Sources: [weather association view](Visualization_Handoff.md#weather-association-view), [household comparison](Report_Visualization_and_Ethics.md#22-household-comparison).
+Sources: [weather association view](Report_Visualization_and_Ethics.md#23-weather-association), [household comparison](Report_Visualization_and_Ethics.md#22-household-comparison).
 
 ### 5. What averages hide (Jawad)
 

@@ -114,6 +114,6 @@ Most households are monitored from 1 November 2023 to 30 October 2024 (44 start 
 
 The interactive version, `figures/coverage/coverage_interactive.html`, shows each day's state and usable hours on hover.
 
-## Team handoff
+## Reading the tables
 
-Views read the release through the shared rules in `scripts/analysis_common.py`. The [visualization handoff](Visualization_Handoff.md) gives the tables, rules, and findings for each view. The minute table has 30 million rows; read one household at a time with `pd.read_parquet(path, filters=[("household_id", "==", "H001")])` rather than loading it whole.
+The charts read the release through the shared rules in `scripts/analysis_common.py`; the [design notes](Report_Visualization_and_Ethics.md#2-design-choices) describe each chart. The minute table has 30 million rows; read one household at a time with `pd.read_parquet(path, filters=[("household_id", "==", "H001")])` rather than loading it whole.
