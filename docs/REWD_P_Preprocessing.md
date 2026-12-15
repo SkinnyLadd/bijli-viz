@@ -82,7 +82,7 @@ We kept high readings because short peaks are central to the analysis. The highe
 
 ## Household metadata
 
-The workbook uses several spellings for the same category. Each value maps to one label, for example `Cemeted` to `cemented`; `Fall Ceiling`, `Fall Celling`, and `Fal Ceiling` to `false_ceiling`; `3 phase` and `3 Phase` to `three_phase`; and `Residing as tenant` to `rented`. Labels that combine materials keep the main finish: two "cemented" exterior walls with paint become `painted`, and `White Cement` and `Plaster` become `cement_plaster`. `Other Electronic Devices` becomes a count (`other_devices`), so H008's two massage chairs and H027's one keep their number but not their type. `Room Dimensions` is not released: it lists one or two rooms in mixed formats. The mapping table in `scripts/preprocess_rewdp.py` is the full record.
+The workbook uses several spellings for the same category. Each value maps to one label, for example `Cemeted` to `cemented`; `Fall Ceiling`, `Fall Celling`, and `Fal Ceiling` to `false_ceiling`; `3 phase` and `3 Phase` to `three_phase`; and `Residing as tenant` to `rented`. Labels that combine materials keep the main finish: two "cemented" exterior walls with paint become `painted`, and `White Cement` and `Plaster` become `cement_plaster`. `Other Electronic Devices` becomes a count (`other_devices`), so H008's two massage chairs and H027's one keep their number but not their type. The mapping table in `scripts/preprocess_rewdp.py` is the full record.
 
 REWD-P publishes no field definitions. The same group's PRECON survey ([Nadeem and Arshad, 2019](https://doi.org/10.1145/3307772.3328317), section 4; [S3](REWD_P_Dataset_and_Selection_Report.md#sources)) records the same fields and defines them: children are under 14, adults 14 to 59, and seniors over 60, close to the REWD-P column labels (0–13, 14–60, above 60); temporary residents are occupants who are away for several days at a time for jobs or studies. The project reads the REWD-P fields with these definitions, which the publisher has not confirmed.
 
@@ -91,7 +91,7 @@ Values are released as published, including these inconsistencies, which `script
 - H012 is missing 30 of the 43 fields; 34 values are missing in total.
 - The three age groups add up to permanent residents in 52 of 58 households and to all residents in 37, so they most likely count permanent residents. Permanent plus temporary residents should equal the total, but differ in two homes: H033 records 0 total residents against 7 permanent and 1 temporary, and H031 records 4 against 5 and 1.
 - `covered_area` has no stated unit. It equals the plot area in marla for 29 households and is smaller for 28; for H022 it is 120 against a 65-marla plot.
-- Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). Their `load_kw` is total consumption, not grid import (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)), but their grid bills and demand differ from other homes. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them. The release does not include the generation channel recorded for H028 and H029.
+- Eight households have solar panels or a net meter (H008, H010, H021, H026, H028, H029, H033, H034). Their `load_kw` is total consumption, not grid import (see [what a minute reading measures](PROJECT_CONTEXT.md#what-a-minute-reading-measures)), but their grid bills and demand differ from other homes. `load_metadata()` in `scripts/analysis_common.py` adds a `solar` flag for them.
 - H037's roof was concrete with reflective paint applied "in July"; the year is not stated.
 
 ## Coverage
@@ -108,7 +108,9 @@ Values are released as published, including these inconsistencies, which `script
 
 Most households are monitored from 1 November 2023 to 30 October 2024 (44 start and 39 end on those dates); most Skardu homes run from July 2023 to July 2024, so city comparisons mix seasons unless they match months. `uv run --locked python -m scripts.plot_dataset_overview` draws each home's monitoring period by city.
 
-![Each home's monitoring period, grouped by city](../figures/dataset/overview.png) Four households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), H027 (11.2%), and H053 (18.9%). Comparisons keep them and mark them as low-coverage; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
+![Each home's monitoring period, grouped by city](../figures/dataset/overview.png)
+
+Four households have under half their monitored days usable: H005 (25.8%), H025 (26.6%), H027 (11.2%), and H053 (18.9%). Comparisons keep them and mark them as low-coverage; see [uneven coverage](PROJECT_CONTEXT.md#uneven-coverage).
 
 ![Household-day coverage](../figures/coverage/coverage.png)
 

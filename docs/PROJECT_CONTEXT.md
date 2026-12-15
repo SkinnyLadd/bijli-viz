@@ -4,7 +4,7 @@
 
 **Official project name:** bijli-viz  
 **Course:** DS-366 Data Visualization, NUST SEECS  
-**Team:** three students  
+**Team:** Ahsan Adil (data preparation), Jawad Alam (reduction and peak analysis) and Maryam Riaz (visualization and presentation)  
 **Dataset:** REWD-P, LUMS Energy Institute
 
 We compare electricity demand across homes, hours, seasons and weather conditions. We also measure how much hourly averaging hides short peaks. The [dataset report](REWD_P_Dataset_and_Selection_Report.md) describes the collection and explains its selection. It also records why we passed over five [other datasets](REWD_P_Dataset_and_Selection_Report.md#alternatives-considered).
@@ -13,44 +13,7 @@ The sample does not support national household estimates or causal claims about 
 
 ## Requirements
 
-The [project statement](../references/Project_Statement.pdf) is authoritative.
-
-| Requirement | Target |
-|---|---|
-| Dataset | At least 10,000 records and five variables spanning quantitative, categorical, and temporal types. |
-| Preparation and wrangling | 20%; justified treatment of data issues and before/after documentation. |
-| Data reduction | 15%; at least one justified technique with demonstrated usability improvement. |
-| Visualization | 25%; at least six high-quality views, including two meaningful interactive views. |
-| Analytical depth | 20%; non-trivial, evidence-supported insights and a coherent narrative. |
-| Ethics and design | 10%; privacy, bias, accessibility, and honest visual encoding. |
-| Team and presentation | 10%; meaningful participation and confident explanation by all three members. |
-| Assessed outputs | A 15–20-page technical report and a presentation. The statement sets 12–15 minutes; the instructor has since limited it to 5–6 core slides and 5–6 minutes of speaking. |
-
-The 10,000-record minimum applies to the whole collection (electricity, metadata, and weather), not to one two-column meter file. Aggregation is allowed, so a reduced chart table may have fewer rows.
-
-## Team responsibilities
-
-| Owner | Assigned deliverables |
-|---|---|
-| Ahsan Adil — Data preparation | Acquire and profile REWD-P, build the reproducible cleaning workflow, and provide cleaned household-minute and household-hour tables with units and coverage. Produce the coverage visualization and document the before-and-after cleaning counts in the report. |
-| Jawad Alam — Data reduction and peak analysis | Compare minute peaks and hourly means over the same eligible household-hours. Measure the row-count reduction and quantify how much hourly averaging lowers visible peaks. Deliver a runnable analysis, one comparison visualization, and the report’s reduction section. |
-| Maryam Riaz — Visualization and presentation | Integrate the six-view portfolio and own the interactive daily load profile and peak drill-down, a household comparison, and a weather association view at daily resolution under the [analysis decisions](#analysis-decisions). Lead visual design, accessibility, and the presentation walkthrough. |
-
-Ahsan validates the preprocessing on one household before building the full release. Jawad and Maryam then work in parallel from the same verified release; Maryam uses the hourly profile and matching minute detail for the local demo. The [preprocessing guide](REWD_P_Preprocessing.md) defines the handoff tables and their coverage rules.
-
-All three members pick two or three verified findings, write the narrative together, and present their own work.
-
-## Repository contents
-
-The repository holds:
-
-- documentation, recorded dataset findings, and official course references;
-- commands to acquire and preprocess the pinned REWD-P release;
-- the [data reduction analysis](REWD_P_Reduction_Analysis.md) and [coverage view](REWD_P_Preprocessing.md#coverage), with their figures;
-- zero-run tags from `scripts/classify_zero_runs.py` and shared analysis rules in `scripts/analysis_common.py`;
-- the [design notes](Report_Visualization_and_Ethics.md), [technical report](../report/bijli-viz-report.pdf) and [presentation](Presentation_Outline.md).
-
-The raw files, inventory, and cleaned Parquet tables stay in the local data directory; [data access](../data/DATA_ACCESS.md) documents acquisition and verification.
+The [project statement](../references/Project_Statement.pdf) sets the deliverables and rubric. It asks for a 12–15-minute presentation; the instructor later limited it to 5–6 core slides and 5–6 minutes of speaking. The 10,000-record minimum applies to the whole collection, so a reduced chart table may have fewer rows.
 
 ## Analysis decisions
 
@@ -174,9 +137,3 @@ The evidence for this choice compares city means of daily load under three optio
 - Units and measurement semantics for weather fields other than temperature and dew point.
 - Comparable appliance channels and combined circuits. Household metadata definitions are not published for REWD-P; the PRECON survey defines the same fields (see [household metadata](REWD_P_Preprocessing.md#household-metadata)).
 - The effect of conflicting timestamps and unequal coverage on particular comparisons.
-
-Record a resolution only when evidence supports it. Keep power and energy, missing and zero values, and monitored and unmonitored appliances distinct.
-
-## Working rules
-
-[CONVENTIONS.md](../CONVENTIONS.md) governs documentation, development, verification, and visualization. The whole team owns the interpretation of findings and must understand the implementation. Attribute sources and follow the instructor's academic-integrity requirements.

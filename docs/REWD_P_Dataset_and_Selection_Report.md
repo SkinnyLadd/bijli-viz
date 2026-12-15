@@ -10,13 +10,9 @@ REWD-P combines electricity measurements from monitored Pakistani homes with hou
 
 We studied how demand varies by hour, weather and household characteristics. We also measured how much detail hourly averages lose.
 
-Two homes can have the same average demand even if one draws power steadily and the other in bursts. Household comparisons also depend on which periods and appliances were observed.
-
-The presentation addresses electricity planners. Students and household-energy researchers can use the same comparisons to study residential demand. Results describe the monitored homes only; they do not establish national household behavior, actual bill savings, or the causal effect of temperature.
-
 ## 2. Evidence basis
 
-The tables and figures in this report come from the recorded inventory and an earlier exploratory profile of the release. The [data setup](../data/DATA_ACCESS.md) verifies the pinned downloads and inventories archive members and workbook sheets. The [preprocessing release](REWD_P_Preprocessing.md) produces its own row-level audit under its cleaning rules. Where the publisher's description and the recorded inventory differ, this report gives both.
+The counts here come from an inventory of the published files. The [data setup](../data/DATA_ACCESS.md) verifies the pinned downloads and inventories archive members and workbook sheets. The [preprocessing release](REWD_P_Preprocessing.md) produces its own row-level audit under its cleaning rules. Where the publisher's description and the recorded inventory differ, this report gives both.
 
 ## 3. Dataset contents
 
@@ -86,8 +82,6 @@ The project catalogue lists temperature, pressure, humidity, dew, precipitation,
 
 **Reduction with a measurable cost.** Summarizing minute readings over time hides detail. Comparing the same periods at different resolutions shows how much that changes what demand and peaks look like.
 
-**One subject, several views.** Time profiles, distributions, household comparisons, and detailed episodes each look at a different side of the same question.
-
 **Understandable units.** The data volume is large, but the units are homes, timestamps, channels, and city weather. The [reduction benchmark](REWD_P_Reduction_Analysis.md#size-and-speed) measures the cost of loading and plotting one home at two resolutions.
 
 ### Alternatives considered
@@ -102,48 +96,21 @@ We profiled the first two alternatives. For the other three we reviewed document
 | [OONI Pakistan](https://docs.ooni.org/data/) | How does the reachability of online services vary across networks and time? | It needs networking expertise, and changes in volunteer measurement can look like trends. |
 | [Cricsheet PSL](https://cricsheet.org/downloads/) | How does match context relate to pressure, collapse and recovery? | It showed less need for real data preparation, and sports analysis is a common project topic. |
 
-## 5. Recorded exploratory findings
+## 5. Data quality overview
 
-These early selection checks used different filters from v4. They are historical observations. For the presentation, use the [daily weather comparison](Report_Visualization_and_Ethics.md#23-weather-association) and the [matched peak analysis](REWD_P_Reduction_Analysis.md#what-averaging-hides).
+The published files include ten duplicated files, repeated timestamps, missing readings, zeros with several possible meanings, and homes that record different channels. The [v4 audit](REWD_P_Preprocessing.md#full-v4-audit) counts each problem, and the [cleaning rules](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) say how we handled it.
 
-The initial hourly comparison kept an hour only when it had 60 nonmissing whole-house readings and no duplicated minute. 482,515 of 509,630 observed household-hours met that rule and matched a city-weather hour. This is coverage among observed hours, not a complete common calendar for every home. The match assumed that the timezone-naive electricity and weather files share one local clock, which matching keys alone does not confirm.
+## 6. Fit with the course requirements
 
-Comparing reported temperatures of at least 30 with those below 25, 56 of 59 homes had higher mean load in the warmer group, by a median of 0.423 kW within each home; every home had observations in both groups. The temperature unit remains unconfirmed, and the comparison mixes season and time of day, so it describes an association, not a heat effect.
+The [project statement](../references/Project_Statement.pdf) requires at least 10,000 records and five variables covering quantitative, categorical and temporal types. REWD-P meets both when its electricity, metadata and weather files are taken together.
 
-In Lahore House 1, the TV-lounge AC channel averaged 0.420 kW during the highest 1% of whole-house minutes and 0.042 kW during the remaining minutes. This describes one monitored home, not appliance contribution in general.
-
-That home’s highest minute was 3.901 kW and its highest qualifying hourly mean 2.655 kW. The two differ in resolution and in which hours qualify, so the gap is not all smoothing; measuring averaging loss alone needs the same minutes on both sides.
-
-## 6. Data quality overview
-
-The initial inventory counted ten duplicated files, 330,900 excess household-minute key rows, and 570,459 absent minute slots within household-specific observed spans. Of the excess key rows, 130,056 remain conflicting after exact repeats are removed. Raw whole-house readings included 685,975 missing values and 1,244,047 zeros.
-
-The [v4 audit](REWD_P_Preprocessing.md#full-v4-audit) counts missing minute slots after excluding the nine off-boundary timestamps, giving 570,468 absent slots. It counts conflicts by minute after grouping source rows, giving 7,771 conflicting minutes. Use the v4 counts when explaining cleaning.
-
-Each needs different handling: a missing observation must not become zero demand, a zero does not prove load shedding, and a conflicting reading needs evidence before it is resolved. Channel definitions, weather units, clock alignment, and unequal coverage also affect which comparisons are valid. The [preprocessing guide](REWD_P_Preprocessing.md#cleaning-and-coverage-rules) gives the cleaning rules.
-
-## 7. Fit with the course requirements
-
-The [official project statement](../references/Project_Statement.pdf) requires at least 10,000 records and five variables spanning quantitative, categorical, and temporal types. REWD-P satisfies these at the connected-collection level. An isolated two-column meter file is not the full dataset. The statement permits aggregation and does not impose a separate 10,000-row minimum on every reduced chart table.
-
-| Assessment criterion | Weight | Relevance to REWD-P |
-|---|---:|---|
-| Preparation and wrangling | 20% | Real measurement and coverage issues require justified treatment. |
-| Data reduction | 15% | Temporal summaries create a clear usability-versus-detail trade-off. |
-| Visualization variety and quality | 25% | The data support complementary temporal, distributional, and multivariate questions. |
-| Analytical depth | 20% | Household differences and sensitivity are more informative than a broad pooled correlation. |
-| Ethics and design | 10% | Household privacy, unequal coverage, and representativeness require explicit treatment. |
-| Team collaboration and presentation | 10% | The observation units and comparisons are explainable across three members. |
-
-The [portfolio](../figures/index.html) contains six main views, five interactive. The [technical report](../report/bijli-viz-report.pdf) has 20 pages. The [talk](Presentation_Outline.md) follows the instructor’s shorter 5–6 minute format documented in [project context](PROJECT_CONTEXT.md#requirements).
-
-## 8. Scope and limitations
+## 7. Scope and limitations
 
 The sample is 59 monitored homes. Many readings per home add temporal detail but do not make the sample representative. City weather gives context; it does not describe indoor conditions or each home’s immediate surroundings.
 
 The appliance channels do not add up to a full breakdown of each home's load. Season, schedules, household characteristics, and observation choices can confound weather relationships. The evidence does not support claims about tariff savings, outage detection, national demand, or cultural causes.
 
-Detailed traces can expose household routines, so public outputs need anonymous IDs, only the detail a question needs, and source attribution. The producer describes the data as open-source but names no licence [S1][S2]; the project credits the source and does not re-host the original files ([design and ethics](Report_Visualization_and_Ethics.md#5-ethical-considerations)). Repository-wide evidence and implementation rules are in [CONVENTIONS.md](../CONVENTIONS.md).
+Detailed traces can expose household routines, so public outputs need anonymous IDs, only the detail a question needs, and source attribution. The producer describes the data as open-source but names no licence [S1][S2]; the project credits the source and does not re-host the original files ([design and ethics](Report_Visualization_and_Ethics.md#5-ethical-considerations)).
 
 ## Sources
 
